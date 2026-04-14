@@ -1,5 +1,5 @@
 - clone https://github.com/pocketbase/pocketbase
 - run `go build ./examples/base`
-- run `./base serve --hooksDir ./pb_data/pb_hooks`
+- run `./base serve --dev --hooksDir ./pb_data/pb_hooks`
 - modify ./pb_data/pb_hooks/main.pb.js
     https://pocketbase.io/docs/js-overview/
