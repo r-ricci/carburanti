@@ -1,41 +1,21 @@
-routerAdd("GET", "/hello/{name}", (e) => {
-  const name = e.request.pathValue("name");
+routerAdd("GET", "/api/distance", (e) => {
+  const minlat = e.requestInfo().query["minlat"];
+  const maxlat = e.requestInfo().query["maxlat"];
+  const minlon = e.requestInfo().query["minlon"];
+  const maxlon = e.requestInfo().query["maxlon"];
 
   const result = arrayOf(
     new DynamicModel({
-      xxx: "",
-      yyy: 0,
-    }),
-  );
-
-  $app
-    .db()
-    .newQuery("SELECT {:name} AS xxx, 3 AS yyy;")
-    .bind({ name: name })
-    .all(result);
-
-  return e.json(200, result);
-});
-
-routerAdd("GET", "/api/hello", (e) => {
-  const value = e.requestInfo().query["value"];
-  // 400 will be returned if num cannot be converted to number
-  const num = e.requestInfo().query["num"];
-
-  const result = arrayOf(
-    new DynamicModel({
-      id: "",
-      value: "",
-      num: 0,
+      id: 0,
     }),
   );
 
   $app
     .db()
     .newQuery(
-      "SELECT id, value, {:num} AS num FROM test WHERE value = {:value};",
+      "SELECT id FROM impianti WHERE lat >= {:minlat} AND lat <= {:maxlat} AND lon >= {:minlon} AND lon <= {:maxlon};",
     )
-    .bind({ num: num, value: value })
+    .bind({ minlat: minlat, maxlat: maxlat, minlon: minlon, maxlon: maxlon })
     .all(result);
 
   return e.json(200, result);
