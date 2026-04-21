@@ -19,5 +19,6 @@ function createEndpoint(path: string): () => Promise<any> {
 
 const listImpianti = createEndpoint("/api/collections/impianti/records");
 const listPrezzi = createEndpoint("/api/collections/prezzi/records");
+const listBandiere = createEndpoint("/api/collections/bandiere/records");
 
-export { listImpianti, listPrezzi };
+export { listImpianti, listPrezzi, listBandiere };
