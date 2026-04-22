@@ -5,9 +5,12 @@
 ionic start
 
 # add dependencies for android (or ios)
-pnpm install @capacitor/android
-pnpm exec cap add android
+ionic capacitor add android
+#ionic capacitor add ios
 
 # build
-ionic build
-pnpm exec cap build android
+ionic capacitor build android
+
+# then open android-studio and import the android subdirectory inside the project
+# wait for sync to complete
+# then click on "run". it will start the emulator, compile the app, install and run it
