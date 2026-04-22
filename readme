@@ -1,0 +1,13 @@
+# https://ionicframework.com/docs/intro/cli
+# https://capacitorjs.com/docs/getting-started
+
+# initialize ionic project
+ionic start
+
+# add dependencies for android (or ios)
+pnpm install @capacitor/android
+pnpm exec cap add android
+
+# build
+ionic build
+pnpm exec cap build android
