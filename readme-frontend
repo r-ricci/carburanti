@@ -8,7 +8,7 @@ ionic start
 ionic capacitor add android
 #ionic capacitor add ios
 
-# build
+# prepare to import into android-studio
 ionic capacitor build android
 
 # then open android-studio and import the android subdirectory inside the project
