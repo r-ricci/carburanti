@@ -1,8 +1,50 @@
 [
   {
+    "id": "pbc_3972851617",
+    "listRule": null,
+    "viewRule": null,
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "name": "bandiere",
+    "type": "base",
+    "fields": [
+      {
+        "autogeneratePattern": "[a-z0-9]{15}",
+        "hidden": false,
+        "id": "text3208210256",
+        "max": 15,
+        "min": 15,
+        "name": "id",
+        "pattern": "^[a-z0-9]+$",
+        "presentable": false,
+        "primaryKey": true,
+        "required": true,
+        "system": true,
+        "type": "text"
+      },
+      {
+        "autogeneratePattern": "",
+        "hidden": false,
+        "id": "text1421693708",
+        "max": 0,
+        "min": 0,
+        "name": "nome",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": true,
+        "system": false,
+        "type": "text"
+      }
+    ],
+    "indexes": [],
+    "system": false
+  },
+  {
     "id": "pbc_558307962",
-    "listRule": "",
-    "viewRule": "",
+    "listRule": null,
+    "viewRule": null,
     "createRule": null,
     "updateRule": null,
     "deleteRule": null,
@@ -38,18 +80,17 @@
         "type": "text"
       },
       {
-        "autogeneratePattern": "",
+        "cascadeDelete": false,
+        "collectionId": "pbc_3972851617",
         "hidden": false,
-        "id": "text2884598689",
-        "max": 0,
-        "min": 0,
+        "id": "relation2884598689",
+        "maxSelect": 1,
+        "minSelect": 0,
         "name": "bandiera",
-        "pattern": "",
         "presentable": false,
-        "primaryKey": false,
         "required": true,
         "system": false,
-        "type": "text"
+        "type": "relation"
       },
       {
         "hidden": false,
@@ -111,10 +152,10 @@
         "autogeneratePattern": "",
         "hidden": false,
         "id": "text3550147091",
-        "max": 2,
-        "min": 2,
+        "max": 0,
+        "min": 0,
         "name": "provincia",
-        "pattern": "^[A-Z]+$",
+        "pattern": "",
         "presentable": false,
         "primaryKey": false,
         "required": false,
@@ -146,15 +187,13 @@
         "type": "number"
       }
     ],
-    "indexes": [
-      "CREATE INDEX `idx_BBMs5alems` ON `impianti` (\n  `lat`,\n  `lon`\n)"
-    ],
+    "indexes": [],
     "system": false
   },
   {
     "id": "pbc_3133259956",
-    "listRule": "",
-    "viewRule": "",
+    "listRule": null,
+    "viewRule": null,
     "createRule": null,
     "updateRule": null,
     "deleteRule": null,
@@ -254,48 +293,5 @@
     ],
     "indexes": [],
     "system": false
-  },
-  {
-    "id": "pbc_4053224255",
-    "listRule": null,
-    "viewRule": null,
-    "createRule": null,
-    "updateRule": null,
-    "deleteRule": null,
-    "name": "bandiere",
-    "type": "view",
-    "fields": [
-      {
-        "autogeneratePattern": "",
-        "hidden": false,
-        "id": "text3208210256",
-        "max": 0,
-        "min": 0,
-        "name": "id",
-        "pattern": "^[a-z0-9]+$",
-        "presentable": false,
-        "primaryKey": true,
-        "required": true,
-        "system": true,
-        "type": "text"
-      },
-      {
-        "autogeneratePattern": "",
-        "hidden": false,
-        "id": "_clone_LX0u",
-        "max": 0,
-        "min": 0,
-        "name": "bandiera",
-        "pattern": "",
-        "presentable": false,
-        "primaryKey": false,
-        "required": true,
-        "system": false,
-        "type": "text"
-      }
-    ],
-    "indexes": [],
-    "system": false,
-    "viewQuery": "SELECT DISTINCT (ROW_NUMBER() OVER()) as id, bandiera FROM impianti;"
   }
 ]
