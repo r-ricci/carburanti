@@ -4,7 +4,7 @@ import './Tab1.css';
 import { listBandiere, listImpianti, listPrezzi } from '../services/content.service'
 
 // da implementare
-listImpianti();
+//listImpianti();
 
 const Tab1: React.FC = () => {
   return (
