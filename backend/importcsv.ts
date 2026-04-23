@@ -1,8 +1,5 @@
 export {};
 
-// "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv"
-// "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv"
-
 async function downloadFile(url: string): Promise<string> {
   const response = await fetch(url);
   if (!response.ok) {
@@ -11,73 +8,96 @@ async function downloadFile(url: string): Promise<string> {
   return await response.text();
 }
 
-type CsvHeader = { [key: string]: ((s: string) => any) };
-type CsvRow = { [key: string]: string | number | boolean | null };
-type CsvTable = CsvRow[];
-
 const rowSeparator: string = "\n";
 const columnSeparator: string = "|";
 
-function parseCsv(data: string, expectedHeader: CsvHeader): CsvTable {
+type CsvRow = { [key: string]: string };
+
+function parseCsv(
+  data: string,
+  columnNames: string[],
+  normalize: (r: CsvRow) => Impianto | Prezzo,
+): Array<Impianto | Prezzo> {
   const lines = data.split(rowSeparator);
 
   const header: string[] = lines[1].split(columnSeparator);
   const headerErr = new Error(`unexpected csv header: ${lines[1]}`);
-  if (header.length != expectedHeader.keys().length) {
+  if (header.length != columnNames.length) {
     throw headerErr;
   }
   for (const f of header) {
-    if (!(f in expectedHeader)) {
+    if (!columnNames.includes(f)) {
       throw headerErr;
     }
   }
 
-  const table: CsvTable = [];
+  const table: Array<Impianto | Prezzo> = [];
   for (const l of lines.slice(2)) {
     const fields = l.split(columnSeparator);
 
     if (header.length != fields.length) {
-      console.warn(`line has incorrect number of fields: ${l}`);
+      console.warn(`skipping line with incorrect number of fields: ${l}`);
       continue;
     }
 
     const row: CsvRow = {};
     for (let i = 0; i < header.length; i++) {
-      let value = expectedHeader[header[i]](fields[i]);
-      if (value === "") {
-        value = 
-      }
-      row[header[i]] = value;
+      row[header[i]] = fields[i];
     }
 
-    table.push(row);
+    table.push(normalize(row));
   }
 
   return table;
 }
 
-// return null if Number.parseInt() return NaN
-function csvParseInt(s: string): number {
-  
+type Impianto = {};
+type Prezzo = {};
+
+class CsvNormalizationError extends Error {}
+
+function csvNormIntNotNull(s: any): number {
+  const n = Number.parseInt(s);
+  if (Number.isNaN(n)) {
+    throw new CsvNormalizationError(`invalid integer: ${s}`);
+  }
+  return n;
 }
 
-// exception if null
-//function csvParseId
+function normalizeImpianto(row: CsvRow): Impianto {
+  return {} as Impianto;
+}
+
+function normalizePrezzo(row: CsvRow): Prezzo {
+  return {} as Prezzo;
+}
 
 const impianti = parseCsv(
   await downloadFile(
     "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv",
   ),
-  {
-    idimpianto: Number,
-    Gestore: String,
-    Bandiera: String,
-    "Tipo Impianto":
-  }
-);
+  [
+    "idImpianto",
+    "Gestore",
+    "Bandiera",
+    "Tipo Impianto",
+    "Nome Impianto",
+    "Indirizzo",
+    "Comune",
+    "Provincia",
+    "Latitudine",
+    "Longitudine",
+  ],
+  normalizeImpianto,
+) as Impianto[];
 
 const prezzi = parseCsv(
   await downloadFile(
     "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv",
   ),
-);
+  ["idImpianto", "descCarburante", "prezzo", "isSelf", "dtComu"],
+  normalizePrezzo,
+) as Prezzo[];
+
+console.log(impianti);
+console.log(prezzi);
