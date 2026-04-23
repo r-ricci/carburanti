@@ -9,7 +9,7 @@ importers:
   .:
     dependencies:
       '@capacitor/android':
-        specifier: ^8.3.0
+        specifier: 8.3.0
         version: 8.3.0(@capacitor/core@8.3.0)
       '@capacitor/app':
         specifier: 8.1.0
