@@ -1,17 +1,33 @@
 export {};
 
-async function downloadFile(url: string): Promise<string> {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Response status: ${response.status}`);
-  }
-  return await response.text();
-}
-
 const rowSeparator: string = "\n";
 const columnSeparator: string = "|";
 
 type CsvRow = { [key: string]: string };
+
+type TipoImpianto = "Stradale" | "Autostradale";
+type Impianto = {
+  idImpianto: number;
+  Gestore: string;
+  Bandiera: string;
+  "Tipo Impianto": TipoImpianto;
+  "Nome Impianto": string;
+  Indirizzo: string;
+  Comune: string;
+  Provincia: string;
+  Latitudine: number;
+  Longitudine: number;
+};
+
+type Prezzo = {
+  idImpianto: number;
+  descCarburante: string;
+  prezzo: number;
+  isSelf: boolean;
+  dtComu: string; // TODO: use Date or Temporal or something else
+};
+
+class CsvNormalizationError extends Error {}
 
 function parseCsv(
   data: string,
@@ -45,18 +61,20 @@ function parseCsv(
       row[header[i]] = fields[i];
     }
 
-    table.push(normalize(row));
+    try {
+      table.push(normalize(row));
+    } catch (e) {
+      if (e instanceof CsvNormalizationError) {
+        console.warn(`${e.message}; skipping line: ${l}`);
+        continue;
+      }
+    }
   }
 
   return table;
 }
 
-type Impianto = {};
-type Prezzo = {};
-
-class CsvNormalizationError extends Error {}
-
-function csvNormIntNotNull(s: any): number {
+function csvNormIntNotNull(s: string): number {
   const n = Number.parseInt(s);
   if (Number.isNaN(n)) {
     throw new CsvNormalizationError(`invalid integer: ${s}`);
@@ -64,12 +82,61 @@ function csvNormIntNotNull(s: any): number {
   return n;
 }
 
+function csvNormTipoImpianto(s: string): TipoImpianto {
+  if (s != "Stradale" && s != "Autostradale") {
+    throw new CsvNormalizationError(`invalid Tipo Impianto: ${s}`);
+  }
+  return s;
+}
+
+function csvNormFloat(s: string): number {
+  const n = Number.parseFloat(s);
+  if (Number.isNaN(n)) {
+    throw new CsvNormalizationError(`invalid float: ${s}`);
+  }
+  return n;
+}
+
+function csvNormBool(s: string): boolean {
+  if (s === "0") {
+    return false;
+  } else if (s === "1") {
+    return true;
+  }
+  throw new CsvNormalizationError(`invalid boolean: ${s}`);
+}
+
 function normalizeImpianto(row: CsvRow): Impianto {
-  return {} as Impianto;
+  return {
+    idImpianto: csvNormIntNotNull(row.idImpianto),
+    Gestore: row.Gestore,
+    Bandiera: row.Bandiera,
+    "Tipo Impianto": csvNormTipoImpianto(row["TipoImpianto"]),
+    "Nome Impianto": row["Nome Impianto"],
+    Indirizzo: row.Indirizzo,
+    Comune: row.Comune,
+    Provincia: row.Provincia,
+    Latitudine: csvNormFloat(row.Latitudine),
+    Longitudine: csvNormFloat(row.Longitudine),
+  };
 }
 
 function normalizePrezzo(row: CsvRow): Prezzo {
-  return {} as Prezzo;
+  return {
+    idImpianto: csvNormIntNotNull(row.idImpianto),
+    descCarburante: row.descCarburante,
+    prezzo: csvNormFloat(row.prezzo),
+    isSelf: csvNormBool(row.isSelf),
+    dtComu: row.dtComu,
+  };
+}
+
+async function downloadFile(url: string): Promise<string> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Response status: ${response.status}`);
+  }
+  return await response.text();
 }
 
 const impianti = parseCsv(
