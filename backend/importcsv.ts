@@ -184,17 +184,23 @@ const prezzi = parseCsv(
   normalizePrezzo,
 ) as Prezzo[];
 
-const impIds: { [key: number]: boolean } = {};
-for (const imp of impianti) {
-  if (imp.id in impIds) {
-    throw new Error("impianti id not unique");
+const stationIds: { [key: number]: boolean } = {};
+for (let i = 0; i < impianti.length; i++) {
+  if (impianti[i].id in stationIds) {
+    console.warn(
+      `removing station with duplicated id: ${JSON.stringify(impianti[i])}`,
+    );
+    impianti.splice(i, 1);
   }
-  impIds[imp.id] = true;
+  stationIds[impianti[i].id] = true;
 }
 
-for (const pr of prezzi) {
-  if (!(pr.impianto in impIds)) {
-    throw new Error("impianto does not exist");
+for (let i = 0; i < prezzi.length; i++) {
+  if (!(prezzi[i].impianto in stationIds)) {
+    console.warn(
+      `removing price with non-existent station id: ${JSON.stringify(prezzi[i])}`,
+    );
+    prezzi.splice(i, 1);
   }
 }
 
