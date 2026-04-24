@@ -19,9 +19,11 @@ type Impianto = {
   lon: number;
 };
 
+type TipoCarburante = "benzina" | "gasolio" | "hvo" | "metano" | "gpl";
 type Prezzo = {
   impianto: number;
   descrizione: string;
+  tipo: TipoCarburante;
   prezzo: number;
   self: boolean;
   data: string; // TODO: use Date or Temporal or something else
@@ -72,6 +74,7 @@ function parseCsv(
         console.warn(`${e.message}; skipping line: ${l}`);
         continue;
       }
+      throw e;
     }
   }
 
@@ -101,6 +104,24 @@ function csvNormBool(s: string): boolean {
     return true;
   }
   throw new CsvNormalizationError(`invalid boolean: ${s}`);
+}
+
+function getTipoCarburante(s: string): TipoCarburante {
+  if (/hvo/i.exec(s)) {
+    return "hvo";
+  } else if (/gasolio|diesel/i.exec(s)) {
+    return "gasolio";
+  } else if (
+    /benzina|verde|^blue super$|^v-power$|^f-?101$|^hiq perform\+$/i.exec(s)
+  ) {
+    return "benzina";
+  } else if (/metano/i.exec(s)) {
+    return "metano";
+  } else if (/gpl|gnl|l-gnc/i.exec(s)) {
+    return "gpl";
+  }
+
+  throw new CsvNormalizationError(`unknown type of fuel: ${s}`);
 }
 
 function normalizeImpianto(row: CsvRow): Impianto {
@@ -147,6 +168,7 @@ function normalizePrezzo(row: CsvRow): Prezzo {
   return {
     impianto: csvNormIntNotNull(row.idImpianto),
     descrizione: row.descCarburante,
+    tipo: getTipoCarburante(row.descCarburante),
     prezzo: prezzo,
     self: csvNormBool(row.isSelf),
     data: row.dtComu,
@@ -206,27 +228,4 @@ for (let i = 0; i < prezzi.length; i++) {
     );
     prezzi.splice(i, 1);
   }
-}
-
-for (const pr of prezzi) {
-  const carb: string = pr.descrizione;
-
-  const cl = carb.toLowerCase();
-  if (cl.includes("hvo")) {
-    continue;
-  } else if (
-    cl.includes("gasolio") ||
-    cl.includes("diesel") ||
-    cl.includes("blue")
-  ) {
-    continue;
-  } else if (cl.includes("benzina") || cl.includes("verde")) {
-    continue;
-  } else if (cl.includes("metano")) {
-    continue;
-  } else if (cl.includes("gpl") || cl.includes("gnl") || cl.includes("l-gnc")) {
-    continue;
-  }
-
-  console.log(carb);
 }
