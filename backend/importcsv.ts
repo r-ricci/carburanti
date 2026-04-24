@@ -184,5 +184,16 @@ const prezzi = parseCsv(
   normalizePrezzo,
 ) as Prezzo[];
 
-console.log(impianti);
-console.log(prezzi);
+const impIds: { [key: number]: boolean } = {};
+for (const imp of impianti) {
+  if (imp.id in impIds) {
+    throw new Error("impianti id not unique");
+  }
+  impIds[imp.id] = true;
+}
+
+for (const pr of prezzi) {
+  if (!(pr.impianto in impIds)) {
+    throw new Error("impianto does not exist");
+  }
+}
