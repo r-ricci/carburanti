@@ -1,47 +1,5 @@
 [
   {
-    "id": "pbc_3972851617",
-    "listRule": null,
-    "viewRule": null,
-    "createRule": null,
-    "updateRule": null,
-    "deleteRule": null,
-    "name": "bandiere",
-    "type": "base",
-    "fields": [
-      {
-        "autogeneratePattern": "[a-z0-9]{15}",
-        "hidden": false,
-        "id": "text3208210256",
-        "max": 15,
-        "min": 15,
-        "name": "id",
-        "pattern": "^[a-z0-9]+$",
-        "presentable": false,
-        "primaryKey": true,
-        "required": true,
-        "system": true,
-        "type": "text"
-      },
-      {
-        "autogeneratePattern": "",
-        "hidden": false,
-        "id": "text1421693708",
-        "max": 0,
-        "min": 0,
-        "name": "nome",
-        "pattern": "",
-        "presentable": false,
-        "primaryKey": false,
-        "required": true,
-        "system": false,
-        "type": "text"
-      }
-    ],
-    "indexes": [],
-    "system": false
-  },
-  {
     "id": "pbc_558307962",
     "listRule": null,
     "viewRule": null,
@@ -80,17 +38,18 @@
         "type": "text"
       },
       {
-        "cascadeDelete": false,
-        "collectionId": "pbc_3972851617",
+        "autogeneratePattern": "",
         "hidden": false,
-        "id": "relation2884598689",
-        "maxSelect": 1,
-        "minSelect": 0,
+        "id": "text2884598689",
+        "max": 0,
+        "min": 0,
         "name": "bandiera",
+        "pattern": "",
         "presentable": false,
-        "required": true,
+        "primaryKey": false,
+        "required": false,
         "system": false,
-        "type": "relation"
+        "type": "text"
       },
       {
         "hidden": false,
@@ -165,8 +124,8 @@
       {
         "hidden": false,
         "id": "number2499937429",
-        "max": null,
-        "min": null,
+        "max": 90,
+        "min": -90,
         "name": "lat",
         "onlyInt": false,
         "presentable": false,
@@ -177,8 +136,8 @@
       {
         "hidden": false,
         "id": "number4142125153",
-        "max": null,
-        "min": null,
+        "max": 180,
+        "min": -180,
         "name": "lon",
         "onlyInt": false,
         "presentable": false,
@@ -233,7 +192,7 @@
         "id": "text1214960754",
         "max": 0,
         "min": 0,
-        "name": "desc_carburante",
+        "name": "descrizione",
         "pattern": "",
         "presentable": false,
         "primaryKey": false,
@@ -245,9 +204,9 @@
         "hidden": false,
         "id": "select2654862175",
         "maxSelect": 1,
-        "name": "tipo_carburante",
+        "name": "tipo",
         "presentable": false,
-        "required": false,
+        "required": true,
         "system": false,
         "type": "select",
         "values": [
@@ -293,5 +252,44 @@
     ],
     "indexes": [],
     "system": false
+  },
+  {
+    "id": "pbc_4053224255",
+    "listRule": null,
+    "viewRule": null,
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "name": "bandiere",
+    "type": "view",
+    "fields": [
+      {
+        "autogeneratePattern": "",
+        "hidden": false,
+        "id": "text3208210256",
+        "max": 0,
+        "min": 0,
+        "name": "id",
+        "pattern": "^[a-z0-9]+$",
+        "presentable": false,
+        "primaryKey": true,
+        "required": true,
+        "system": true,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "id": "json2884598689",
+        "maxSize": 1,
+        "name": "bandiera",
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "json"
+      }
+    ],
+    "indexes": [],
+    "system": false,
+    "viewQuery": "SELECT (ROW_NUMBER() OVER()) as id, bandiera FROM (SELECT DISTINCT bandiera FROM impianti);"
   }
 ]
