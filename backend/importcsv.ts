@@ -5,26 +5,26 @@ const columnSeparator: string = "|";
 
 type CsvRow = { [key: string]: string };
 
-type TipoImpianto = "Stradale" | "Autostradale";
+type TipoImpianto = "stradale" | "autostradale";
 type Impianto = {
-  idImpianto: number;
-  Gestore: string;
-  Bandiera: string;
-  "Tipo Impianto": TipoImpianto;
-  "Nome Impianto": string;
-  Indirizzo: string;
-  Comune: string;
-  Provincia: string;
-  Latitudine: number;
-  Longitudine: number;
+  id: number;
+  gestore: string;
+  bandiera: string;
+  tipo: TipoImpianto;
+  nome: string;
+  indirizzo: string;
+  comune: string;
+  provincia: string;
+  lat: number;
+  lon: number;
 };
 
 type Prezzo = {
-  idImpianto: number;
-  descCarburante: string;
+  impianto: number;
+  descrizione: string;
   prezzo: number;
-  isSelf: boolean;
-  dtComu: string; // TODO: use Date or Temporal or something else
+  self: boolean;
+  data: string; // TODO: use Date or Temporal or something else
 };
 
 class CsvNormalizationError extends Error {}
@@ -82,13 +82,6 @@ function csvNormIntNotNull(s: string): number {
   return n;
 }
 
-function csvNormTipoImpianto(s: string): TipoImpianto {
-  if (s !== "Stradale" && s !== "Autostradale") {
-    throw new CsvNormalizationError(`invalid Tipo Impianto: ${s}`);
-  }
-  return s;
-}
-
 function csvNormFloat(s: string): number {
   const n = Number.parseFloat(s);
   if (Number.isNaN(n)) {
@@ -107,27 +100,52 @@ function csvNormBool(s: string): boolean {
 }
 
 function normalizeImpianto(row: CsvRow): Impianto {
+  const tipo: string = row["Tipo Impianto"].toLowerCase();
+  if (tipo !== "stradale" && tipo !== "autostradale") {
+    throw new CsvNormalizationError(`invalid type: ${tipo}`);
+  }
+
+  const prov = row.Provincia.toUpperCase();
+  if (prov.length !== 2) {
+    throw new CsvNormalizationError(`invalid province: ${prov}`);
+  }
+
+  const lat: number = csvNormFloat(row.Latitudine);
+  if (lat < -90 || lat > 90) {
+    throw new CsvNormalizationError(`invalid latitude: ${lat}`);
+  }
+
+  const lon: number = csvNormFloat(row.Longitudine);
+  if (lon <= -180 || lon > 180) {
+    throw new CsvNormalizationError(`invalid longitude: ${lat}`);
+  }
+
   return {
-    idImpianto: csvNormIntNotNull(row.idImpianto),
-    Gestore: row.Gestore,
-    Bandiera: row.Bandiera,
-    "Tipo Impianto": csvNormTipoImpianto(row["TipoImpianto"]),
-    "Nome Impianto": row["Nome Impianto"],
-    Indirizzo: row.Indirizzo,
-    Comune: row.Comune,
-    Provincia: row.Provincia,
-    Latitudine: csvNormFloat(row.Latitudine),
-    Longitudine: csvNormFloat(row.Longitudine),
+    id: csvNormIntNotNull(row.idImpianto),
+    gestore: row.Gestore,
+    bandiera: row.Bandiera,
+    tipo: tipo,
+    nome: row["Nome Impianto"],
+    indirizzo: row.Indirizzo,
+    comune: row.Comune,
+    provincia: prov,
+    lat: lat,
+    lon: lon,
   };
 }
 
 function normalizePrezzo(row: CsvRow): Prezzo {
+  const prezzo: number = csvNormFloat(row.prezzo);
+  if (prezzo <= 0) {
+    throw new CsvNormalizationError(`invalid price: ${prezzo}`);
+  }
+
   return {
-    idImpianto: csvNormIntNotNull(row.idImpianto),
-    descCarburante: row.descCarburante,
-    prezzo: csvNormFloat(row.prezzo),
-    isSelf: csvNormBool(row.isSelf),
-    dtComu: row.dtComu,
+    impianto: csvNormIntNotNull(row.idImpianto),
+    descrizione: row.descCarburante,
+    prezzo: prezzo,
+    self: csvNormBool(row.isSelf),
+    data: row.dtComu,
   };
 }
 
