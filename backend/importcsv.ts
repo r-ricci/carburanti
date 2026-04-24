@@ -38,7 +38,7 @@ function parseCsv(
 
   const header: string[] = lines[1].split(columnSeparator);
   const headerErr = new Error(`unexpected csv header: ${lines[1]}`);
-  if (header.length != columnNames.length) {
+  if (header.length !== columnNames.length) {
     throw headerErr;
   }
   for (const f of header) {
@@ -51,7 +51,7 @@ function parseCsv(
   for (const l of lines.slice(2)) {
     const fields = l.split(columnSeparator);
 
-    if (header.length != fields.length) {
+    if (header.length !== fields.length) {
       console.warn(`skipping line with incorrect number of fields: ${l}`);
       continue;
     }
@@ -83,7 +83,7 @@ function csvNormIntNotNull(s: string): number {
 }
 
 function csvNormTipoImpianto(s: string): TipoImpianto {
-  if (s != "Stradale" && s != "Autostradale") {
+  if (s !== "Stradale" && s !== "Autostradale") {
     throw new CsvNormalizationError(`invalid Tipo Impianto: ${s}`);
   }
   return s;
