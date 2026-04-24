@@ -208,4 +208,25 @@ for (let i = 0; i < prezzi.length; i++) {
   }
 }
 
-// TODO: tipo carburante
+for (const pr of prezzi) {
+  const carb: string = pr.descrizione;
+
+  const cl = carb.toLowerCase();
+  if (cl.includes("hvo")) {
+    continue;
+  } else if (
+    cl.includes("gasolio") ||
+    cl.includes("diesel") ||
+    cl.includes("blue")
+  ) {
+    continue;
+  } else if (cl.includes("benzina") || cl.includes("verde")) {
+    continue;
+  } else if (cl.includes("metano")) {
+    continue;
+  } else if (cl.includes("gpl") || cl.includes("gnl") || cl.includes("l-gnc")) {
+    continue;
+  }
+
+  console.log(carb);
+}
