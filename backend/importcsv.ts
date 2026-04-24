@@ -197,3 +197,5 @@ for (const pr of prezzi) {
     throw new Error("impianto does not exist");
   }
 }
+
+// TODO: tipo carburante
