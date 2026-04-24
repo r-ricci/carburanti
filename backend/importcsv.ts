@@ -48,7 +48,11 @@ function parseCsv(
   }
 
   const table: Array<Impianto | Prezzo> = [];
-  for (const l of lines.slice(2)) {
+  for (let l of lines.slice(2)) {
+    l = l
+      .replaceAll(" | gestori.prezzibenzina.it", "")
+      .replaceAll(" | BENZINA.IT", "");
+
     const fields = l.split(columnSeparator);
 
     if (header.length !== fields.length) {
