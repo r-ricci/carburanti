@@ -260,28 +260,39 @@ for (let i = 0; i < prezzi.length; ) {
   }
 }
 
-async function uploadArray(url: string, arr: any[]): Promise<void> {
+type PocketbaseRequest = { method: string; url: string; body: any };
+
+function requestCreateArray(
+  collectionPath: string,
+  arr: any[],
+): PocketbaseRequest[] {
+  const ret: PocketbaseRequest[] = [];
+
   for (const el of arr) {
-    const response = await fetch(url, {
+    ret.push({
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(el),
+      url: collectionPath,
+      body: el,
     });
-    if (!response.ok) {
-      console.error(JSON.stringify(el));
-      console.error(await response.text());
-      throw new Error(`Response status: ${response.status}`);
-    }
   }
+
+  return ret;
 }
 
-await uploadArray(
-  "http://127.0.0.1:8090/api/collections/impianti/records",
-  impianti,
+const batchRequest: PocketbaseRequest[] = Array.prototype.concat(
+  requestCreateArray("/api/collections/impianti/records", impianti),
+  requestCreateArray("/api/collections/prezzi/records", prezzi),
 );
-await uploadArray(
-  "http://127.0.0.1:8090/api/collections/prezzi/records",
-  prezzi,
-);
+
+const response = await fetch("http://127.0.0.1:8090/api/batch", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({ requests: batchRequest }),
+});
+if (!response.ok) {
+  throw new Error(
+    `Response status: ${response.status}\nResponse text: ${await response.text()}`,
+  );
+}
