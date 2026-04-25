@@ -234,7 +234,7 @@
         "id": "bool2068527459",
         "name": "self",
         "presentable": false,
-        "required": true,
+        "required": false,
         "system": false,
         "type": "bool"
       },
