@@ -255,3 +255,29 @@ for (let i = 0; i < prezzi.length; i++) {
     prezzi.splice(i, 1);
   }
 }
+
+async function uploadArray(url: string, arr: any[]): Promise<void> {
+  for (const el of arr) {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(el),
+    });
+    if (!response.ok) {
+      console.error(JSON.stringify(el));
+      console.error(await response.text());
+      throw new Error(`Response status: ${response.status}`);
+    }
+  }
+}
+
+await uploadArray(
+  "http://127.0.0.1:8090/api/collections/impianti/records",
+  impianti,
+);
+await uploadArray(
+  "http://127.0.0.1:8090/api/collections/prezzi/records",
+  prezzi,
+);
