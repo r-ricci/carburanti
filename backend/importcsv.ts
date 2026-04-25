@@ -132,22 +132,22 @@ function csvParseDate(s: string): Date {
   );
 }
 
-function getTipoCarburante(s: string): TipoCarburante {
-  if (/hvo/i.exec(s)) {
+function getTipoCarburante(desc: string): TipoCarburante {
+  const d = desc.toLowerCase();
+
+  if (/hvo/.exec(d)) {
     return "hvo";
-  } else if (/gasolio|diesel/i.exec(s)) {
+  } else if (/gasolio|diesel/.exec(d)) {
     return "gasolio";
-  } else if (
-    /benzina|super|verde|^v-power$|^f-?101$|^hiq perform\+$/i.exec(s)
-  ) {
+  } else if (/benzina|super|verde|^v-power$|^f-?101$|^hiq perform\+$/.exec(d)) {
     return "benzina";
-  } else if (/metano/i.exec(s)) {
+  } else if (/metano/.exec(d)) {
     return "metano";
-  } else if (/gpl|gnl|l-gnc/i.exec(s)) {
+  } else if (/gpl|gnl|l-gnc/.exec(d)) {
     return "gpl";
   }
 
-  throw new CsvNormalizationError(`unknown type of fuel: ${s}`);
+  throw new CsvNormalizationError(`unknown type of fuel: ${desc}`);
 }
 
 function normalizeImpianto(row: CsvRow): Impianto {
