@@ -3,7 +3,7 @@
     "id": "pbc_558307962",
     "listRule": null,
     "viewRule": null,
-    "createRule": null,
+    "createRule": "",
     "updateRule": null,
     "deleteRule": null,
     "name": "impianti",
@@ -153,7 +153,7 @@
     "id": "pbc_3133259956",
     "listRule": null,
     "viewRule": null,
-    "createRule": null,
+    "createRule": "",
     "updateRule": null,
     "deleteRule": null,
     "name": "prezzi",
@@ -286,10 +286,79 @@
         "required": false,
         "system": false,
         "type": "json"
+      },
+      {
+        "hidden": false,
+        "id": "json3695423342",
+        "maxSize": 1,
+        "name": "num",
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "json"
       }
     ],
     "indexes": [],
     "system": false,
-    "viewQuery": "SELECT (ROW_NUMBER() OVER()) AS id, bandiera FROM (SELECT DISTINCT bandiera FROM impianti);"
+    "viewQuery": "SELECT (ROW_NUMBER() OVER()) as id, bandiera, num FROM (SELECT bandiera, COUNT(*) AS num FROM impianti GROUP BY bandiera) ORDER BY num DESC;"
+  },
+  {
+    "id": "pbc_14612285",
+    "listRule": null,
+    "viewRule": null,
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "name": "carburanti",
+    "type": "view",
+    "fields": [
+      {
+        "autogeneratePattern": "",
+        "hidden": false,
+        "id": "text3208210256",
+        "max": 0,
+        "min": 0,
+        "name": "id",
+        "pattern": "^[a-z0-9]+$",
+        "presentable": false,
+        "primaryKey": true,
+        "required": true,
+        "system": true,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "id": "json1882004807",
+        "maxSize": 1,
+        "name": "tipo",
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "json"
+      },
+      {
+        "hidden": false,
+        "id": "json258163646",
+        "maxSize": 1,
+        "name": "descrizione",
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "json"
+      },
+      {
+        "hidden": false,
+        "id": "json3695423342",
+        "maxSize": 1,
+        "name": "num",
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "json"
+      }
+    ],
+    "indexes": [],
+    "system": false,
+    "viewQuery": "SELECT (ROW_NUMBER() OVER()) as id, tipo, descrizione, num FROM (SELECT tipo, descrizione, COUNT(*) as num FROM prezzi GROUP BY tipo, descrizione) ORDER BY num DESC;"
   }
 ]
