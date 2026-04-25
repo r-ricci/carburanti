@@ -26,7 +26,7 @@ type Prezzo = {
   tipo: TipoCarburante;
   prezzo: number;
   self: boolean;
-  data: string; // TODO: use Date or Temporal or something else
+  data: Date;
 };
 
 class CsvNormalizationError extends Error {}
@@ -106,13 +106,36 @@ function csvNormBool(s: string): boolean {
   throw new CsvNormalizationError(`invalid boolean: ${s}`);
 }
 
+/* BUG: `new Date()` usa sempre il fuso orario del computer, non è possibile specificarne uno diverso.
+ *  il file csv non specifica il fuso orario, usa quello italiano in quella data (UTC+1 d'inverno, UTC+2 d'estate).
+ *  per ottenere valori corretti, questo programma deve essere eseguito su un computer con fuso orario italiano */
+function csvParseDate(s: string): Date {
+  // DD/MM/YYYY HH:mm:SS
+  const reg: RegExp =
+    /^([0-9]{2})\/([0-9]{2})\/([0-9]{4}) ([0-9]{2}):([0-9]{2}):([0-9]{2})$/;
+  const d = reg.exec(s);
+
+  if (d === null) {
+    throw new CsvNormalizationError(`invalid date: ${s}`);
+  }
+
+  return new Date(
+    Number(d[3]),
+    Number(d[2]) - 1,
+    Number(d[1]),
+    Number(d[4]) - 1,
+    Number(d[5]),
+    Number(d[6]),
+  );
+}
+
 function getTipoCarburante(s: string): TipoCarburante {
   if (/hvo/i.exec(s)) {
     return "hvo";
   } else if (/gasolio|diesel/i.exec(s)) {
     return "gasolio";
   } else if (
-    /benzina|verde|^blue super$|^v-power$|^f-?101$|^hiq perform\+$/i.exec(s)
+    /benzina|super|verde|^v-power$|^f-?101$|^hiq perform\+$/i.exec(s)
   ) {
     return "benzina";
   } else if (/metano/i.exec(s)) {
@@ -171,7 +194,7 @@ function normalizePrezzo(row: CsvRow): Prezzo {
     tipo: getTipoCarburante(row.descCarburante),
     prezzo: prezzo,
     self: csvNormBool(row.isSelf),
-    data: row.dtComu,
+    data: csvParseDate(row.dtComu),
   };
 }
 
