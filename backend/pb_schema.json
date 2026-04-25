@@ -290,6 +290,6 @@
     ],
     "indexes": [],
     "system": false,
-    "viewQuery": "SELECT (ROW_NUMBER() OVER()) as id, bandiera FROM (SELECT DISTINCT bandiera FROM impianti);"
+    "viewQuery": "SELECT (ROW_NUMBER() OVER()) AS id, bandiera FROM (SELECT DISTINCT bandiera FROM impianti);"
   }
 ]
