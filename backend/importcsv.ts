@@ -51,6 +51,9 @@ function parseCsv(
 
   const table: Array<Impianto | Prezzo> = [];
   for (let l of lines.slice(2)) {
+    // in molte righe in mezzo ai valori ci sono stringhe
+    // probabilmente inserite per errore che contengono
+    // caratteri uguali al separatore di colonna
     l = l
       .replaceAll(" | gestori.prezzibenzina.it", "")
       .replaceAll(" | BENZINA.IT", "");
