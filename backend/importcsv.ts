@@ -237,22 +237,26 @@ const prezzi = parseCsv(
 ) as Prezzo[];
 
 const stationIds: { [key: number]: boolean } = {};
-for (let i = 0; i < impianti.length; i++) {
+for (let i = 0; i < impianti.length; ) {
   if (impianti[i].id in stationIds) {
     console.warn(
       `removing station with duplicated id: ${JSON.stringify(impianti[i])}`,
     );
     impianti.splice(i, 1);
+  } else {
+    stationIds[impianti[i].id] = true;
+    i++;
   }
-  stationIds[impianti[i].id] = true;
 }
 
-for (let i = 0; i < prezzi.length; i++) {
+for (let i = 0; i < prezzi.length; ) {
   if (!(prezzi[i].impianto in stationIds)) {
     console.warn(
       `removing price with non-existent station id: ${JSON.stringify(prezzi[i])}`,
     );
     prezzi.splice(i, 1);
+  } else {
+    i++;
   }
 }
 
