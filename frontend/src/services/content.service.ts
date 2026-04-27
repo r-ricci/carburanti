@@ -8,10 +8,9 @@ function createEndpoint(path: string): () => Promise<any> {
       const response: HttpResponse = await CapacitorHttp.get({
         url: apiUrl + path,
       });
-      console.log(response);
       return response.data;
     } catch (error) {
-      console.error("Errore chiamata http: ", error);
+      console.error(`Errore chiamata http: ${error}`);
       throw error;
     }
   };
@@ -20,5 +19,6 @@ function createEndpoint(path: string): () => Promise<any> {
 const listImpianti = createEndpoint("/api/collections/impianti/records");
 const listPrezzi = createEndpoint("/api/collections/prezzi/records");
 const listBandiere = createEndpoint("/api/collections/bandiere/records");
+const listCarburanti = createEndpoint("/api/collections/carburanti/records");
 
-export { listImpianti, listPrezzi, listBandiere };
+export { listImpianti, listPrezzi, listBandiere, listCarburanti };

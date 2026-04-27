@@ -1,29 +1,45 @@
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/react';
-import ExploreContainer from '../components/ExploreContainer';
-import './Tab1.css';
-import { listBandiere, listImpianti, listPrezzi } from '../services/content.service'
-
-// da implementare
-//listImpianti();
+import {
+  IonContent,
+  IonHeader,
+  IonPage,
+  IonTitle,
+  IonToolbar,
+} from "@ionic/react";
+import "./Tab1.css";
+import {
+  listImpianti,
+  listPrezzi,
+  listBandiere,
+  listCarburanti,
+} from "../services/content.service";
 
 const Tab1: React.FC = () => {
   return (
     <IonPage>
-      <IonHeader>
-        <IonToolbar>
-          <IonTitle>Tab 1</IonTitle>
-        </IonToolbar>
-      </IonHeader>
-      <IonContent fullscreen>
-        <IonHeader collapse="condense">
-          <IonToolbar>
-            <IonTitle size="large">Tab 1</IonTitle>
-          </IonToolbar>
-        </IonHeader>
-        <ExploreContainer name="Tab 1 page" />
-      </IonContent>
+      <table>
+        <caption>
+          <h1>
+            <b>Impianti</b>
+          </h1>
+        </caption>
+        <thead>
+          <tr>
+            <th>Gestore</th>
+            <th>Bandiera</th>
+            <th>Tipo</th>
+            <th>Nome</th>
+            <th>Indirizzo</th>
+            <th>Comune</th>
+            <th>Provincia</th>
+            <th>Latitudine</th>
+            <th>Longitudine</th>
+          </tr>
+        </thead>
+      </table>
     </IonPage>
   );
 };
+
+console.log(await listImpianti());
 
 export default Tab1;
