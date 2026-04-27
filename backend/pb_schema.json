@@ -1,8 +1,8 @@
 [
   {
     "id": "pbc_558307962",
-    "listRule": null,
-    "viewRule": null,
+    "listRule": "",
+    "viewRule": "",
     "createRule": "",
     "updateRule": null,
     "deleteRule": null,
@@ -151,8 +151,8 @@
   },
   {
     "id": "pbc_3133259956",
-    "listRule": null,
-    "viewRule": null,
+    "listRule": "",
+    "viewRule": "",
     "createRule": "",
     "updateRule": null,
     "deleteRule": null,
@@ -255,8 +255,8 @@
   },
   {
     "id": "pbc_4053224255",
-    "listRule": null,
-    "viewRule": null,
+    "listRule": "",
+    "viewRule": "",
     "createRule": null,
     "updateRule": null,
     "deleteRule": null,
@@ -304,8 +304,8 @@
   },
   {
     "id": "pbc_14612285",
-    "listRule": null,
-    "viewRule": null,
+    "listRule": "",
+    "viewRule": "",
     "createRule": null,
     "updateRule": null,
     "deleteRule": null,
