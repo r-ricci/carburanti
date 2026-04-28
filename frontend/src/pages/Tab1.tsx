@@ -1,10 +1,4 @@
-import {
-  IonContent,
-  IonHeader,
-  IonPage,
-  IonTitle,
-  IonToolbar,
-} from "@ionic/react";
+import { IonContent } from "@ionic/react";
 import "./Tab1.css";
 import {
   listImpianti,
@@ -13,9 +7,11 @@ import {
   listCarburanti,
 } from "../services/content.service";
 
+const impianti: {[key: string]: string}[] = (await listImpianti()).items;
+
 const Tab1: React.FC = () => {
   return (
-    <IonPage>
+    <IonContent>
       <table>
         <caption>
           <h1>
@@ -35,11 +31,26 @@ const Tab1: React.FC = () => {
             <th>Longitudine</th>
           </tr>
         </thead>
+        <tbody>
+          {impianti.map((el, i) => {
+            return (
+              <tr key={i}>
+                <td>{el.gestore}</td>
+                <td>{el.bandiera}</td>
+                <td>{el.tipo}</td>
+                <td>{el.nome}</td>
+                <td>{el.indirizzo}</td>
+                <td>{el.comune}</td>
+                <td>{el.provincia}</td>
+                <td>{el.lat}</td>
+                <td>{el.lon}</td>
+              </tr>
+            );
+          })}
+        </tbody>
       </table>
-    </IonPage>
+    </IonContent>
   );
 };
-
-console.log(await listImpianti());
 
 export default Tab1;
