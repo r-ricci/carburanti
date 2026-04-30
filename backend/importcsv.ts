@@ -31,6 +31,7 @@ type Prezzo = {
 
 class CsvNormalizationError extends Error {}
 
+// TODO: allow csv files to have more columns than those required (with warning)
 function parseCsv(
   data: string,
   columnNames: string[],
@@ -122,6 +123,7 @@ function csvParseDate(s: string): Date {
     throw new CsvNormalizationError(`invalid date: ${s}`);
   }
 
+  // TODO: try-catch
   return new Date(
     Number(d[3]),
     Number(d[2]) - 1,
