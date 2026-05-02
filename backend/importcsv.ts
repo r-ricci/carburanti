@@ -31,7 +31,6 @@ type Prezzo = {
 
 class CsvNormalizationError extends Error {}
 
-// TODO: allow csv files to have more columns than those required (with warning)
 function parseCsv(
   data: string,
   columnNames: string[],
@@ -39,15 +38,17 @@ function parseCsv(
 ): Array<Impianto | Prezzo> {
   const lines = data.split(rowSeparator);
 
-  const header: string[] = lines[1].split(columnSeparator);
-  const headerErr = new Error(`unexpected csv header: ${lines[1]}`);
-  if (header.length !== columnNames.length) {
-    throw headerErr;
-  }
-  for (const f of header) {
-    if (!columnNames.includes(f)) {
-      throw headerErr;
+  const headerLine = lines[1];
+  const header: string[] = headerLine.split(columnSeparator);
+  for (const f of columnNames) {
+    if (!header.includes(f)) {
+      throw new Error(
+        `missing required field (${f}) from csv header: ${headerLine}`,
+      );
     }
+  }
+  if (header.length !== columnNames.length) {
+    console.warn(`header has more fields than expected: ${headerLine}`);
   }
 
   const table: Array<Impianto | Prezzo> = [];
