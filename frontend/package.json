@@ -12,9 +12,8 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@capacitor/android": "8.3.0",
     "@capacitor/app": "8.1.0",
-    "@capacitor/core": "8.3.0",
+    "@capacitor/core": "8.3.1",
     "@capacitor/haptics": "8.0.2",
     "@capacitor/keyboard": "8.0.3",
     "@capacitor/status-bar": "8.0.2",
@@ -29,7 +28,7 @@
     "react-router-dom": "^5.3.4"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.3.0",
+    "@capacitor/cli": "8.3.1",
     "@testing-library/dom": ">=7.21.4",
     "@testing-library/jest-dom": "^5.16.5",
     "@testing-library/react": "^16.2.0",

@@ -7,7 +7,7 @@ import {
   listCarburanti,
 } from "../services/content.service";
 
-const impianti: {[key: string]: string}[] = (await listImpianti()).items;
+const impianti: { [key: string]: string }[] = (await listImpianti()).items;
 
 const Tab1: React.FC = () => {
   return (
