@@ -124,15 +124,20 @@ function csvParseDate(s: string): Date {
     throw new CsvNormalizationError(`invalid date: ${s}`);
   }
 
-  // TODO: try-catch
-  return new Date(
-    Number(d[3]),
-    Number(d[2]) - 1,
-    Number(d[1]),
-    Number(d[4]) - 1,
-    Number(d[5]),
-    Number(d[6]),
-  );
+  try {
+    return new Date(
+      csvNormIntNotNull(d[3]),
+      csvNormIntNotNull(d[2]) - 1,
+      csvNormIntNotNull(d[1]),
+      csvNormIntNotNull(d[4]) - 1,
+      csvNormIntNotNull(d[5]),
+      csvNormIntNotNull(d[6]),
+    );
+  } catch (e: any) {
+    throw new CsvNormalizationError(
+      `can't convert string to Date: ${e.message}`,
+    );
+  }
 }
 
 function getTipoCarburante(desc: string): TipoCarburante {
