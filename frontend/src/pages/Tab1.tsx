@@ -13,7 +13,30 @@ import {
   listCarburanti,
 } from "../services/content.service";
 
-const impianti: { [key: string]: string }[] = (await listImpianti()).items;
+function DisplayImpianti() {
+  //const impianti: { [key: string]: string }[] = (await listImpianti()).items;
+  const impianti: { [key: string]: string }[] = [{ gestore: "xxxxx" }];
+
+  return (
+    <>
+      {impianti.map((el, i) => {
+        return (
+          <tr key={i}>
+            <td>{el.gestore}</td>
+            <td>{el.bandiera}</td>
+            <td>{el.tipo}</td>
+            <td>{el.nome}</td>
+            <td>{el.indirizzo}</td>
+            <td>{el.comune}</td>
+            <td>{el.provincia}</td>
+            <td>{el.lat}</td>
+            <td>{el.lon}</td>
+          </tr>
+        );
+      })}
+    </>
+  );
+}
 
 const Tab1: React.FC = () => {
   return (
@@ -45,21 +68,7 @@ const Tab1: React.FC = () => {
             </tr>
           </thead>
           <tbody>
-            {impianti.map((el, i) => {
-              return (
-                <tr key={i}>
-                  <td>{el.gestore}</td>
-                  <td>{el.bandiera}</td>
-                  <td>{el.tipo}</td>
-                  <td>{el.nome}</td>
-                  <td>{el.indirizzo}</td>
-                  <td>{el.comune}</td>
-                  <td>{el.provincia}</td>
-                  <td>{el.lat}</td>
-                  <td>{el.lon}</td>
-                </tr>
-              );
-            })}
+            <DisplayImpianti />
           </tbody>
         </table>
       </IonContent>
