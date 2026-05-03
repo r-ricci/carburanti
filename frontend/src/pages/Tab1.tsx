@@ -6,11 +6,14 @@ import {
   IonToolbar,
 } from "@ionic/react";
 import "./Tab1.css";
-import { useState } from "react";
+import {
+  listImpianti,
+  listPrezzi,
+  listBandiere,
+  listCarburanti,
+} from "../services/content.service";
 
-// FIXME
-
-let [content, setContent] = useState("not set");
+const impianti: { [key: string]: string }[] = (await listImpianti()).items;
 
 const Tab1: React.FC = () => {
   return (
@@ -22,14 +25,43 @@ const Tab1: React.FC = () => {
       </IonHeader>
 
       <IonContent>
-        <button
-          onClick={() => {
-            setContent("now it's set");
-          }}
-        >
-          Button
-        </button>
-        <p>{content}</p>
+        <table>
+          <caption>
+            <h1>
+              <b>Impianti</b>
+            </h1>
+          </caption>
+          <thead>
+            <tr>
+              <th>Gestore</th>
+              <th>Bandiera</th>
+              <th>Tipo</th>
+              <th>Nome</th>
+              <th>Indirizzo</th>
+              <th>Comune</th>
+              <th>Provincia</th>
+              <th>Latitudine</th>
+              <th>Longitudine</th>
+            </tr>
+          </thead>
+          <tbody>
+            {impianti.map((el, i) => {
+              return (
+                <tr key={i}>
+                  <td>{el.gestore}</td>
+                  <td>{el.bandiera}</td>
+                  <td>{el.tipo}</td>
+                  <td>{el.nome}</td>
+                  <td>{el.indirizzo}</td>
+                  <td>{el.comune}</td>
+                  <td>{el.provincia}</td>
+                  <td>{el.lat}</td>
+                  <td>{el.lon}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </IonContent>
     </IonPage>
   );
