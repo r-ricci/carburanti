@@ -1,9 +1,19 @@
 import {
+  IonButton,
   IonContent,
   IonHeader,
+  IonList,
+  IonItem,
   IonPage,
+  IonSearchbar,
   IonTitle,
   IonToolbar,
+  IonLabel,
+  IonCardContent,
+  IonCard,
+  IonCardTitle,
+  IonText,
+  IonNote,
 } from "@ionic/react";
 import { useEffect, useState } from "react";
 
@@ -31,28 +41,35 @@ function DisplayImpianti() {
     getImpianti();
   }, []);
 
-  if (!impianti) {
-    return <></>;
+  if (!impianti || impianti.length == 0) {
+    return (
+      <IonCard>
+        <IonCardContent>
+          <h2>Nessun risultato</h2>
+        </IonCardContent>
+      </IonCard>
+    );
   }
 
   return (
-    <>
-      {impianti.map((el, i) => {
-        return (
-          <tr key={i}>
-            <td>{el.gestore}</td>
-            <td>{el.bandiera}</td>
-            <td>{el.tipo}</td>
-            <td>{el.nome}</td>
-            <td>{el.indirizzo}</td>
-            <td>{el.comune}</td>
-            <td>{el.provincia}</td>
-            <td>{el.lat}</td>
-            <td>{el.lon}</td>
-          </tr>
-        );
-      })}
-    </>
+    <IonCard>
+      <IonCardContent>
+        <IonList>
+          {impianti.map((el, i) => {
+            return (
+              <IonItem key={i}>
+                <IonLabel>
+                  <h2>{el.bandiera}</h2>
+                  <IonNote>
+                    {el.indirizzo}, {el.comune}
+                  </IonNote>
+                </IonLabel>
+              </IonItem>
+            );
+          })}
+        </IonList>
+      </IonCardContent>
+    </IonCard>
   );
 }
 
@@ -66,29 +83,16 @@ const Tab1: React.FC = () => {
       </IonHeader>
 
       <IonContent>
-        <table>
-          <caption>
-            <h1>
-              <b>Impianti</b>
-            </h1>
-          </caption>
-          <thead>
-            <tr>
-              <th>Gestore</th>
-              <th>Bandiera</th>
-              <th>Tipo</th>
-              <th>Nome</th>
-              <th>Indirizzo</th>
-              <th>Comune</th>
-              <th>Provincia</th>
-              <th>Latitudine</th>
-              <th>Longitudine</th>
-            </tr>
-          </thead>
-          <tbody>
-            <DisplayImpianti />
-          </tbody>
-        </table>
+        <div className="searchbar">
+          <IonSearchbar
+            enterKeyHint="search"
+            inputMode="search"
+            placeholder="Cerca impianti vicini"
+          />
+          <IonButton>Cerca</IonButton>
+        </div>
+
+        <DisplayImpianti />
       </IonContent>
     </IonPage>
   );
