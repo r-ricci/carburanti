@@ -8,12 +8,16 @@ function createEndpoint(path: string): () => Promise<PbTable> {
   return async function (): Promise<PbTable> {
     const ret: PbTable = [];
 
-    for (;;) {
+    for (let page = 1; ; page++) {
       try {
         const response: HttpResponse = await CapacitorHttp.get({
           url: apiUrl + path,
+          params: {
+            page: page.toString(),
+            perPage: "65535",
+          },
         });
-        ret.push(response.data.items);
+        ret.push(...response.data.items);
         if (response.data.page >= response.data.totalPages) {
           break;
         }
@@ -23,6 +27,7 @@ function createEndpoint(path: string): () => Promise<PbTable> {
       }
     }
 
+    console.log(ret);
     return ret;
   };
 }

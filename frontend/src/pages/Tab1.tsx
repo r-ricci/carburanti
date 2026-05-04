@@ -5,21 +5,24 @@ import {
   IonTitle,
   IonToolbar,
 } from "@ionic/react";
+import { useEffect, useState } from "react";
+
 import "./Tab1.css";
+
 import {
+  PbTable,
   listImpianti,
   listPrezzi,
   listBandiere,
   listCarburanti,
 } from "../services/content.service";
-import { useEffect, useState } from "react";
 
 function DisplayImpianti() {
-  const [impianti, updateImpianti] = useState<{ [key: string]: string }[]>();
+  const [impianti, updateImpianti] = useState<PbTable>();
 
   useEffect(() => {
     async function getImpianti() {
-      updateImpianti((await listImpianti()).items);
+      updateImpianti(await listImpianti());
     }
     getImpianti();
   }, []);
