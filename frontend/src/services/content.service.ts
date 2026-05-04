@@ -1,21 +1,23 @@
-import { CapacitorHttp, HttpResponse } from "@capacitor/core";
+import { CapacitorHttp, HttpParams, HttpResponse } from "@capacitor/core";
 
 const apiUrl: string = "http://127.0.0.1:8090";
 
 type PbTable = { [key: string]: string }[];
 
-function createEndpoint(path: string): () => Promise<PbTable> {
-  return async function (): Promise<PbTable> {
-    const ret: PbTable = [];
+function createEndpoint(path: string): (p?: HttpParams) => Promise<PbTable> {
+  return async function (params?: HttpParams): Promise<PbTable> {
+    if (!params) {
+      params = {};
+    }
+    params.perPage = "65535";
 
+    const ret: PbTable = [];
     for (let page = 1; ; page++) {
+      params.page = page.toString();
       try {
         const response: HttpResponse = await CapacitorHttp.get({
           url: apiUrl + path,
-          params: {
-            page: page.toString(),
-            perPage: "65535",
-          },
+          params: params,
         });
         ret.push(...response.data.items);
         if (response.data.page >= response.data.totalPages) {
@@ -27,7 +29,6 @@ function createEndpoint(path: string): () => Promise<PbTable> {
       }
     }
 
-    console.log(ret);
     return ret;
   };
 }
