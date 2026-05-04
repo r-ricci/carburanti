@@ -11,8 +11,6 @@ import {
   IonLabel,
   IonCardContent,
   IonCard,
-  IonCardTitle,
-  IonText,
   IonNote,
 } from "@ionic/react";
 import { useEffect, useState } from "react";
@@ -40,6 +38,8 @@ function DisplayImpianti() {
     }
     getImpianti();
   }, []);
+
+  // const [prezzi, updatePrezzi] = useState<PbTable>();
 
   if (!impianti || impianti.length == 0) {
     return (
