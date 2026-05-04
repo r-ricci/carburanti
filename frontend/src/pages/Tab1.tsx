@@ -22,7 +22,11 @@ function DisplayImpianti() {
 
   useEffect(() => {
     async function getImpianti() {
-      updateImpianti(await listImpianti());
+      updateImpianti(
+        await listImpianti({
+          filter: "(comune='FERMO')",
+        }),
+      );
     }
     getImpianti();
   }, []);
