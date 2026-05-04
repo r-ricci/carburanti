@@ -2,17 +2,28 @@ import { CapacitorHttp, HttpResponse } from "@capacitor/core";
 
 const apiUrl: string = "http://127.0.0.1:8090";
 
-function createEndpoint(path: string): () => Promise<any> {
-  return async function (): Promise<any> {
-    try {
-      const response: HttpResponse = await CapacitorHttp.get({
-        url: apiUrl + path,
-      });
-      return response.data;
-    } catch (error) {
-      console.error(`Errore chiamata http: ${error}`);
-      throw error;
+type PbTable = { [key: string]: string }[];
+
+function createEndpoint(path: string): () => Promise<PbTable> {
+  return async function (): Promise<PbTable> {
+    const ret: PbTable = [];
+
+    for (;;) {
+      try {
+        const response: HttpResponse = await CapacitorHttp.get({
+          url: apiUrl + path,
+        });
+        ret.push(response.data.items);
+        if (response.data.page >= response.data.totalPages) {
+          break;
+        }
+      } catch (error) {
+        console.error(`Request failed: ${error}`);
+        throw error;
+      }
     }
+
+    return ret;
   };
 }
 
@@ -21,4 +32,5 @@ const listPrezzi = createEndpoint("/api/collections/prezzi/records");
 const listBandiere = createEndpoint("/api/collections/bandiere/records");
 const listCarburanti = createEndpoint("/api/collections/carburanti/records");
 
+export type { PbTable };
 export { listImpianti, listPrezzi, listBandiere, listCarburanti };
