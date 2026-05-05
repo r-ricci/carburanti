@@ -1,4 +1,5 @@
-.searchbar {
+.search-tools {
   display: flex;
   flex-direction: row;
+  margin: auto 1em;
 }

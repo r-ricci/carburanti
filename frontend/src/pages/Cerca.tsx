@@ -12,6 +12,7 @@ import {
   IonCardContent,
   IonCard,
   IonNote,
+  IonIcon,
 } from "@ionic/react";
 import { useEffect, useState } from "react";
 
@@ -23,7 +24,7 @@ import {
   listBandiere,
   listCarburanti,
 } from "../services/content.service";
-import { locationOutline } from "ionicons/icons";
+import { filterOutline, locationOutline } from "ionicons/icons";
 
 // TODO: sort
 // TODO: sanitize values
@@ -113,14 +114,16 @@ const Cerca: React.FC = () => {
       </IonHeader>
 
       <IonContent>
-        <div className="searchbar">
+        <div className="search-tools">
           <IonSearchbar
             enterKeyHint="search"
             inputMode="search"
-            placeholder="Cerca impianti vicini"
+            placeholder="Inserisci posizione"
             searchIcon={locationOutline}
           />
-          <IonButton>Cerca</IonButton>
+          <IonButton fill="outline">
+            <IonIcon icon={filterOutline}></IonIcon>
+          </IonButton>
         </div>
 
         <DisplayImpianti />
