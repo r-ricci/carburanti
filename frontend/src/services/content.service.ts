@@ -2,7 +2,7 @@ import { CapacitorHttp, HttpParams, HttpResponse } from "@capacitor/core";
 
 const apiUrl: string = "http://127.0.0.1:8090";
 
-type PbTable = { [key: string]: string }[];
+type PbTable = { [key: string]: any }[];
 
 function createEndpoint(path: string): (p?: HttpParams) => Promise<PbTable> {
   return async function (params?: HttpParams): Promise<PbTable> {
@@ -38,5 +38,4 @@ const listPrezzi = createEndpoint("/api/collections/prezzi/records");
 const listBandiere = createEndpoint("/api/collections/bandiere/records");
 const listCarburanti = createEndpoint("/api/collections/carburanti/records");
 
-export type { PbTable };
 export { listImpianti, listPrezzi, listBandiere, listCarburanti };

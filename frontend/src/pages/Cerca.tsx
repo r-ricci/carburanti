@@ -15,31 +15,61 @@ import {
 } from "@ionic/react";
 import { useEffect, useState } from "react";
 
-import "./Tab1.css";
+import "./Cerca.css";
 
 import {
-  PbTable,
   listImpianti,
   listPrezzi,
   listBandiere,
   listCarburanti,
 } from "../services/content.service";
+import { locationOutline } from "ionicons/icons";
+
+// TODO: sort
+// TODO: sanitize values
+// FIXME: why this gets called two times?
+async function getResults(): Promise<{ [key: string]: any }[]> {
+  const tipoCarburante = "gasolio";
+  const selfService = true;
+  const minLat = 0;
+  const maxLat = 90;
+  const minLon = 0;
+  const maxLon = 90;
+
+  const prezzi = await listPrezzi({
+    filter:
+      `(tipo='${tipoCarburante.toString()}' && ` +
+      `self = ${selfService.toString()} && ` +
+      `impianto.comune = 'FERMO' && ` +
+      `impianto.lat >= ${minLat.toString()} && impianto.lat <= ${maxLat.toString()} && ` +
+      `impianto.lon >= ${minLon.toString()} && impianto.lon <= ${maxLon.toString()}` +
+      ")",
+    expand: "impianto",
+  });
+
+  const impianti: { [key: string]: any } = {};
+  for (const pr of prezzi) {
+    const impId = pr.expand.impianto.id;
+    if (!(impId in impianti)) {
+      impianti[impId] = pr.expand.impianto;
+      impianti[impId].prezzi = [];
+    }
+    impianti[impId].prezzi.push(pr);
+    delete pr.impianto;
+  }
+
+  return Object.values(impianti);
+}
 
 function DisplayImpianti() {
-  const [impianti, updateImpianti] = useState<PbTable>();
+  const [impianti, updateImpianti] = useState<{ [key: string]: any }[]>();
 
   useEffect(() => {
     async function getImpianti() {
-      updateImpianti(
-        await listImpianti({
-          filter: "(comune='FERMO')",
-        }),
-      );
+      updateImpianti(await getResults());
     }
     getImpianti();
   }, []);
-
-  // const [prezzi, updatePrezzi] = useState<PbTable>();
 
   if (!impianti || impianti.length == 0) {
     return (
@@ -73,7 +103,7 @@ function DisplayImpianti() {
   );
 }
 
-const Tab1: React.FC = () => {
+const Cerca: React.FC = () => {
   return (
     <IonPage>
       <IonHeader>
@@ -88,6 +118,7 @@ const Tab1: React.FC = () => {
             enterKeyHint="search"
             inputMode="search"
             placeholder="Cerca impianti vicini"
+            searchIcon={locationOutline}
           />
           <IonButton>Cerca</IonButton>
         </div>
@@ -98,4 +129,4 @@ const Tab1: React.FC = () => {
   );
 };
 
-export default Tab1;
+export default Cerca;

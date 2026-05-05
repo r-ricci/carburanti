@@ -10,8 +10,8 @@ import {
   setupIonicReact,
 } from "@ionic/react";
 import { IonReactRouter } from "@ionic/react-router";
-import { triangle } from "ionicons/icons";
-import Tab1 from "./pages/Tab1";
+import { searchOutline } from "ionicons/icons";
+import Cerca from "./pages/Cerca";
 
 /* Core CSS required for Ionic components to work properly */
 import "@ionic/react/css/core.css";
@@ -50,17 +50,17 @@ const App: React.FC = () => (
     <IonReactRouter>
       <IonTabs>
         <IonRouterOutlet>
-          <Route exact path="/tab1">
-            <Tab1 />
+          <Route exact path="/cerca">
+            <Cerca />
           </Route>
           <Route exact path="/">
-            <Redirect to="/tab1" />
+            <Redirect to="/cerca" />
           </Route>
         </IonRouterOutlet>
         <IonTabBar slot="bottom">
-          <IonTabButton tab="tab1" href="/tab1">
-            <IonIcon aria-hidden="true" icon={triangle} />
-            <IonLabel>Tab 1</IonLabel>
+          <IonTabButton tab="cerca" href="/cerca">
+            <IonIcon aria-hidden="true" icon={searchOutline} />
+            <IonLabel>Cerca</IonLabel>
           </IonTabButton>
         </IonTabBar>
       </IonTabs>
