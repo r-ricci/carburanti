@@ -13,6 +13,7 @@ import {
   IonCard,
   IonNote,
   IonIcon,
+  IonText,
 } from "@ionic/react";
 import { useEffect, useState } from "react";
 
@@ -26,10 +27,10 @@ import {
 } from "../services/content.service";
 import { filterOutline, locationOutline } from "ionicons/icons";
 
-// TODO: sort
 // TODO: sanitize values
-// FIXME: why this gets called two times?
-async function getResults(): Promise<{ [key: string]: any }[]> {
+// TODO: liter as unit except for methane
+// XXX: why this gets called two times?
+function DisplayPrezzi() {
   const tipoCarburante = "gasolio";
   const selfService = true;
   const minLat = 0;
@@ -37,42 +38,27 @@ async function getResults(): Promise<{ [key: string]: any }[]> {
   const minLon = 0;
   const maxLon = 90;
 
-  const prezzi = await listPrezzi({
-    filter:
-      `(tipo='${tipoCarburante.toString()}' && ` +
-      `self = ${selfService.toString()} && ` +
-      `impianto.comune = 'FERMO' && ` +
-      `impianto.lat >= ${minLat.toString()} && impianto.lat <= ${maxLat.toString()} && ` +
-      `impianto.lon >= ${minLon.toString()} && impianto.lon <= ${maxLon.toString()}` +
-      ")",
-    expand: "impianto",
-  });
-
-  const impianti: { [key: string]: any } = {};
-  for (const pr of prezzi) {
-    const impId = pr.expand.impianto.id;
-    if (!(impId in impianti)) {
-      impianti[impId] = pr.expand.impianto;
-      impianti[impId].prezzi = [];
-    }
-    impianti[impId].prezzi.push(pr);
-    delete pr.impianto;
-  }
-
-  return Object.values(impianti);
-}
-
-function DisplayImpianti() {
-  const [impianti, updateImpianti] = useState<{ [key: string]: any }[]>();
+  const [prezzi, updatePrezzi] = useState<{ [key: string]: any }[]>();
 
   useEffect(() => {
-    async function getImpianti() {
-      updateImpianti(await getResults());
+    async function getPrezzi() {
+      const p = await listPrezzi({
+        filter:
+          `(tipo='${tipoCarburante.toString()}' && ` +
+          `self = ${selfService.toString()} && ` +
+          `impianto.comune = 'FERMO' && ` +
+          `impianto.lat >= ${minLat.toString()} && impianto.lat <= ${maxLat.toString()} && ` +
+          `impianto.lon >= ${minLon.toString()} && impianto.lon <= ${maxLon.toString()}` +
+          ")",
+        expand: "impianto",
+      });
+      p.sort((a, b) => a.prezzo - b.prezzo);
+      updatePrezzi(p);
     }
-    getImpianti();
+    getPrezzi();
   }, []);
 
-  if (!impianti || impianti.length == 0) {
+  if (!prezzi || prezzi.length == 0) {
     return (
       <IonCard>
         <IonCardContent>
@@ -86,13 +72,19 @@ function DisplayImpianti() {
     <IonCard>
       <IonCardContent>
         <IonList>
-          {impianti.map((el, i) => {
+          {prezzi.map((pr, i) => {
             return (
               <IonItem key={i}>
                 <IonLabel>
-                  <h2>{el.bandiera}</h2>
+                  <div className="price-title">
+                    <IonText>
+                      <strong>{pr.prezzo} €/l</strong>
+                    </IonText>
+                    <hr />
+                    <IonText>{pr.expand.impianto.bandiera}</IonText>
+                  </div>
                   <IonNote>
-                    {el.indirizzo}, {el.comune}
+                    {pr.expand.impianto.indirizzo}, {pr.expand.impianto.comune}
                   </IonNote>
                 </IonLabel>
               </IonItem>
@@ -109,7 +101,7 @@ const Cerca: React.FC = () => {
     <IonPage>
       <IonHeader>
         <IonToolbar>
-          <IonTitle>Ricerca impianti</IonTitle>
+          <IonTitle>Ricerca prezzi</IonTitle>
         </IonToolbar>
       </IonHeader>
 
@@ -126,7 +118,7 @@ const Cerca: React.FC = () => {
           </IonButton>
         </div>
 
-        <DisplayImpianti />
+        <DisplayPrezzi />
       </IonContent>
     </IonPage>
   );
