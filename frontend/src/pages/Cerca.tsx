@@ -25,7 +25,7 @@ import {
   listBandiere,
   listCarburanti,
 } from "../services/content.service";
-import { filterOutline, locationOutline } from "ionicons/icons";
+import { filterOutline, locateOutline, locationOutline } from "ionicons/icons";
 
 // TODO: sanitize values
 // TODO: liter as unit except for methane
@@ -113,11 +113,14 @@ const Cerca: React.FC = () => {
           <IonSearchbar
             enterKeyHint="search"
             inputMode="search"
-            placeholder="Inserisci posizione"
+            placeholder="Cerca impianti"
             searchIcon={locationOutline}
           />
           <IonButton fill="outline">
-            <IonIcon icon={filterOutline}></IonIcon>
+            <IonIcon icon={locateOutline} />
+          </IonButton>
+          <IonButton fill="outline">
+            <IonIcon icon={filterOutline} />
           </IonButton>
         </div>
 
