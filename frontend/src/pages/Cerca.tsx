@@ -83,9 +83,12 @@ function DisplayPrezzi() {
                     <hr />
                     <IonText>{pr.expand.impianto.bandiera}</IonText>
                   </div>
+                  <IonNote>{pr.descrizione}</IonNote>
+                  <br />
                   <IonNote>
                     {pr.expand.impianto.indirizzo}, {pr.expand.impianto.comune}
                   </IonNote>
+                  <br />
                 </IonLabel>
               </IonItem>
             );
