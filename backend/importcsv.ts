@@ -287,20 +287,37 @@ function requestCreateArray(
   return ret;
 }
 
+async function sendBatch(b: PocketbaseRequest[]) {
+  const response = await fetch("http://127.0.0.1:8090/api/batch", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ requests: batchRequest }),
+  });
+  if (!response.ok) {
+    throw new Error(
+      `Response status: ${response.status}\nResponse text: ${await response.text()}`,
+    );
+  }
+}
+
 const batchRequest: PocketbaseRequest[] = Array.prototype.concat(
   requestCreateArray("/api/collections/impianti/records", impianti),
   requestCreateArray("/api/collections/prezzi/records", prezzi),
 );
 
-const response = await fetch("http://127.0.0.1:8090/api/batch", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({ requests: batchRequest }),
-});
-if (!response.ok) {
-  throw new Error(
-    `Response status: ${response.status}\nResponse text: ${await response.text()}`,
-  );
+for (let i = 0; ; ) {
+  let end = i + 1024;
+  if (end > batchRequest.length) {
+    end = batchRequest.length;
+  }
+
+  sendBatch(batchRequest.slice(i, end));
+
+  if (end == batchRequest.length) {
+    break;
+  }
+
+  i = end;
 }
