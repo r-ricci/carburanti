@@ -315,7 +315,7 @@ for (let i = 0; ; ) {
     end = batchRequest.length;
   }
 
-  sendBatch(batchRequest.slice(i, end));
+  await sendBatch(batchRequest.slice(i, end));
 
   if (end == batchRequest.length) {
     break;
