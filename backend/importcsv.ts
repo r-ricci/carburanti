@@ -295,7 +295,7 @@ async function sendBatch(b: PocketbaseRequest[]) {
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ requests: batchRequest }),
+    body: JSON.stringify({ requests: b }),
   });
   if (!response.ok) {
     throw new Error(
