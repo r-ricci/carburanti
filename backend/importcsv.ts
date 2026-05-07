@@ -1,5 +1,7 @@
 export {};
 
+const serverUrl = "http://127.0.0.1:8090";
+
 const rowSeparator: string = "\n";
 const columnSeparator: string = "|";
 
@@ -288,7 +290,7 @@ function requestCreateArray(
 }
 
 async function sendBatch(b: PocketbaseRequest[]) {
-  const response = await fetch("http://127.0.0.1:8090/api/batch", {
+  const response = await fetch(serverUrl + "/api/batch", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
