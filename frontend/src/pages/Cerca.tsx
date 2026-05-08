@@ -29,7 +29,6 @@ import { filterOutline, locateOutline, locationOutline } from "ionicons/icons";
 
 // TODO: sanitize values
 // TODO: liter as unit except for methane
-// XXX: why this gets called two times?
 function DisplayPrezzi() {
   const tipoCarburante = "gasolio";
   const selfService = true;
