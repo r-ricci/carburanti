@@ -23,82 +23,90 @@ import {
   listImpianti,
   listPrezzi,
   listBandiere,
-  listCarburanti,
 } from "../services/content.service";
 import { filterOutline, locateOutline, locationOutline } from "ionicons/icons";
 
-// TODO: sanitize values
-// TODO: liter as unit except for methane
-function DisplayPrezzi() {
-  const tipoCarburante = "gasolio";
-  const selfService = true;
-  const minLat = 0;
-  const maxLat = 90;
-  const minLon = 0;
-  const maxLon = 90;
+const Cerca: React.FC = () => {
+  let [query, setQuery] = useState("");
 
-  const [prezzi, updatePrezzi] = useState<{ [key: string]: any }[]>();
+  // TODO: sanitize values
+  // TODO: liter as unit except for methane
+  function DisplayPrezzi() {
+    const tipoCarburante = "gasolio";
+    const selfService = true;
+    const minLat = 0;
+    const maxLat = 90;
+    const minLon = 0;
+    const maxLon = 90;
 
-  useEffect(() => {
-    async function getPrezzi() {
-      const p = await listPrezzi({
-        filter:
-          `(tipo='${tipoCarburante.toString()}' && ` +
-          `self = ${selfService.toString()} && ` +
-          `impianto.comune = 'FERMO' && ` +
-          `impianto.lat >= ${minLat.toString()} && impianto.lat <= ${maxLat.toString()} && ` +
-          `impianto.lon >= ${minLon.toString()} && impianto.lon <= ${maxLon.toString()}` +
-          ")",
-        expand: "impianto",
-      });
-      p.sort((a, b) => a.prezzo - b.prezzo);
-      updatePrezzi(p);
+    const [prezzi, updatePrezzi] = useState<{ [key: string]: any }[]>();
+
+    useEffect(() => {
+      async function getPrezzi() {
+        if (query === "") {
+          return;
+        }
+        console.log("making api call");
+        const p = await listPrezzi({
+          filter:
+            `(tipo='${tipoCarburante.toString()}' && ` +
+            `self = ${selfService.toString()} && ` +
+            `impianto.comune = '` +
+            query.toUpperCase() +
+            `' && ` +
+            `impianto.lat >= ${minLat.toString()} && impianto.lat <= ${maxLat.toString()} && ` +
+            `impianto.lon >= ${minLon.toString()} && impianto.lon <= ${maxLon.toString()}` +
+            ")",
+          expand: "impianto",
+        });
+        p.sort((a, b) => a.prezzo - b.prezzo);
+        updatePrezzi(p);
+      }
+      getPrezzi();
+    }, [query]);
+
+    if (!prezzi || prezzi.length == 0) {
+      return (
+        <IonCard>
+          <IonCardContent>
+            <h2>Nessun risultato</h2>
+          </IonCardContent>
+        </IonCard>
+      );
     }
-    getPrezzi();
-  }, []);
 
-  if (!prezzi || prezzi.length == 0) {
     return (
       <IonCard>
         <IonCardContent>
-          <h2>Nessun risultato</h2>
+          <IonList>
+            {prezzi.map((pr, i) => {
+              return (
+                <IonItem key={i}>
+                  <IonLabel>
+                    <div className="price-title">
+                      <IonText>
+                        <strong>{pr.prezzo} €/l</strong>
+                      </IonText>
+                      <hr />
+                      <IonText>{pr.expand.impianto.bandiera}</IonText>
+                    </div>
+                    <IonNote>{pr.descrizione}</IonNote>
+                    <br />
+                    <IonNote>
+                      {pr.expand.impianto.indirizzo},{" "}
+                      {pr.expand.impianto.comune}
+                    </IonNote>
+                    <br />
+                  </IonLabel>
+                </IonItem>
+              );
+            })}
+          </IonList>
         </IonCardContent>
       </IonCard>
     );
   }
 
-  return (
-    <IonCard>
-      <IonCardContent>
-        <IonList>
-          {prezzi.map((pr, i) => {
-            return (
-              <IonItem key={i}>
-                <IonLabel>
-                  <div className="price-title">
-                    <IonText>
-                      <strong>{pr.prezzo} €/l</strong>
-                    </IonText>
-                    <hr />
-                    <IonText>{pr.expand.impianto.bandiera}</IonText>
-                  </div>
-                  <IonNote>{pr.descrizione}</IonNote>
-                  <br />
-                  <IonNote>
-                    {pr.expand.impianto.indirizzo}, {pr.expand.impianto.comune}
-                  </IonNote>
-                  <br />
-                </IonLabel>
-              </IonItem>
-            );
-          })}
-        </IonList>
-      </IonCardContent>
-    </IonCard>
-  );
-}
-
-const Cerca: React.FC = () => {
   return (
     <IonPage>
       <IonHeader>
@@ -114,6 +122,11 @@ const Cerca: React.FC = () => {
             inputMode="search"
             placeholder="Cerca impianti"
             searchIcon={locationOutline}
+            onIonChange={(e) => {
+              if (typeof e.detail.value === "string") {
+                setQuery(e.detail.value);
+              }
+            }}
           />
           <IonButton fill="outline">
             <IonIcon icon={locateOutline} />
