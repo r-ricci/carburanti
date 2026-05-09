@@ -51,9 +51,7 @@ const Cerca: React.FC = () => {
           filter:
             `(tipo='${tipoCarburante.toString()}' && ` +
             `self = ${selfService.toString()} && ` +
-            `impianto.comune = '` +
-            query.toUpperCase() +
-            `' && ` +
+            `impianto.comune = '${query.toUpperCase()}' && ` +
             `impianto.lat >= ${minLat.toString()} && impianto.lat <= ${maxLat.toString()} && ` +
             `impianto.lon >= ${minLon.toString()} && impianto.lon <= ${maxLon.toString()}` +
             ")",
