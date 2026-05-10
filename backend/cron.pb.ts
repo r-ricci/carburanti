@@ -1,15 +1,6 @@
-// TODO: try e.g. import http; or import {http};, from ...
+/// <reference path="./pb_data/types.d.ts"/>
+// https://pocketbase.io/jsvm/
 
-// https://pocketbase.io/jsvm/modules/_app.html
-// https://pocketbase.io/jsvm/functions/_app.runInTransaction.html
-// https://pocketbase.io/jsvm/functions/_app.db.html
-// https://pocketbase.io/jsvm/interfaces/dbx.Builder.html
-declare var $app: any;
-
-// https://pocketbase.io/jsvm/functions/_http.send.html
-declare var $http: any;
-
-// https://pocketbase.io/jsvm/functions/cronAdd.html
 declare function cronAdd(
   id: string,
   cronExpr: string,
