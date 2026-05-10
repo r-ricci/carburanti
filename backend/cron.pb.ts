@@ -1,3 +1,5 @@
+// TODO: try e.g. import http; or import {http};, from ...
+
 // https://pocketbase.io/jsvm/modules/_app.html
 // https://pocketbase.io/jsvm/functions/_app.runInTransaction.html
 // https://pocketbase.io/jsvm/functions/_app.db.html
