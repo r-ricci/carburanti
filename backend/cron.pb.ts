@@ -2,232 +2,237 @@
 // https://pocketbase.io/jsvm/
 
 cronAdd("importCsv", "0 9 * * *", () => {
-  $app.runInTransaction((txApp) => {
-    const impiantiUrl =
-      "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv";
-    const prezziUrl =
-      "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv";
+  const impiantiUrl =
+    "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv";
+  const prezziUrl =
+    "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv";
 
-    const rowSeparator: string = "\n";
-    const columnSeparator: string = "|";
+  const rowSeparator: string = "\n";
+  const columnSeparator: string = "|";
 
-    type CsvRow = { [key: string]: string };
+  type CsvRow = { [key: string]: string };
 
-    type TipoImpianto = "stradale" | "autostradale";
-    type Impianto = {
-      id: number;
-      gestore: string;
-      bandiera: string;
-      tipo: TipoImpianto;
-      nome: string;
-      indirizzo: string;
-      comune: string;
-      provincia: string;
-      lat: number;
-      lon: number;
-    };
+  type TipoImpianto = "stradale" | "autostradale";
+  type Impianto = {
+    id: number;
+    gestore: string;
+    bandiera: string;
+    tipo: TipoImpianto;
+    nome: string;
+    indirizzo: string;
+    comune: string;
+    provincia: string;
+    lat: number;
+    lon: number;
+  };
 
-    type TipoCarburante = "benzina" | "gasolio" | "hvo" | "metano" | "gpl";
-    type Prezzo = {
-      impianto: number;
-      descrizione: string;
-      tipo: TipoCarburante;
-      prezzo: number;
-      self: boolean;
-      data: Date;
-    };
+  type TipoCarburante = "benzina" | "gasolio" | "hvo" | "metano" | "gpl";
+  type Prezzo = {
+    impianto: number;
+    descrizione: string;
+    tipo: TipoCarburante;
+    prezzo: number;
+    self: boolean;
+    data: Date;
+  };
 
-    class CsvNormalizationError extends Error {}
+  class CsvNormalizationError extends Error {}
 
-    function parseCsv(
-      data: string,
-      columnNames: string[],
-      normalize: (r: CsvRow) => Impianto | Prezzo,
-    ): Array<Impianto | Prezzo> {
-      const lines = data.split(rowSeparator);
+  function parseCsv(
+    data: string,
+    columnNames: string[],
+    normalize: (r: CsvRow) => Impianto | Prezzo,
+  ): Array<Impianto | Prezzo> {
+    const lines = data.split(rowSeparator);
 
-      const headerLine = lines[1];
-      const header: string[] = headerLine.split(columnSeparator);
-      for (const f of columnNames) {
-        if (!header.includes(f)) {
-          throw new Error(
-            `missing required field (${f}) from csv header: ${headerLine}`,
-          );
-        }
+    const headerLine = lines[1];
+    const header: string[] = headerLine.split(columnSeparator);
+    for (const f of columnNames) {
+      if (!header.includes(f)) {
+        throw new Error(
+          `missing required field (${f}) from csv header: ${headerLine}`,
+        );
       }
-      if (header.length !== columnNames.length) {
-        console.warn(`header has more fields than expected: ${headerLine}`);
-      }
-
-      const table: Array<Impianto | Prezzo> = [];
-      for (let l of lines.slice(2)) {
-        // in molte righe in mezzo ai valori ci sono stringhe
-        // probabilmente inserite per errore che contengono
-        // caratteri uguali al separatore di colonna
-        l = l
-          .replaceAll(" | gestori.prezzibenzina.it", "")
-          .replaceAll(" | BENZINA.IT", "");
-
-        const fields = l.split(columnSeparator);
-
-        if (header.length !== fields.length) {
-          console.warn(`skipping line with incorrect number of fields: ${l}`);
-          continue;
-        }
-
-        const row: CsvRow = {};
-        for (let i = 0; i < header.length; i++) {
-          row[header[i]] = fields[i];
-        }
-
-        try {
-          table.push(normalize(row));
-        } catch (e) {
-          if (e instanceof CsvNormalizationError) {
-            console.warn(`${e.message}; skipping line: ${l}`);
-            continue;
-          }
-          throw e;
-        }
-      }
-
-      return table;
+    }
+    if (header.length !== columnNames.length) {
+      console.warn(
+        `importCsv(): header has more fields than expected: ${headerLine}`,
+      );
     }
 
-    function csvNormIntNotNull(s: string): number {
-      const n = Number.parseInt(s);
-      if (Number.isNaN(n)) {
-        throw new CsvNormalizationError(`invalid integer: ${s}`);
+    const table: Array<Impianto | Prezzo> = [];
+    for (let l of lines.slice(2)) {
+      // in molte righe in mezzo ai valori ci sono stringhe
+      // probabilmente inserite per errore che contengono
+      // caratteri uguali al separatore di colonna
+      l = l
+        .replaceAll(" | gestori.prezzibenzina.it", "")
+        .replaceAll(" | BENZINA.IT", "");
+
+      const fields = l.split(columnSeparator);
+
+      if (header.length !== fields.length) {
+        console.warn(
+          `importCsv(): skipping line with incorrect number of fields: ${l}`,
+        );
+        continue;
       }
-      return n;
-    }
 
-    function csvNormFloat(s: string): number {
-      const n = Number.parseFloat(s);
-      if (Number.isNaN(n)) {
-        throw new CsvNormalizationError(`invalid float: ${s}`);
-      }
-      return n;
-    }
-
-    function csvNormBool(s: string): boolean {
-      if (s === "0") {
-        return false;
-      } else if (s === "1") {
-        return true;
-      }
-      throw new CsvNormalizationError(`invalid boolean: ${s}`);
-    }
-
-    /* BUG: `new Date()` usa sempre il fuso orario del computer, non è possibile specificarne uno diverso.
-     *  il file csv non specifica il fuso orario, usa quello italiano in quella data (UTC+1 d'inverno, UTC+2 d'estate).
-     *  per ottenere valori corretti, questo programma deve essere eseguito su un computer con fuso orario italiano */
-    function csvParseDate(s: string): Date {
-      // DD/MM/YYYY HH:mm:SS
-      const reg: RegExp =
-        /^([0-9]{2})\/([0-9]{2})\/([0-9]{4}) ([0-9]{2}):([0-9]{2}):([0-9]{2})$/;
-      const d = reg.exec(s);
-
-      if (d === null) {
-        throw new CsvNormalizationError(`invalid date: ${s}`);
+      const row: CsvRow = {};
+      for (let i = 0; i < header.length; i++) {
+        row[header[i]] = fields[i];
       }
 
       try {
-        return new Date(
-          csvNormIntNotNull(d[3]),
-          csvNormIntNotNull(d[2]) - 1,
-          csvNormIntNotNull(d[1]),
-          csvNormIntNotNull(d[4]) - 1,
-          csvNormIntNotNull(d[5]),
-          csvNormIntNotNull(d[6]),
-        );
-      } catch (e: any) {
-        throw new CsvNormalizationError(
-          `can't convert string to Date: ${e.message}`,
-        );
+        table.push(normalize(row));
+      } catch (e) {
+        if (e instanceof CsvNormalizationError) {
+          console.warn(`importCsv(): ${e.message}; skipping line: ${l}`);
+          continue;
+        }
+        throw e;
       }
     }
 
-    function getTipoCarburante(desc: string): TipoCarburante {
-      const d = desc.toLowerCase();
+    return table;
+  }
 
-      if (/hvo/.exec(d)) {
-        return "hvo";
-      } else if (/gasolio|diesel/.exec(d)) {
-        return "gasolio";
-      } else if (
-        /benzina|super|verde|^v-power$|^f-?101$|^hiq perform\+$/.exec(d)
-      ) {
-        return "benzina";
-      } else if (/metano/.exec(d)) {
-        return "metano";
-      } else if (/gpl|gnl|l-gnc/.exec(d)) {
-        return "gpl";
-      }
+  function csvNormIntNotNull(s: string): number {
+    const n = Number.parseInt(s);
+    if (Number.isNaN(n)) {
+      throw new CsvNormalizationError(`invalid integer: ${s}`);
+    }
+    return n;
+  }
 
-      throw new CsvNormalizationError(`unknown type of fuel: ${desc}`);
+  function csvNormFloat(s: string): number {
+    const n = Number.parseFloat(s);
+    if (Number.isNaN(n)) {
+      throw new CsvNormalizationError(`invalid float: ${s}`);
+    }
+    return n;
+  }
+
+  function csvNormBool(s: string): boolean {
+    if (s === "0") {
+      return false;
+    } else if (s === "1") {
+      return true;
+    }
+    throw new CsvNormalizationError(`invalid boolean: ${s}`);
+  }
+
+  /* BUG: `new Date()` usa sempre il fuso orario del computer, non è possibile specificarne uno diverso.
+   *  il file csv non specifica il fuso orario, usa quello italiano in quella data (UTC+1 d'inverno, UTC+2 d'estate).
+   *  per ottenere valori corretti, questo programma deve essere eseguito su un computer con fuso orario italiano */
+  function csvParseDate(s: string): Date {
+    // DD/MM/YYYY HH:mm:SS
+    const reg: RegExp =
+      /^([0-9]{2})\/([0-9]{2})\/([0-9]{4}) ([0-9]{2}):([0-9]{2}):([0-9]{2})$/;
+    const d = reg.exec(s);
+
+    if (d === null) {
+      throw new CsvNormalizationError(`invalid date: ${s}`);
     }
 
-    function normalizeImpianto(row: CsvRow): Impianto {
-      const tipo: string = row["Tipo Impianto"].toLowerCase();
-      if (tipo !== "stradale" && tipo !== "autostradale") {
-        throw new CsvNormalizationError(`invalid type: ${tipo}`);
-      }
+    try {
+      return new Date(
+        csvNormIntNotNull(d[3]),
+        csvNormIntNotNull(d[2]) - 1,
+        csvNormIntNotNull(d[1]),
+        csvNormIntNotNull(d[4]) - 1,
+        csvNormIntNotNull(d[5]),
+        csvNormIntNotNull(d[6]),
+      );
+    } catch (e: any) {
+      throw new CsvNormalizationError(
+        `can't convert string to Date: ${e.message}`,
+      );
+    }
+  }
 
-      const prov = row.Provincia.toUpperCase();
-      if (prov.length !== 2) {
-        throw new CsvNormalizationError(`invalid province: ${prov}`);
-      }
+  function getTipoCarburante(desc: string): TipoCarburante {
+    const d = desc.toLowerCase();
 
-      const lat: number = csvNormFloat(row.Latitudine);
-      if (lat < -90 || lat > 90) {
-        throw new CsvNormalizationError(`invalid latitude: ${lat}`);
-      }
-
-      const lon: number = csvNormFloat(row.Longitudine);
-      if (lon <= -180 || lon > 180) {
-        throw new CsvNormalizationError(`invalid longitude: ${lat}`);
-      }
-
-      return {
-        id: csvNormIntNotNull(row.idImpianto),
-        gestore: row.Gestore,
-        bandiera: row.Bandiera,
-        tipo: tipo,
-        nome: row["Nome Impianto"],
-        indirizzo: row.Indirizzo,
-        comune: row.Comune,
-        provincia: prov,
-        lat: lat,
-        lon: lon,
-      };
+    if (/hvo/.exec(d)) {
+      return "hvo";
+    } else if (/gasolio|diesel/.exec(d)) {
+      return "gasolio";
+    } else if (
+      /benzina|super|verde|^v-power$|^f-?101$|^hiq perform\+$/.exec(d)
+    ) {
+      return "benzina";
+    } else if (/metano/.exec(d)) {
+      return "metano";
+    } else if (/gpl|gnl|l-gnc/.exec(d)) {
+      return "gpl";
     }
 
-    function normalizePrezzo(row: CsvRow): Prezzo {
-      const prezzo: number = csvNormFloat(row.prezzo);
-      if (prezzo <= 0) {
-        throw new CsvNormalizationError(`invalid price: ${prezzo}`);
-      }
+    throw new CsvNormalizationError(`unknown type of fuel: ${desc}`);
+  }
 
-      return {
-        impianto: csvNormIntNotNull(row.idImpianto),
-        descrizione: row.descCarburante,
-        tipo: getTipoCarburante(row.descCarburante),
-        prezzo: prezzo,
-        self: csvNormBool(row.isSelf),
-        data: csvParseDate(row.dtComu),
-      };
+  function normalizeImpianto(row: CsvRow): Impianto {
+    const tipo: string = row["Tipo Impianto"].toLowerCase();
+    if (tipo !== "stradale" && tipo !== "autostradale") {
+      throw new CsvNormalizationError(`invalid type: ${tipo}`);
     }
 
-    function downloadFile(url: string): string {
-      const response = $http.send({ method: "GET", url: url });
-      if (response.statusCode != 200) {
-        throw new Error(`Response status: ${response.statusCode}`);
-      }
-      return response.raw;
+    const prov = row.Provincia.toUpperCase();
+    if (prov.length !== 2) {
+      throw new CsvNormalizationError(`invalid province: ${prov}`);
     }
 
-    txApp.db().newQuery("DELETE FROM prezzi; DELETE FROM impianti;").execute();
+    const lat: number = csvNormFloat(row.Latitudine);
+    if (lat < -90 || lat > 90) {
+      throw new CsvNormalizationError(`invalid latitude: ${lat}`);
+    }
+
+    const lon: number = csvNormFloat(row.Longitudine);
+    if (lon <= -180 || lon > 180) {
+      throw new CsvNormalizationError(`invalid longitude: ${lat}`);
+    }
+
+    return {
+      id: csvNormIntNotNull(row.idImpianto),
+      gestore: row.Gestore,
+      bandiera: row.Bandiera,
+      tipo: tipo,
+      nome: row["Nome Impianto"],
+      indirizzo: row.Indirizzo,
+      comune: row.Comune,
+      provincia: prov,
+      lat: lat,
+      lon: lon,
+    };
+  }
+
+  function normalizePrezzo(row: CsvRow): Prezzo {
+    const prezzo: number = csvNormFloat(row.prezzo);
+    if (prezzo <= 0) {
+      throw new CsvNormalizationError(`invalid price: ${prezzo}`);
+    }
+
+    return {
+      impianto: csvNormIntNotNull(row.idImpianto),
+      descrizione: row.descCarburante,
+      tipo: getTipoCarburante(row.descCarburante),
+      prezzo: prezzo,
+      self: csvNormBool(row.isSelf),
+      data: csvParseDate(row.dtComu),
+    };
+  }
+
+  function downloadFile(url: string): string {
+    const response = $http.send({ method: "GET", url: url });
+    if (response.statusCode != 200) {
+      throw new Error(`Response status: ${response.statusCode}`);
+    }
+    return response.raw;
+  }
+
+  function importCsv(txApp: core.App) {
+    txApp.db().truncateTable("prezzi").execute();
+    txApp.db().truncateTable("impianti").execute();
 
     const impianti = parseCsv(
       downloadFile(impiantiUrl),
@@ -246,13 +251,20 @@ cronAdd("importCsv", "0 9 * * *", () => {
       normalizeImpianto,
     ) as Impianto[];
 
+    // TODO: reuse prepared statements
+    //       must use hand written insert statements ??
+
+    const impiantiIds: { [key: number]: boolean } = {};
+
     for (const imp of impianti) {
-      try {
-        txApp.db().insert("impianti", imp).execute();
-      } catch (e) {
-        console.error(e);
-        //console.warn(`removing station with duplicated id: ${JSON.stringify(impianti[i])}`);
+      if (imp.id in impiantiIds) {
+        console.warn(
+          `importCsv(): removing station with duplicated id: ${JSON.stringify(imp)}`,
+        );
+        continue;
       }
+      txApp.db().insert("impianti", imp).execute();
+      impiantiIds[imp.id] = true;
     }
 
     const prezzi = parseCsv(
@@ -262,12 +274,26 @@ cronAdd("importCsv", "0 9 * * *", () => {
     ) as Prezzo[];
 
     for (const pr of prezzi) {
-      try {
-        txApp.db().insert("prezzi", pr).execute();
-      } catch (e) {
-        console.error(e);
-        //console.warn(`removing price with non-existent station id: ${JSON.stringify(pr)}`);
+      if (!(pr.impianto in impiantiIds)) {
+        console.warn(
+          `importCsv(): skipping price with non-existent station id: ${JSON.stringify(pr)}`,
+        );
+        continue;
       }
+      txApp.db().insert("prezzi", pr).execute();
+    }
+  }
+
+  $app.runInTransaction((txApp) => {
+    try {
+      console.log("importCsv() started");
+      const start: any = new Date();
+      importCsv(txApp);
+      const end: any = new Date();
+      console.log(`importCsv() finished in ${(end - start) / 1000} seconds`);
+    } catch (e) {
+      console.error(`importCsv() failed: ${e}`);
+      throw e;
     }
   });
 });
