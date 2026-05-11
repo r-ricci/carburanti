@@ -2,10 +2,11 @@
 // https://pocketbase.io/jsvm/
 
 cronAdd("importCsv", "0 9 * * *", () => {
-  $app.runInTransaction((txApp: any) => {
-    const serverUrl = "http://127.0.0.1:8090";
-    const impiantiUrl = "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv";
-    const prezziUrl = "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv";
+  $app.runInTransaction((txApp) => {
+    const impiantiUrl =
+      "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv";
+    const prezziUrl =
+      "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv";
 
     const rowSeparator: string = "\n";
     const columnSeparator: string = "|";
@@ -219,17 +220,17 @@ cronAdd("importCsv", "0 9 * * *", () => {
     }
 
     function downloadFile(url: string): string {
-      const response = $http.send({method: "GET", url: url})
+      const response = $http.send({ method: "GET", url: url });
       if (response.statusCode != 200) {
         throw new Error(`Response status: ${response.statusCode}`);
       }
       return response.raw;
     }
 
+    txApp.db().newQuery("DELETE FROM prezzi; DELETE FROM impianti;").execute();
+
     const impianti = parseCsv(
-      downloadFile(
-        impiantiUrl,
-      ),
+      downloadFile(impiantiUrl),
       [
         "idImpianto",
         "Gestore",
@@ -245,91 +246,28 @@ cronAdd("importCsv", "0 9 * * *", () => {
       normalizeImpianto,
     ) as Impianto[];
 
+    for (const imp of impianti) {
+      try {
+        txApp.db().insert("impianti", imp).execute();
+      } catch (e) {
+        console.error(e);
+        //console.warn(`removing station with duplicated id: ${JSON.stringify(impianti[i])}`);
+      }
+    }
+
     const prezzi = parseCsv(
-      downloadFile(
-        prezziUrl,
-      ),
+      downloadFile(prezziUrl),
       ["idImpianto", "descCarburante", "prezzo", "isSelf", "dtComu"],
       normalizePrezzo,
     ) as Prezzo[];
 
-    const stationIds: { [key: number]: boolean } = {};
-    for (let i = 0; i < impianti.length; ) {
-      if (impianti[i].id in stationIds) {
-        console.warn(
-          `removing station with duplicated id: ${JSON.stringify(impianti[i])}`,
-        );
-        impianti.splice(i, 1);
-      } else {
-        stationIds[impianti[i].id] = true;
-        i++;
+    for (const pr of prezzi) {
+      try {
+        txApp.db().insert("prezzi", pr).execute();
+      } catch (e) {
+        console.error(e);
+        //console.warn(`removing price with non-existent station id: ${JSON.stringify(pr)}`);
       }
-    }
-
-    for (let i = 0; i < prezzi.length; ) {
-      if (!(prezzi[i].impianto in stationIds)) {
-        console.warn(
-          `removing price with non-existent station id: ${JSON.stringify(prezzi[i])}`,
-        );
-        prezzi.splice(i, 1);
-      } else {
-        i++;
-      }
-    }
-
-    type PocketbaseRequest = { method: string; url: string; body: any };
-
-    function requestCreateArray(
-      collectionPath: string,
-      arr: any[],
-    ): PocketbaseRequest[] {
-      const ret: PocketbaseRequest[] = [];
-
-      for (const el of arr) {
-        ret.push({
-          method: "POST",
-          url: collectionPath,
-          body: el,
-        });
-      }
-
-      return ret;
-    }
-
-    function sendBatch(b: PocketbaseRequest[]) {
-      const response = $http.send({
-        url: serverUrl + "/api/batch",
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ requests: b }),
-      });
-      if (response.statusCode != 200) {
-        throw new Error(
-          `Response status: ${response.statusCode}\nResponse text: ${response.raw}`,
-        );
-      }
-    }
-
-    const batchRequest: PocketbaseRequest[] = Array.prototype.concat(
-      requestCreateArray("/api/collections/impianti/records", impianti),
-      requestCreateArray("/api/collections/prezzi/records", prezzi),
-    );
-
-    for (let i = 0; ; ) {
-      let end = i + 1024;
-      if (end > batchRequest.length) {
-        end = batchRequest.length;
-      }
-
-      sendBatch(batchRequest.slice(i, end));
-
-      if (end == batchRequest.length) {
-        break;
-      }
-
-      i = end;
     }
   });
 });
