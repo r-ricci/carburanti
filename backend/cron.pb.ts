@@ -252,12 +252,6 @@ cronAdd("importCsv", "0 9 * * *", () => {
       normalizeImpianto,
     ) as Impianto[];
 
-    const prezzi = parseCsv(
-      downloadFile(prezziUrl),
-      ["idImpianto", "descCarburante", "prezzo", "isSelf", "dtComu"],
-      normalizePrezzo,
-    ) as Prezzo[];
-
     const impiantiIds: { [key: number]: boolean } = {};
 
     // usando txDb.insert(), non è possibile riutilizzare i prepared statement,
@@ -278,6 +272,12 @@ cronAdd("importCsv", "0 9 * * *", () => {
       impiantiIds[imp.id] = true;
     }
     insertImpianto.close();
+
+    const prezzi = parseCsv(
+      downloadFile(prezziUrl),
+      ["idImpianto", "descCarburante", "prezzo", "isSelf", "dtComu"],
+      normalizePrezzo,
+    ) as Prezzo[];
 
     const insertPrezzo = txDb
       .newQuery(
