@@ -233,8 +233,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
   function importCsv(txApp: core.App) {
     const txDb = txApp.db();
 
-    txDb.truncateTable("prezzi").execute();
-    txDb.truncateTable("impianti").execute();
+    txDb.newQuery("DELETE FROM prezzi; DELETE FROM impianti;").execute();
 
     const impianti = parseCsv(
       downloadFile(impiantiUrl),
