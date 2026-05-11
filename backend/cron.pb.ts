@@ -232,6 +232,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
 
   function importCsv(txApp: core.App) {
     const txDb = txApp.db();
+
     txDb.truncateTable("prezzi").execute();
     txDb.truncateTable("impianti").execute();
 
@@ -258,13 +259,15 @@ cronAdd("importCsv", "0 9 * * *", () => {
       normalizePrezzo,
     ) as Prezzo[];
 
-    // TODO: reuse prepared statements
-    //       must use hand written insert statements ??
-
     const impiantiIds: { [key: number]: boolean } = {};
 
     const start: any = new Date();
 
+    const insertImpianto = txDb
+      .newQuery(
+        "INSERT INTO impianti (id, gestore, bandiera, tipo, nome, indirizzo, comune, provincia, lat, lon) VALUES ({:id}, {:gestore}, {:bandiera}, {:tipo}, {:nome}, {:indirizzo}, {:comune}, {:provincia}, {:lat}, {:lon});",
+      )
+      .prepare();
     for (const imp of impianti) {
       if (imp.id in impiantiIds) {
         console.warn(
@@ -272,10 +275,16 @@ cronAdd("importCsv", "0 9 * * *", () => {
         );
         continue;
       }
-      txDb.insert("impianti", imp).execute();
+      insertImpianto.bind(imp).execute();
       impiantiIds[imp.id] = true;
     }
 
+    const insertPrezzo = txDb
+      .newQuery(
+        "INSERT INTO prezzi (id, impianto, descrizione, tipo, prezzo, self, data) VALUES ({:id}, {:impianto}, {:descrizione}, {:tipo}, {:prezzo}, {:self}, {:data});",
+      )
+      .prepare();
+    let i = 0;
     for (const pr of prezzi) {
       if (!(pr.impianto in impiantiIds)) {
         console.warn(
@@ -283,7 +292,9 @@ cronAdd("importCsv", "0 9 * * *", () => {
         );
         continue;
       }
-      txDb.insert("prezzi", pr).execute();
+      (pr as any).id = i;
+      insertPrezzo.bind(pr).execute();
+      i++;
     }
 
     const end: any = new Date();
