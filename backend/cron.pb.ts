@@ -277,6 +277,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
       insertImpianto.bind(imp).execute();
       impiantiIds[imp.id] = true;
     }
+    insertImpianto.close();
 
     const insertPrezzo = txDb
       .newQuery(
@@ -295,6 +296,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
       insertPrezzo.bind(pr).execute();
       i++;
     }
+    insertPrezzo.close();
 
     const end: any = new Date();
     console.log(`data inserted in ${(end - start) / 1000} seconds`);
