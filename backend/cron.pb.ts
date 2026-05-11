@@ -260,8 +260,6 @@ cronAdd("importCsv", "0 9 * * *", () => {
 
     const impiantiIds: { [key: number]: boolean } = {};
 
-    const start: any = new Date();
-
     // usando txDb.insert(), non è possibile riutilizzare i prepared statement,
     // cosa invece possibile con le query scritte a mano
     const insertImpianto = txDb
@@ -299,9 +297,6 @@ cronAdd("importCsv", "0 9 * * *", () => {
       i++;
     }
     insertPrezzo.close();
-
-    const end: any = new Date();
-    console.log(`data inserted in ${(end - start) / 1000} seconds`);
   }
 
   $app.runInTransaction((txApp) => {
