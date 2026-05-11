@@ -285,15 +285,17 @@ cronAdd("importCsv", "0 9 * * *", () => {
   }
 
   $app.runInTransaction((txApp) => {
+    console.log("importCsv() started");
+    const start: any = new Date();
     try {
-      console.log("importCsv() started");
-      const start: any = new Date();
       importCsv(txApp);
-      const end: any = new Date();
-      console.log(`importCsv() finished in ${(end - start) / 1000} seconds`);
+      console.log(`importCsv() succeeded`);
     } catch (e) {
       console.error(`importCsv() failed: ${e}`);
       throw e;
+    } finally {
+      const end: any = new Date();
+      console.log(`importCsv() took ${(end - start) / 1000} seconds`);
     }
   });
 });
