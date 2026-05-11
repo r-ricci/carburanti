@@ -231,8 +231,9 @@ cronAdd("importCsv", "0 9 * * *", () => {
   }
 
   function importCsv(txApp: core.App) {
-    txApp.db().truncateTable("prezzi").execute();
-    txApp.db().truncateTable("impianti").execute();
+    const txDb = txApp.db();
+    txDb.truncateTable("prezzi").execute();
+    txDb.truncateTable("impianti").execute();
 
     const impianti = parseCsv(
       downloadFile(impiantiUrl),
@@ -251,10 +252,18 @@ cronAdd("importCsv", "0 9 * * *", () => {
       normalizeImpianto,
     ) as Impianto[];
 
+    const prezzi = parseCsv(
+      downloadFile(prezziUrl),
+      ["idImpianto", "descCarburante", "prezzo", "isSelf", "dtComu"],
+      normalizePrezzo,
+    ) as Prezzo[];
+
     // TODO: reuse prepared statements
     //       must use hand written insert statements ??
 
     const impiantiIds: { [key: number]: boolean } = {};
+
+    const start: any = new Date();
 
     for (const imp of impianti) {
       if (imp.id in impiantiIds) {
@@ -263,15 +272,9 @@ cronAdd("importCsv", "0 9 * * *", () => {
         );
         continue;
       }
-      txApp.db().insert("impianti", imp).execute();
+      txDb.insert("impianti", imp).execute();
       impiantiIds[imp.id] = true;
     }
-
-    const prezzi = parseCsv(
-      downloadFile(prezziUrl),
-      ["idImpianto", "descCarburante", "prezzo", "isSelf", "dtComu"],
-      normalizePrezzo,
-    ) as Prezzo[];
 
     for (const pr of prezzi) {
       if (!(pr.impianto in impiantiIds)) {
@@ -280,8 +283,11 @@ cronAdd("importCsv", "0 9 * * *", () => {
         );
         continue;
       }
-      txApp.db().insert("prezzi", pr).execute();
+      txDb.insert("prezzi", pr).execute();
     }
+
+    const end: any = new Date();
+    console.log(`data inserted in ${(end - start) / 1000} seconds`);
   }
 
   $app.runInTransaction((txApp) => {
