@@ -11,6 +11,7 @@
     "fields": [
       {
         "autogeneratePattern": "",
+        "help": "",
         "hidden": false,
         "id": "text3208210256",
         "max": 0,
@@ -25,6 +26,7 @@
       },
       {
         "autogeneratePattern": "",
+        "help": "",
         "hidden": false,
         "id": "text2989595798",
         "max": 0,
@@ -39,6 +41,7 @@
       },
       {
         "autogeneratePattern": "",
+        "help": "",
         "hidden": false,
         "id": "text2884598689",
         "max": 0,
@@ -52,6 +55,7 @@
         "type": "text"
       },
       {
+        "help": "",
         "hidden": false,
         "id": "select1882004807",
         "maxSelect": 1,
@@ -67,6 +71,7 @@
       },
       {
         "autogeneratePattern": "",
+        "help": "",
         "hidden": false,
         "id": "text1421693708",
         "max": 0,
@@ -81,6 +86,7 @@
       },
       {
         "autogeneratePattern": "",
+        "help": "",
         "hidden": false,
         "id": "text388869289",
         "max": 0,
@@ -95,6 +101,7 @@
       },
       {
         "autogeneratePattern": "",
+        "help": "",
         "hidden": false,
         "id": "text2031118928",
         "max": 0,
@@ -109,6 +116,7 @@
       },
       {
         "autogeneratePattern": "",
+        "help": "",
         "hidden": false,
         "id": "text3550147091",
         "max": 2,
@@ -122,6 +130,7 @@
         "type": "text"
       },
       {
+        "help": "",
         "hidden": false,
         "id": "number2499937429",
         "max": 90,
@@ -134,6 +143,7 @@
         "type": "number"
       },
       {
+        "help": "",
         "hidden": false,
         "id": "number4142125153",
         "max": 180,
@@ -161,6 +171,7 @@
     "fields": [
       {
         "autogeneratePattern": "[a-z0-9]{15}",
+        "help": "",
         "hidden": false,
         "id": "text3208210256",
         "max": 15,
@@ -176,6 +187,7 @@
       {
         "cascadeDelete": false,
         "collectionId": "pbc_558307962",
+        "help": "",
         "hidden": false,
         "id": "relation2288707414",
         "maxSelect": 1,
@@ -188,6 +200,7 @@
       },
       {
         "autogeneratePattern": "",
+        "help": "",
         "hidden": false,
         "id": "text1214960754",
         "max": 0,
@@ -201,6 +214,7 @@
         "type": "text"
       },
       {
+        "help": "",
         "hidden": false,
         "id": "select2654862175",
         "maxSelect": 1,
@@ -218,6 +232,7 @@
         ]
       },
       {
+        "help": "",
         "hidden": false,
         "id": "number1689327823",
         "max": null,
@@ -230,6 +245,7 @@
         "type": "number"
       },
       {
+        "help": "",
         "hidden": false,
         "id": "bool2068527459",
         "name": "self",
@@ -239,6 +255,7 @@
         "type": "bool"
       },
       {
+        "help": "",
         "hidden": false,
         "id": "date2918445923",
         "max": "",
@@ -252,113 +269,5 @@
     ],
     "indexes": [],
     "system": false
-  },
-  {
-    "id": "pbc_4053224255",
-    "listRule": "",
-    "viewRule": "",
-    "createRule": null,
-    "updateRule": null,
-    "deleteRule": null,
-    "name": "bandiere",
-    "type": "view",
-    "fields": [
-      {
-        "autogeneratePattern": "",
-        "hidden": false,
-        "id": "text3208210256",
-        "max": 0,
-        "min": 0,
-        "name": "id",
-        "pattern": "^[a-z0-9]+$",
-        "presentable": false,
-        "primaryKey": true,
-        "required": true,
-        "system": true,
-        "type": "text"
-      },
-      {
-        "hidden": false,
-        "id": "json2884598689",
-        "maxSize": 1,
-        "name": "bandiera",
-        "presentable": false,
-        "required": false,
-        "system": false,
-        "type": "json"
-      },
-      {
-        "hidden": false,
-        "id": "json3695423342",
-        "maxSize": 1,
-        "name": "num",
-        "presentable": false,
-        "required": false,
-        "system": false,
-        "type": "json"
-      }
-    ],
-    "indexes": [],
-    "system": false,
-    "viewQuery": "SELECT (ROW_NUMBER() OVER()) as id, bandiera, num FROM (SELECT bandiera, COUNT(*) AS num FROM impianti GROUP BY bandiera) ORDER BY num DESC;"
-  },
-  {
-    "id": "pbc_14612285",
-    "listRule": "",
-    "viewRule": "",
-    "createRule": null,
-    "updateRule": null,
-    "deleteRule": null,
-    "name": "carburanti",
-    "type": "view",
-    "fields": [
-      {
-        "autogeneratePattern": "",
-        "hidden": false,
-        "id": "text3208210256",
-        "max": 0,
-        "min": 0,
-        "name": "id",
-        "pattern": "^[a-z0-9]+$",
-        "presentable": false,
-        "primaryKey": true,
-        "required": true,
-        "system": true,
-        "type": "text"
-      },
-      {
-        "hidden": false,
-        "id": "json1882004807",
-        "maxSize": 1,
-        "name": "tipo",
-        "presentable": false,
-        "required": false,
-        "system": false,
-        "type": "json"
-      },
-      {
-        "hidden": false,
-        "id": "json258163646",
-        "maxSize": 1,
-        "name": "descrizione",
-        "presentable": false,
-        "required": false,
-        "system": false,
-        "type": "json"
-      },
-      {
-        "hidden": false,
-        "id": "json3695423342",
-        "maxSize": 1,
-        "name": "num",
-        "presentable": false,
-        "required": false,
-        "system": false,
-        "type": "json"
-      }
-    ],
-    "indexes": [],
-    "system": false,
-    "viewQuery": "SELECT (ROW_NUMBER() OVER()) as id, tipo, descrizione, num FROM (SELECT tipo, descrizione, COUNT(*) as num FROM prezzi GROUP BY tipo, descrizione) ORDER BY num DESC;"
   }
 ]

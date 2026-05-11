@@ -35,7 +35,5 @@ function createEndpoint(path: string): (p?: HttpParams) => Promise<PbTable> {
 
 const listImpianti = createEndpoint("/api/collections/impianti/records");
 const listPrezzi = createEndpoint("/api/collections/prezzi/records");
-const listBandiere = createEndpoint("/api/collections/bandiere/records");
-const listCarburanti = createEndpoint("/api/collections/carburanti/records");
 
-export { listImpianti, listPrezzi, listBandiere, listCarburanti };
+export { listImpianti, listPrezzi };

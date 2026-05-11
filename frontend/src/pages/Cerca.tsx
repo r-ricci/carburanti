@@ -22,7 +22,6 @@ import "./Cerca.css";
 import {
   listImpianti,
   listPrezzi,
-  listBandiere,
 } from "../services/content.service";
 import { filterOutline, locateOutline, locationOutline } from "ionicons/icons";
 
