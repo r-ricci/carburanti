@@ -262,6 +262,8 @@ cronAdd("importCsv", "0 9 * * *", () => {
 
     const start: any = new Date();
 
+    // usando txDb.insert(), non è possibile riutilizzare i prepared statement,
+    // cosa invece possibile con le query scritte a mano
     const insertImpianto = txDb
       .newQuery(
         "INSERT INTO impianti (id, gestore, bandiera, tipo, nome, indirizzo, comune, provincia, lat, lon) VALUES ({:id}, {:gestore}, {:bandiera}, {:tipo}, {:nome}, {:indirizzo}, {:comune}, {:provincia}, {:lat}, {:lon});",
