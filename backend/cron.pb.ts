@@ -2,6 +2,8 @@
 // https://pocketbase.io/jsvm/
 
 cronAdd("importCsv", "0 9 * * *", () => {
+  const logger = $app.logger();
+
   const impiantiUrl =
     "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv";
   const prezziUrl =
@@ -55,7 +57,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
       }
     }
     if (header.length !== columnNames.length) {
-      console.warn(
+      logger.warn(
         `importCsv(): header has more fields than expected: ${headerLine}`,
       );
     }
@@ -72,7 +74,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
       const fields = l.split(columnSeparator);
 
       if (header.length !== fields.length) {
-        console.warn(
+        logger.warn(
           `importCsv(): skipping line with incorrect number of fields: ${l}`,
         );
         continue;
@@ -87,7 +89,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
         table.push(normalize(row));
       } catch (e) {
         if (e instanceof CsvNormalizationError) {
-          console.warn(`importCsv(): ${e.message}; skipping line: ${l}`);
+          logger.warn(`importCsv(): ${e.message}; skipping line: ${l}`);
           continue;
         }
         throw e;
@@ -263,7 +265,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
       .prepare();
     for (const imp of impianti) {
       if (imp.id in impiantiIds) {
-        console.warn(
+        logger.warn(
           `importCsv(): removing station with duplicated id: ${JSON.stringify(imp)}`,
         );
         continue;
@@ -287,7 +289,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
     let i = 0;
     for (const pr of prezzi) {
       if (!(pr.impianto in impiantiIds)) {
-        console.warn(
+        logger.warn(
           `importCsv(): skipping price with non-existent station id: ${JSON.stringify(pr)}`,
         );
         continue;
@@ -300,17 +302,17 @@ cronAdd("importCsv", "0 9 * * *", () => {
   }
 
   $app.runInTransaction((txApp) => {
-    console.log("importCsv() started");
+    logger.info("importCsv() started");
     const start: any = new Date();
     try {
       importCsv(txApp);
-      console.log(`importCsv() succeeded`);
+      logger.info(`importCsv() succeeded`);
     } catch (e) {
-      console.error(`importCsv() failed: ${e}`);
+      logger.error(`importCsv() failed: ${e}`);
       throw e;
     } finally {
       const end: any = new Date();
-      console.log(`importCsv() took ${(end - start) / 1000} seconds`);
+      logger.info(`importCsv() took ${(end - start) / 1000} seconds`);
     }
   });
 });
