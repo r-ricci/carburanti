@@ -82,7 +82,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
 
       const row: CsvRow = {};
       for (let i = 0; i < header.length; i++) {
-        row[header[i]] = fields[i];
+        row[header[i]] = csvStripQuotes(fields[i]);
       }
 
       try {
@@ -97,6 +97,21 @@ cronAdd("importCsv", "0 9 * * *", () => {
     }
 
     return table;
+  }
+
+  function csvStripQuotes(s: string): string {
+    if (s.length < 2) {
+      return s;
+    }
+    for (const q of ['"', "'", "`"]) {
+      if (s.startsWith(q) && s.endsWith(q)) {
+        const ret = s.slice(1, -1);
+        if (!ret.includes(q)) {
+          return ret;
+        }
+      }
+    }
+    return s;
   }
 
   function csvNormIntNotNull(s: string): number {
@@ -173,66 +188,40 @@ cronAdd("importCsv", "0 9 * * *", () => {
     throw new CsvNormalizationError(`unknown type of fuel: ${desc}`);
   }
 
-  function csvStripQuotes(s: string): string {
-    if (s.length < 2) {
-      return s;
-    }
-
-    for (const q of ['"', "'", "`"]) {
-      if (s.startsWith(q) && s.endsWith(q)) {
-        const ret = s.slice(1, -1);
-        if (!ret.includes(q)) {
-          return ret;
-        }
-      }
-    }
-
-    return s;
-  }
-
-  function csvNormString(s: string): string {
-    s = csvStripQuotes(s);
-
-    if (!s) {
-      throw new CsvNormalizationError(`value is false: ${s}`);
-    }
-
-    return s;
-  }
-
   function normalizeImpianto(row: CsvRow): Impianto {
     const tipo: string = row["Tipo Impianto"].toLowerCase();
     if (tipo !== "stradale" && tipo !== "autostradale") {
       throw new CsvNormalizationError(`invalid type: ${tipo}`);
     }
 
-    const prov = row.Provincia.toUpperCase();
-    if (prov.length !== 2) {
-      throw new CsvNormalizationError(`invalid province: ${prov}`);
-    }
-
     const lat: number = csvNormFloat(row.Latitudine);
-    if (lat < -90 || lat > 90) {
+    if (lat < -90 || lat > 90 || !lat) {
       throw new CsvNormalizationError(`invalid latitude: ${lat}`);
     }
 
     const lon: number = csvNormFloat(row.Longitudine);
-    if (lon <= -180 || lon > 180) {
+    if (lon <= -180 || lon > 180 || !lon) {
       throw new CsvNormalizationError(`invalid longitude: ${lat}`);
     }
 
-    return {
+    if (!row.Bandiera) {
+      throw new CsvNormalizationError("emtpy flag");
+    }
+
+    const ret: Impianto = {
       id: csvNormIntNotNull(row.idImpianto),
-      gestore: csvNormString(row.Gestore),
-      bandiera: csvNormString(row.Bandiera),
+      gestore: row.Gestore,
+      bandiera: row.Bandiera,
       tipo: tipo,
-      nome: csvNormString(row["Nome Impianto"]),
-      indirizzo: csvNormString(row.Indirizzo),
-      comune: csvNormString(row.Comune),
-      provincia: prov,
+      nome: row["Nome Impianto"],
+      indirizzo: row.Indirizzo,
+      comune: row.Comune,
+      provincia: row.Provincia,
       lat: lat,
       lon: lon,
     };
+
+    return ret;
   }
 
   function normalizePrezzo(row: CsvRow): Prezzo {
@@ -243,7 +232,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
 
     return {
       impianto: csvNormIntNotNull(row.idImpianto),
-      descrizione: csvNormString(row.descCarburante),
+      descrizione: row.descCarburante,
       tipo: getTipoCarburante(row.descCarburante),
       prezzo: prezzo,
       self: csvNormBool(row.isSelf),

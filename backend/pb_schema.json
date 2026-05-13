@@ -35,7 +35,7 @@
         "pattern": "",
         "presentable": false,
         "primaryKey": false,
-        "required": true,
+        "required": false,
         "system": false,
         "type": "text"
       },
@@ -80,7 +80,7 @@
         "pattern": "",
         "presentable": false,
         "primaryKey": false,
-        "required": true,
+        "required": false,
         "system": false,
         "type": "text"
       },
@@ -95,7 +95,7 @@
         "pattern": "",
         "presentable": false,
         "primaryKey": false,
-        "required": true,
+        "required": false,
         "system": false,
         "type": "text"
       },
@@ -110,7 +110,7 @@
         "pattern": "",
         "presentable": false,
         "primaryKey": false,
-        "required": true,
+        "required": false,
         "system": false,
         "type": "text"
       },
@@ -119,13 +119,13 @@
         "help": "",
         "hidden": false,
         "id": "text3550147091",
-        "max": 2,
-        "min": 2,
+        "max": 0,
+        "min": 0,
         "name": "provincia",
-        "pattern": "^[A-Z]{2}$",
+        "pattern": "",
         "presentable": false,
         "primaryKey": false,
-        "required": true,
+        "required": false,
         "system": false,
         "type": "text"
       },
@@ -170,12 +170,12 @@
     "type": "base",
     "fields": [
       {
-        "autogeneratePattern": "[0-9]{15}",
+        "autogeneratePattern": "[0-9]+",
         "help": "",
         "hidden": false,
         "id": "text3208210256",
-        "max": 15,
-        "min": 15,
+        "max": 0,
+        "min": 1,
         "name": "id",
         "pattern": "^[0-9]+$",
         "presentable": false,
@@ -209,7 +209,7 @@
         "pattern": "",
         "presentable": false,
         "primaryKey": false,
-        "required": true,
+        "required": false,
         "system": false,
         "type": "text"
       },
