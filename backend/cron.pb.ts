@@ -271,17 +271,19 @@ cronAdd("importCsv", "0 9 * * *", () => {
       normalizeImpianto,
     ) as Impianto[];
 
-    const impiantiIds: { [key: number]: boolean } = {};
+    const impiantiIds: { [key: number]: undefined } = {};
+    let nImpianti = impianti.length;
 
     for (const imp of impianti) {
       if (imp.id in impiantiIds) {
         logger.warn(
           `importCsv(): removing station with duplicated id: ${JSON.stringify(imp)}`,
         );
+        nImpianti--;
         continue;
       }
       txDb.insert("impianti", imp).execute();
-      impiantiIds[imp.id] = true;
+      impiantiIds[imp.id] = undefined;
     }
 
     const prezzi = parseCsv(
@@ -290,14 +292,31 @@ cronAdd("importCsv", "0 9 * * *", () => {
       normalizePrezzo,
     ) as Prezzo[];
 
+    let removedPrices = 0;
+    const impiantiConPrezzi: { [key: number]: undefined } = {};
+    let nImpiantiConPrezzi = 0;
+
     for (const pr of prezzi) {
       if (!(pr.impianto in impiantiIds)) {
-        logger.warn(
-          `importCsv(): skipping price with non-existent station id: ${JSON.stringify(pr)}`,
-        );
+        removedPrices++;
         continue;
       }
+
       txDb.insert("prezzi", pr).execute();
+
+      if (!(pr.impianto in impiantiConPrezzi)) {
+        impiantiConPrezzi[pr.impianto] = undefined;
+        nImpiantiConPrezzi++;
+      }
+    }
+
+    if (removedPrices > 0) {
+      logger.warn(`removed ${removedPrices} orphan prices`);
+    }
+
+    const impiantiVuoti = nImpianti - nImpiantiConPrezzi;
+    if (impiantiVuoti > 0) {
+      logger.warn(`found ${impiantiVuoti} stations without prices`);
     }
   }
 
