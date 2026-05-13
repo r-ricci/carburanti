@@ -39,7 +39,6 @@ cronAdd("importCsv", "0 9 * * *", () => {
   };
 
   class CsvNormalizationError extends Error {}
-  class CsvImpiantiNoCoord extends Error {}
 
   function parseCsv(
     data: string,
