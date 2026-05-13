@@ -19,10 +19,7 @@ import { useEffect, useState } from "react";
 
 import "./Cerca.css";
 
-import {
-  listImpianti,
-  listPrezzi,
-} from "../services/content.service";
+import { listImpianti, listPrezzi } from "../services/content.service";
 import { filterOutline, locateOutline, locationOutline } from "ionicons/icons";
 
 // TODO: sanitize values
