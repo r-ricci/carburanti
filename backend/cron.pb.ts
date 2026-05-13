@@ -1,4 +1,4 @@
-/// <reference path="../pb_data/types.d.ts" />
+/// <reference path="./pb_data/types.d.ts" />
 // https://pocketbase.io/jsvm/
 
 cronAdd("importCsv", "0 9 * * *", () => {
