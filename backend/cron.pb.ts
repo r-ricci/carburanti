@@ -4,10 +4,8 @@
 cronAdd("importCsv", "0 9 * * *", () => {
   const logger = $app.logger();
 
-  const impiantiUrl =
-    "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv";
-  const prezziUrl =
-    "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv";
+  const impiantiUrl = "http://127.0.0.1:6000/impianti";
+  const prezziUrl = "http://127.0.0.1:6000/prezzi";
 
   const rowSeparator: string = "\n";
   const columnSeparator: string = "|";
@@ -24,8 +22,8 @@ cronAdd("importCsv", "0 9 * * *", () => {
     indirizzo: string;
     comune: string;
     provincia: string;
-    lat: number;
-    lon: number;
+    lat: number | null;
+    lon: number | null;
   };
 
   type TipoCarburante = "benzina" | "gasolio" | "hvo" | "metano" | "gpl";
@@ -39,6 +37,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
   };
 
   class CsvNormalizationError extends Error {}
+  class CsvImpiantiNoCoord extends Error {}
 
   function parseCsv(
     data: string,
@@ -184,14 +183,23 @@ cronAdd("importCsv", "0 9 * * *", () => {
       throw new CsvNormalizationError(`invalid province: ${prov}`);
     }
 
-    const lat: number = csvNormFloat(row.Latitudine);
-    if (lat < -90 || lat > 90) {
-      throw new CsvNormalizationError(`invalid latitude: ${lat}`);
-    }
-
-    const lon: number = csvNormFloat(row.Longitudine);
-    if (lon <= -180 || lon > 180) {
-      throw new CsvNormalizationError(`invalid longitude: ${lat}`);
+    let lat: number | null;
+    let lon: number | null;
+    try {
+      lat = csvNormFloat(row.Latitudine);
+      if (lat < -90 || lat > 90) {
+        throw new CsvNormalizationError(`invalid latitude range: ${lat}`);
+      }
+      lon = csvNormFloat(row.Longitudine);
+      if (lon <= -180 || lon > 180) {
+        throw new CsvNormalizationError(`invalid longitude range: ${lat}`);
+      }
+    } catch (e) {
+      logger.warn(
+        `setting null coordinates to station ${row.idImpianto}: ${e}`,
+      );
+      lat = null;
+      lon = null;
     }
 
     return {
