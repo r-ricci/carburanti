@@ -173,6 +173,33 @@ cronAdd("importCsv", "0 9 * * *", () => {
     throw new CsvNormalizationError(`unknown type of fuel: ${desc}`);
   }
 
+  function csvStripQuotes(s: string): string {
+    if (s.length < 2) {
+      return s;
+    }
+
+    for (const q of ['"', "'", "`"]) {
+      if (s.startsWith(q) && s.endsWith(q)) {
+        const ret = s.slice(1, -1);
+        if (!ret.includes(q)) {
+          return ret;
+        }
+      }
+    }
+
+    return s;
+  }
+
+  function csvNormString(s: string): string {
+    s = csvStripQuotes(s);
+
+    if (!s) {
+      throw new CsvNormalizationError(`value is false: ${s}`);
+    }
+
+    return s;
+  }
+
   function normalizeImpianto(row: CsvRow): Impianto {
     const tipo: string = row["Tipo Impianto"].toLowerCase();
     if (tipo !== "stradale" && tipo !== "autostradale") {
@@ -196,12 +223,12 @@ cronAdd("importCsv", "0 9 * * *", () => {
 
     return {
       id: csvNormIntNotNull(row.idImpianto),
-      gestore: row.Gestore,
-      bandiera: row.Bandiera,
+      gestore: csvNormString(row.Gestore),
+      bandiera: csvNormString(row.Bandiera),
       tipo: tipo,
-      nome: row["Nome Impianto"],
-      indirizzo: row.Indirizzo,
-      comune: row.Comune,
+      nome: csvNormString(row["Nome Impianto"]),
+      indirizzo: csvNormString(row.Indirizzo),
+      comune: csvNormString(row.Comune),
       provincia: prov,
       lat: lat,
       lon: lon,
@@ -216,7 +243,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
 
     return {
       impianto: csvNormIntNotNull(row.idImpianto),
-      descrizione: row.descCarburante,
+      descrizione: csvNormString(row.descCarburante),
       tipo: getTipoCarburante(row.descCarburante),
       prezzo: prezzo,
       self: csvNormBool(row.isSelf),
