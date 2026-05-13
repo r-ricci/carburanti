@@ -24,8 +24,8 @@ cronAdd("importCsv", "0 9 * * *", () => {
     indirizzo: string;
     comune: string;
     provincia: string;
-    lat: number | null;
-    lon: number | null;
+    lat: number;
+    lon: number;
   };
 
   type TipoCarburante = "benzina" | "gasolio" | "hvo" | "metano" | "gpl";
@@ -184,23 +184,14 @@ cronAdd("importCsv", "0 9 * * *", () => {
       throw new CsvNormalizationError(`invalid province: ${prov}`);
     }
 
-    let lat: number | null;
-    let lon: number | null;
-    try {
-      lat = csvNormFloat(row.Latitudine);
-      if (lat < -90 || lat > 90) {
-        throw new CsvNormalizationError(`invalid latitude range: ${lat}`);
-      }
-      lon = csvNormFloat(row.Longitudine);
-      if (lon <= -180 || lon > 180) {
-        throw new CsvNormalizationError(`invalid longitude range: ${lat}`);
-      }
-    } catch (e) {
-      logger.warn(
-        `setting null coordinates to station ${row.idImpianto}: ${e}`,
-      );
-      lat = null;
-      lon = null;
+    const lat: number = csvNormFloat(row.Latitudine);
+    if (lat < -90 || lat > 90) {
+      throw new CsvNormalizationError(`invalid latitude: ${lat}`);
+    }
+
+    const lon: number = csvNormFloat(row.Longitudine);
+    if (lon <= -180 || lon > 180) {
+      throw new CsvNormalizationError(`invalid longitude: ${lat}`);
     }
 
     return {
