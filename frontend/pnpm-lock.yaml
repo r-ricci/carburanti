@@ -26,11 +26,11 @@ importers:
         specifier: 8.0.2
         version: 8.0.2(@capacitor/core@8.3.1)
       "@ionic/react":
-        specifier: ^8.8.6
-        version: 8.8.6(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+        specifier: ^8.8.7
+        version: 8.8.7(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       "@ionic/react-router":
-        specifier: ^8.8.6
-        version: 8.8.6(react-dom@19.0.0(react@19.0.0))(react-router-dom@5.3.4(react@19.0.0))(react-router@5.3.4(react@19.0.0))(react@19.0.0)
+        specifier: ^8.8.7
+        version: 8.8.7(react-dom@19.0.0(react@19.0.0))(react-router-dom@5.3.4(react@19.0.0))(react-router@5.3.4(react@19.0.0))(react@19.0.0)
       "@types/react-router":
         specifier: ^5.1.20
         version: 5.1.20
@@ -1305,17 +1305,17 @@ packages:
       }
     engines: { node: ">=16.0.0" }
 
-  "@ionic/core@8.8.6":
+  "@ionic/core@8.8.7":
     resolution:
       {
-        integrity: sha512-bliMajAW7pHlC9rqUq6bBxUr+Dctv/f+OmCYyDcvoZ64UvWwpAfNC5JcKaWx6VMX4DF4KOmYmbAJO3RdZGKVRw==,
+        integrity: sha512-eHfu6yea7tcog4vUzfT//LavH/poh8zI3cgO/CDXvOehdCi9QONPeeXE+PaCBFkMnD5Q+08SFF/7a/IfD0X0mQ==,
       }
     engines: { node: ">= 16" }
 
-  "@ionic/react-router@8.8.6":
+  "@ionic/react-router@8.8.7":
     resolution:
       {
-        integrity: sha512-WjNhKSBDglKsgNsaPGwXvG9Q/LJdT14fN+oAH2BfWuq9nS3qyrrluJ02aWydPrLSp5c96V6VPYWQ/W7kCa590w==,
+        integrity: sha512-Z8LxyK0kcc7RPa/N4WtGLlWEq++md722nsWfIQywGuT2g58hJ3vgHsUuCfrdBUdfaOd1MxRAHV0FA3TArcQhUg==,
       }
     peerDependencies:
       react: ">=16.8.6"
@@ -1323,10 +1323,10 @@ packages:
       react-router: ^5.0.1
       react-router-dom: ^5.0.1
 
-  "@ionic/react@8.8.6":
+  "@ionic/react@8.8.7":
     resolution:
       {
-        integrity: sha512-W5+AM8sCvG4oEdOO3EciIC0WNONFxgpFbNJYAstJeiRrO5yvM33pykkpp/i6sTqDEkc3HNEUdWlVurFE22V36w==,
+        integrity: sha512-CWB3I7lzdNbY+CB/skL+qlOf0YjcNiMK9m2lqusQdmlqIf4AlBAO0+mbmEF7DZhMGFHXfcX5WCC+tcwIUANReg==,
       }
     peerDependencies:
       react: ">=16.8.6"
@@ -2995,10 +2995,10 @@ packages:
         integrity: sha512-eh9O+hwRHNbG4BLTjEl3nw044CkGm5X6LoaCf7LPp7UU8Qrt47JYNi6nPX8xjW97TKGKm1ouctg0QSpZe9qrnw==,
       }
 
-  electron-to-chromium@1.5.353:
+  electron-to-chromium@1.5.355:
     resolution:
       {
-        integrity: sha512-kOrWphBi8TOZyiJZqsgqIle0lw+tzmnQK83pV9dZUd01Nm2POECSyFQMAuarzZdYqQW7FH9RaYOuaRo3h+bQ3w==,
+        integrity: sha512-LUPZhKzZPYSPme1jEYohpkA+ybYCJztr1quAdBd7E7h3+VOBVcKkwwtBJu41nrjawrRzfb8mtMfzWozoaK0ZIQ==,
       }
 
   elementtree@0.1.7:
@@ -5748,10 +5748,10 @@ packages:
         integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==,
       }
 
-  ws@8.20.0:
+  ws@8.20.1:
     resolution:
       {
-        integrity: sha512-sAt8BhgNbzCtgGbt2OxmpuryO63ZoDk/sqaB/znQm94T4fCEsy/yV+7CdC1kJhOU9lboAEU7R3kquuycDoibVA==,
+        integrity: sha512-It4dO0K5v//JtTXuPkfEOaI3uUN87iYPnqo/ZzqCoG3g8uhA66QUMs/SrM0YK7/NAu+r4LMh/9dq2A7k+rHs+w==,
       }
     engines: { node: ">=10.0.0" }
     peerDependencies:
@@ -6710,24 +6710,24 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  "@ionic/core@8.8.6":
+  "@ionic/core@8.8.7":
     dependencies:
       "@stencil/core": 4.43.0
       ionicons: 8.0.13
       tslib: 2.8.1
 
-  "@ionic/react-router@8.8.6(react-dom@19.0.0(react@19.0.0))(react-router-dom@5.3.4(react@19.0.0))(react-router@5.3.4(react@19.0.0))(react@19.0.0)":
+  "@ionic/react-router@8.8.7(react-dom@19.0.0(react@19.0.0))(react-router-dom@5.3.4(react@19.0.0))(react-router@5.3.4(react@19.0.0))(react@19.0.0)":
     dependencies:
-      "@ionic/react": 8.8.6(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+      "@ionic/react": 8.8.7(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       react: 19.0.0
       react-dom: 19.0.0(react@19.0.0)
       react-router: 5.3.4(react@19.0.0)
       react-router-dom: 5.3.4(react@19.0.0)
       tslib: 2.8.1
 
-  "@ionic/react@8.8.6(react-dom@19.0.0(react@19.0.0))(react@19.0.0)":
+  "@ionic/react@8.8.7(react-dom@19.0.0(react@19.0.0))(react@19.0.0)":
     dependencies:
-      "@ionic/core": 8.8.6
+      "@ionic/core": 8.8.7
       ionicons: 8.0.13
       react: 19.0.0
       react-dom: 19.0.0(react@19.0.0)
@@ -7501,7 +7501,7 @@ snapshots:
     dependencies:
       baseline-browser-mapping: 2.10.29
       caniuse-lite: 1.0.30001792
-      electron-to-chromium: 1.5.353
+      electron-to-chromium: 1.5.355
       node-releases: 2.0.44
       update-browserslist-db: 1.2.3(browserslist@4.28.2)
 
@@ -7771,7 +7771,7 @@ snapshots:
       jsbn: 0.1.1
       safer-buffer: 2.1.2
 
-  electron-to-chromium@1.5.353: {}
+  electron-to-chromium@1.5.355: {}
 
   elementtree@0.1.7:
     dependencies:
@@ -8519,7 +8519,7 @@ snapshots:
       whatwg-encoding: 2.0.0
       whatwg-mimetype: 3.0.0
       whatwg-url: 12.0.1
-      ws: 8.20.0
+      ws: 8.20.1
       xml-name-validator: 4.0.0
     transitivePeerDependencies:
       - bufferutil
@@ -9636,7 +9636,7 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  ws@8.20.0: {}
+  ws@8.20.1: {}
 
   xml-name-validator@4.0.0: {}
 
