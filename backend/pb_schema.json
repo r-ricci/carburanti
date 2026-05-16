@@ -154,6 +154,21 @@
         "required": true,
         "system": false,
         "type": "number"
+      },
+      {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "text363290636",
+        "max": 0,
+        "min": 0,
+        "name": "spatialite_point",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
       }
     ],
     "indexes": [],
