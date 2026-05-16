@@ -251,6 +251,9 @@ cronAdd("importCsv", "0 9 * * *", () => {
   function importCsv(txApp: core.App) {
     const txDb = txApp.db();
 
+    // don't use txDb.truncateTable() because it uses the TRUNCATE sql
+    // statement and it does not work with the sqlite driver we use
+    // (github.com/mattn/go-sqlite3 + spatialite)
     txDb.newQuery("DELETE FROM prezzi; DELETE FROM impianti;").execute();
 
     const impianti = parseCsv(
@@ -317,6 +320,9 @@ cronAdd("importCsv", "0 9 * * *", () => {
     if (impiantiVuoti > 0) {
       logger.warn(`found ${impiantiVuoti} stations without prices`);
     }
+
+    logger.info("populating spatialite points");
+    txDb.newQuery("SELECT InitSpatialMetadata();").execute();
   }
 
   $app.runInTransaction((txApp) => {
