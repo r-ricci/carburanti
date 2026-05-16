@@ -170,14 +170,14 @@
     "type": "base",
     "fields": [
       {
-        "autogeneratePattern": "[0-9]+",
+        "autogeneratePattern": "[a-z0-9]{15}",
         "help": "",
         "hidden": false,
         "id": "text3208210256",
-        "max": 0,
-        "min": 1,
+        "max": 15,
+        "min": 15,
         "name": "id",
-        "pattern": "^[0-9]+$",
+        "pattern": "^[a-z0-9]{15}$",
         "presentable": false,
         "primaryKey": true,
         "required": true,
