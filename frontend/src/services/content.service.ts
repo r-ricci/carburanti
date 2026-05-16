@@ -1,6 +1,6 @@
 import { CapacitorHttp, HttpParams, HttpResponse } from "@capacitor/core";
 
-const apiUrl: string = "http://127.0.0.1:8090";
+const apiUrl: string = "http://127.0.0.1:8080";
 
 type PbTable = { [key: string]: any }[];
 

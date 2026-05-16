@@ -1,3 +1,3 @@
 - clone https://github.com/pocketbase/pocketbase
 - run `go build ./examples/base`
-- run `./pocketbase serve --dev --dir=./pb_data --hooksDir=./pb_hooks`
+- run `./pocketbase serve --dev --dir=./pb_data --hooksDir=./pb_hooks --http=127.0.0.1:8080`
