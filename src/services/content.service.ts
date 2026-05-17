@@ -1,4 +1,4 @@
-import { CapacitorHttp, HttpParams, HttpResponse } from "@capacitor/core";
+import { CapacitorHttp, HttpParams } from "@capacitor/core";
 
 const apiUrl: string = "http://127.0.0.1:8080";
 
@@ -6,16 +6,14 @@ type PbTable = { [key: string]: any }[];
 
 function createEndpoint(path: string): (p?: HttpParams) => Promise<PbTable> {
   return async function (params?: HttpParams): Promise<PbTable> {
-    if (!params) {
-      params = {};
-    }
+    params = params ?? {};
     params.perPage = "65535";
 
     const ret: PbTable = [];
     for (let page = 1; ; page++) {
       params.page = page.toString();
       try {
-        const response: HttpResponse = await CapacitorHttp.get({
+        const response = await CapacitorHttp.get({
           url: apiUrl + path,
           params: params,
         });
@@ -36,4 +34,19 @@ function createEndpoint(path: string): (p?: HttpParams) => Promise<PbTable> {
 const listImpianti = createEndpoint("/api/collections/impianti/records");
 const listPrezzi = createEndpoint("/api/collections/prezzi/records");
 
-export { listImpianti, listPrezzi };
+async function queryPrezzi(params: HttpParams): Promise<PbTable> {
+  params = params ?? {};
+
+  try {
+    const response = await CapacitorHttp.get({
+      url: apiUrl + "/api/collections/prezzi/query",
+      params: params,
+    });
+    return response.data;
+  } catch (error) {
+    console.error(`Request failed: ${error}`);
+    throw error;
+  }
+}
+
+export { listImpianti, listPrezzi, queryPrezzi };
