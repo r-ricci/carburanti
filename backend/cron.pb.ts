@@ -323,6 +323,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
 
     logger.info("populating spatialite points");
     txDb.newQuery("SELECT InitSpatialMetadata();").execute();
+    txDb.newQuery("UPDATE impianti SET spatialite_point = MakePoint(lat, lon, 4326);").execute();
   }
 
   $app.runInTransaction((txApp) => {
