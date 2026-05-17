@@ -34,7 +34,7 @@ function createEndpoint(path: string): (p?: HttpParams) => Promise<PbTable> {
 const listImpianti = createEndpoint("/api/collections/impianti/records");
 const listPrezzi = createEndpoint("/api/collections/prezzi/records");
 
-async function queryPrezzi(params: HttpParams): Promise<PbTable> {
+async function queryPrezzi(params: HttpParams): Promise<any> {
   params = params ?? {};
 
   try {
