@@ -208,13 +208,13 @@ cronAdd("importCsv", "0 9 * * *", () => {
             }
         }
         if (removedPrices > 0) {
-            logger.warn(`removed ${removedPrices} orphan prices`);
+            logger.warn(`importCsv(): removed ${removedPrices} orphan prices`);
         }
         const impiantiVuoti = nImpianti - nImpiantiConPrezzi;
         if (impiantiVuoti > 0) {
-            logger.warn(`found ${impiantiVuoti} stations without prices`);
+            logger.warn(`importCsv(): found ${impiantiVuoti} stations without prices`);
         }
-        logger.info("populating spatialite points");
+        logger.info("importCsv(): populating spatialite points");
         txDb.newQuery("SELECT InitSpatialMetadata();").execute();
         txDb
             .newQuery("UPDATE impianti SET spatialite_point = MakePoint(lat, lon, 4326);")
