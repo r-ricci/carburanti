@@ -183,29 +183,29 @@ cronAdd("importCsv", "0 9 * * *", () => {
             "Latitudine",
             "Longitudine",
         ]), normalizeImpianto);
-        const impiantiIds = {};
+        const impiantiIds = new Set();
         let nImpianti = impianti.length;
         for (const imp of impianti) {
-            if (imp.id in impiantiIds) {
+            if (impiantiIds.has(imp.id)) {
                 logger.warn(`importCsv(): removing station with duplicated id: ${JSON.stringify(imp)}`);
                 nImpianti--;
                 continue;
             }
             txDb.insert("impianti", imp).execute();
-            impiantiIds[imp.id] = undefined;
+            impiantiIds.add(imp.id);
         }
         const prezzi = parseCsv(downloadFile(prezziUrl), new Set(["idImpianto", "descCarburante", "prezzo", "isSelf", "dtComu"]), normalizePrezzo);
         let removedPrices = 0;
-        const impiantiConPrezzi = {};
+        const impiantiConPrezzi = new Set();
         let nImpiantiConPrezzi = 0;
         for (const pr of prezzi) {
-            if (!(pr.idImpianto in impiantiIds)) {
+            if (!impiantiIds.has(pr.idImpianto)) {
                 removedPrices++;
                 continue;
             }
             txDb.insert("prezzi", pr).execute();
-            if (!(pr.idImpianto in impiantiConPrezzi)) {
-                impiantiConPrezzi[pr.idImpianto] = undefined;
+            if (!impiantiConPrezzi.has(pr.idImpianto)) {
+                impiantiConPrezzi.add(pr.idImpianto);
                 nImpiantiConPrezzi++;
             }
         }

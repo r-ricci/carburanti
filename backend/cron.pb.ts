@@ -258,11 +258,11 @@ cronAdd("importCsv", "0 9 * * *", () => {
       normalizeImpianto,
     ) as Impianto[];
 
-    const impiantiIds: { [key: number]: undefined } = {};
+    const impiantiIds: Set<number> = new Set();
     let nImpianti = impianti.length;
 
     for (const imp of impianti) {
-      if (imp.id in impiantiIds) {
+      if (impiantiIds.has(imp.id)) {
         logger.warn(
           `importCsv(): removing station with duplicated id: ${JSON.stringify(imp)}`,
         );
@@ -270,7 +270,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
         continue;
       }
       txDb.insert("impianti", imp).execute();
-      impiantiIds[imp.id] = undefined;
+      impiantiIds.add(imp.id);
     }
 
     const prezzi = parseCsv(
@@ -280,19 +280,19 @@ cronAdd("importCsv", "0 9 * * *", () => {
     ) as Prezzo[];
 
     let removedPrices = 0;
-    const impiantiConPrezzi: { [key: number]: undefined } = {};
+    const impiantiConPrezzi: Set<number> = new Set();
     let nImpiantiConPrezzi = 0;
 
     for (const pr of prezzi) {
-      if (!(pr.idImpianto in impiantiIds)) {
+      if (!impiantiIds.has(pr.idImpianto)) {
         removedPrices++;
         continue;
       }
 
       txDb.insert("prezzi", pr).execute();
 
-      if (!(pr.idImpianto in impiantiConPrezzi)) {
-        impiantiConPrezzi[pr.idImpianto] = undefined;
+      if (!impiantiConPrezzi.has(pr.idImpianto)) {
+        impiantiConPrezzi.add(pr.idImpianto);
         nImpiantiConPrezzi++;
       }
     }
