@@ -1,4 +1,3 @@
-"use strict";
 cronAdd("importCsv", "0 9 * * *", () => {
     const logger = $app.logger();
     const impiantiUrl = "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv";
@@ -9,6 +8,9 @@ cronAdd("importCsv", "0 9 * * *", () => {
     }
     function parseCsv(data, columnNames, normalize) {
         const lines = data.split(rowSeparator);
+        if (lines.length < 2) {
+            throw new Error("missing header");
+        }
         const headerLine = lines[1];
         const header = headerLine.split(columnSeparator);
         for (const f of columnNames) {
@@ -16,7 +18,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
                 throw new Error(`missing required field (${f}) from csv header: ${headerLine}`);
             }
         }
-        if (header.length !== columnNames.length) {
+        if (header.length !== columnNames.size) {
             logger.warn(`importCsv(): header has more fields than expected: ${headerLine}`);
         }
         const table = [];
@@ -169,7 +171,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
     function importCsv(txApp) {
         const txDb = txApp.db();
         txDb.newQuery("DELETE FROM prezzi; DELETE FROM impianti;").execute();
-        const impianti = parseCsv(downloadFile(impiantiUrl), [
+        const impianti = parseCsv(downloadFile(impiantiUrl), new Set([
             "idImpianto",
             "Gestore",
             "Bandiera",
@@ -180,7 +182,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
             "Provincia",
             "Latitudine",
             "Longitudine",
-        ], normalizeImpianto);
+        ]), normalizeImpianto);
         const impiantiIds = {};
         let nImpianti = impianti.length;
         for (const imp of impianti) {
@@ -192,7 +194,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
             txDb.insert("impianti", imp).execute();
             impiantiIds[imp.id] = undefined;
         }
-        const prezzi = parseCsv(downloadFile(prezziUrl), ["idImpianto", "descCarburante", "prezzo", "isSelf", "dtComu"], normalizePrezzo);
+        const prezzi = parseCsv(downloadFile(prezziUrl), new Set(["idImpianto", "descCarburante", "prezzo", "isSelf", "dtComu"]), normalizePrezzo);
         let removedPrices = 0;
         const impiantiConPrezzi = {};
         let nImpiantiConPrezzi = 0;
@@ -237,3 +239,4 @@ cronAdd("importCsv", "0 9 * * *", () => {
         }
     });
 });
+export {};

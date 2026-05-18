@@ -20,12 +20,17 @@ cronAdd("importCsv", "0 9 * * *", () => {
 
   function parseCsv(
     data: string,
-    columnNames: string[],
+    columnNames: Set<string>,
     normalize: (r: CsvRow) => Impianto | Prezzo,
   ): Array<Impianto | Prezzo> {
     const lines = data.split(rowSeparator);
 
-    const headerLine = lines[1];
+    // la prima riga contiene la data; l'header è la seconda riga
+    if (lines.length < 2) {
+      throw new Error("missing header");
+    }
+
+    const headerLine = lines[1] as string;
     const header: string[] = headerLine.split(columnSeparator);
     for (const f of columnNames) {
       if (!header.includes(f)) {
@@ -34,7 +39,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
         );
       }
     }
-    if (header.length !== columnNames.length) {
+    if (header.length !== columnNames.size) {
       logger.warn(
         `importCsv(): header has more fields than expected: ${headerLine}`,
       );
@@ -60,7 +65,9 @@ cronAdd("importCsv", "0 9 * * *", () => {
 
       const row: CsvRow = {};
       for (let i = 0; i < header.length; i++) {
-        row[header[i]] = csvStripQuotes(fields[i]);
+        // using header[i] as key is safe because
+        // we already checked above the validity of the header
+        row[header[i] as string] = csvStripQuotes(fields[i] as string);
       }
 
       try {
@@ -132,12 +139,12 @@ cronAdd("importCsv", "0 9 * * *", () => {
 
     try {
       return new Date(
-        csvNormIntNotNull(d[3]),
-        csvNormIntNotNull(d[2]) - 1,
-        csvNormIntNotNull(d[1]),
-        csvNormIntNotNull(d[4]) - 1,
-        csvNormIntNotNull(d[5]),
-        csvNormIntNotNull(d[6]),
+        csvNormIntNotNull(d[3] as string),
+        csvNormIntNotNull(d[2] as string) - 1,
+        csvNormIntNotNull(d[1] as string),
+        csvNormIntNotNull(d[4] as string) - 1,
+        csvNormIntNotNull(d[5] as string),
+        csvNormIntNotNull(d[6] as string),
       );
     } catch (e: any) {
       throw new CsvNormalizationError(
@@ -167,17 +174,17 @@ cronAdd("importCsv", "0 9 * * *", () => {
   }
 
   function normalizeImpianto(row: CsvRow): Impianto {
-    const tipo: string = row["Tipo Impianto"].toLowerCase();
+    const tipo: string = (row["Tipo Impianto"] as string).toLowerCase();
     if (tipo !== "stradale" && tipo !== "autostradale") {
       throw new CsvNormalizationError(`invalid type: ${tipo}`);
     }
 
-    const lat: number = csvNormFloat(row.Latitudine);
+    const lat: number = csvNormFloat(row.Latitudine as string);
     if (lat < -90 || lat > 90 || !lat) {
       throw new CsvNormalizationError(`invalid latitude: ${lat}`);
     }
 
-    const lon: number = csvNormFloat(row.Longitudine);
+    const lon: number = csvNormFloat(row.Longitudine as string);
     if (lon <= -180 || lon > 180 || !lon) {
       throw new CsvNormalizationError(`invalid longitude: ${lat}`);
     }
@@ -187,14 +194,14 @@ cronAdd("importCsv", "0 9 * * *", () => {
     }
 
     const ret: Impianto = {
-      id: csvNormIntNotNull(row.idImpianto),
-      gestore: row.Gestore,
+      id: csvNormIntNotNull(row.idImpianto as string),
+      gestore: row.Gestore as string,
       bandiera: row.Bandiera,
       tipoImpianto: tipo,
-      nomeImpianto: row["Nome Impianto"],
-      indirizzo: row.Indirizzo,
-      comune: row.Comune,
-      provincia: row.Provincia,
+      nomeImpianto: row["Nome Impianto"] as string,
+      indirizzo: row.Indirizzo as string,
+      comune: row.Comune as string,
+      provincia: row.Provincia as string,
       lat: lat,
       lon: lon,
     };
@@ -203,18 +210,18 @@ cronAdd("importCsv", "0 9 * * *", () => {
   }
 
   function normalizePrezzo(row: CsvRow): Prezzo {
-    const prezzo: number = csvNormFloat(row.prezzo);
+    const prezzo: number = csvNormFloat(row.prezzo as string);
     if (prezzo <= 0) {
       throw new CsvNormalizationError(`invalid price: ${prezzo}`);
     }
 
     return {
-      idImpianto: csvNormIntNotNull(row.idImpianto),
-      descCarburante: row.descCarburante,
-      tipoCarburante: getTipoCarburante(row.descCarburante),
+      idImpianto: csvNormIntNotNull(row.idImpianto as string),
+      descCarburante: row.descCarburante as string,
+      tipoCarburante: getTipoCarburante(row.descCarburante as string),
       prezzo: prezzo,
-      selfService: csvNormBool(row.isSelf),
-      data: csvParseDate(row.dtComu),
+      selfService: csvNormBool(row.isSelf as string),
+      data: csvParseDate(row.dtComu as string),
     };
   }
 
@@ -236,7 +243,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
 
     const impianti = parseCsv(
       downloadFile(impiantiUrl),
-      [
+      new Set([
         "idImpianto",
         "Gestore",
         "Bandiera",
@@ -247,7 +254,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
         "Provincia",
         "Latitudine",
         "Longitudine",
-      ],
+      ]),
       normalizeImpianto,
     ) as Impianto[];
 
@@ -268,7 +275,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
 
     const prezzi = parseCsv(
       downloadFile(prezziUrl),
-      ["idImpianto", "descCarburante", "prezzo", "isSelf", "dtComu"],
+      new Set(["idImpianto", "descCarburante", "prezzo", "isSelf", "dtComu"]),
       normalizePrezzo,
     ) as Prezzo[];
 

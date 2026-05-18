@@ -1,4 +1,3 @@
-"use strict";
 routerAdd("GET", "/api/collections/prezzi/query", (event) => {
     class ErrBadReq extends Error {
     }
@@ -109,3 +108,4 @@ routerAdd("GET", "/api/collections/prezzi/query", (event) => {
         event.json(status, { error: err.toString() });
     }
 });
+export {};
