@@ -108,4 +108,3 @@ routerAdd("GET", "/api/collections/prezzi/query", (event) => {
         event.json(status, { error: err.toString() });
     }
 });
-export {};
