@@ -19,7 +19,7 @@ import { useEffect, useState } from "react";
 
 import "./Cerca.css";
 
-import { listImpianti, listPrezzi } from "../services/content.service";
+import { queryPrezzi } from "../services/content.service";
 import { filterOutline, locateOutline, locationOutline } from "ionicons/icons";
 
 // TODO: sanitize values
@@ -48,12 +48,12 @@ function DisplayPrezzi({ prezz }: { prezz: { [key: string]: any }[] }) {
                       <strong>{pr.prezzo} €/l</strong>
                     </IonText>
                     <hr />
-                    <IonText>{pr.expand.impianto.bandiera}</IonText>
+                    <IonText>{pr.bandiera}</IonText>
                   </div>
-                  <IonNote>{pr.descrizione}</IonNote>
+                  <IonNote>{pr.descCarburante}</IonNote>
                   <br />
                   <IonNote>
-                    {pr.expand.impianto.indirizzo}, {pr.expand.impianto.comune}
+                    {pr.indirizzo}, {pr.comune}
                   </IonNote>
                   <br />
                 </IonLabel>
@@ -68,39 +68,42 @@ function DisplayPrezzi({ prezz }: { prezz: { [key: string]: any }[] }) {
 
 const Cerca: React.FC = () => {
   const tipoCarburante = "gasolio";
+  const tipoImpianto = "stradale";
   const selfService = true;
-  const minLat = 0;
-  const maxLat = 90;
-  const minLon = 0;
-  const maxLon = 90;
+  const lat = 43.1612526;
+  const lon = 13.5929049;
 
-  let [query, setQuery] = useState("");
+  let [searchQuery, setSearchQuery] = useState("");
 
   const [prezzi, updatePrezzi] = useState<{ [key: string]: any }[]>([]);
 
   useEffect(() => {
     async function getPrezzi() {
-      if (query === "") {
+      if (searchQuery === "") {
+        return;
+      }
+      const raggio = Number(searchQuery);
+      if (Number.isNaN(raggio)) {
         return;
       }
       console.log("making api call");
-      const p = await listPrezzi({
-        filter:
-          `(tipo='${tipoCarburante.toString()}' && ` +
-          `self = ${selfService.toString()} && ` +
-          `impianto.comune = '${query.toUpperCase()}' && ` +
-          `impianto.lat >= ${minLat.toString()} && impianto.lat <= ${maxLat.toString()} && ` +
-          `impianto.lon >= ${minLon.toString()} && impianto.lon <= ${maxLon.toString()}` +
-          ")",
-        expand: "impianto",
-      });
-      p.sort((a, b) => a.prezzo - b.prezzo);
+      const p = (
+        await queryPrezzi({
+          tipoCarburante: tipoCarburante,
+          tipoImpianto: tipoImpianto,
+          selfService: (selfService ? 1 : 0).toString(),
+          lat: lat.toString(),
+          lon: lon.toString(),
+          raggio: raggio.toString(),
+        })
+      ).prezzi;
+      (p as any).sort((a: any, b: any) => a.prezzo - b.prezzo);
       if (p) {
         updatePrezzi(p);
       }
     }
     getPrezzi();
-  }, [query]);
+  }, [searchQuery]);
 
   return (
     <IonPage>
@@ -119,7 +122,7 @@ const Cerca: React.FC = () => {
             searchIcon={locationOutline}
             onIonChange={(e) => {
               if (typeof e.detail.value === "string") {
-                setQuery(e.detail.value);
+                setSearchQuery(e.detail.value);
               }
             }}
           />
