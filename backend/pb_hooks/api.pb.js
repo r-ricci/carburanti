@@ -2,16 +2,68 @@
 routerAdd("GET", "/api/collections/prezzi/query", (event) => {
     class ErrBadReq extends Error {
     }
-    function handleRequest() {
-        const params = event.requestInfo().query;
+    function validateRequest(params) {
         const args = {
-            tipoCarburante: "gasolio",
+            tipoCarburante: "benzina",
             tipoImpianto: "stradale",
-            selfService: 1,
-            lat: Number(params.lat),
-            lon: Number(params.lon),
-            raggio: Number(params.raggio) * 1000,
+            selfService: null,
+            lat: 42.6,
+            lon: 12.7,
+            raggio: 30 * 1000,
         };
+        let kRaggio = false;
+        for (const [k, v] of Object.entries(params ?? {})) {
+            switch (k) {
+                case "tipoCarburante":
+                    if (v !== "benzina" &&
+                        v !== "gasolio" &&
+                        v !== "hvo" &&
+                        v !== "metano" &&
+                        v !== "gpl") {
+                        throw new ErrBadReq(`tipoCarburante non valido: ${v}`);
+                    }
+                    args[k] = v;
+                    break;
+                case "tipoImpianto":
+                    if (v !== "stradale" && v !== "autostradale") {
+                        throw new ErrBadReq(`tipoImpianto non valido: ${v}`);
+                    }
+                    args[k] = v;
+                    break;
+                case "selfService":
+                    if (v === "0") {
+                        args[k] = 0;
+                    }
+                    else if (v === "1") {
+                        args[k] = 1;
+                    }
+                    else {
+                        throw new ErrBadReq(`selfService non valido: ${v}`);
+                    }
+                    break;
+                case "raggio":
+                    kRaggio = true;
+                case "lat":
+                case "lon":
+                    if (v === "") {
+                        throw new ErrBadReq(`parametro ${k} vuoto`);
+                    }
+                    args[k] = Number(v);
+                    if (Number.isNaN(args[k])) {
+                        throw new ErrBadReq(`${k} non valido: ${v}`);
+                    }
+                    if (kRaggio) {
+                        args[k] *= 1000;
+                    }
+                    break;
+                default:
+                    throw new ErrBadReq(`parametro sconosciuto: ${k}`);
+            }
+        }
+        return args;
+    }
+    function handleRequest() {
+        const args = validateRequest(event.requestInfo().query);
         const resultModel = {
             descCarburante: "",
             tipoCarburante: "benzina",
@@ -30,19 +82,20 @@ routerAdd("GET", "/api/collections/prezzi/query", (event) => {
             distanza: -0,
         };
         const results = arrayOf(new DynamicModel(resultModel));
-        $app
+        let query = $app
             .db()
-            .newQuery("SELECT prezzi.*, \
-        impianti.*, \
-        Distance((SELECT MakePoint({:lat}, {:lon}, 4326)), impianti.spatialite_point) AS distanza \
-        FROM prezzi, impianti \
-        WHERE prezzi.idImpianto = impianti.id \
-        AND PtDistWithin((SELECT MakePoint({:lat}, {:lon}, 4326)), impianti.spatialite_point, {:raggio}, TRUE) \
-        AND prezzi.tipoCarburante = {:tipoCarburante} \
-        AND selfService = {:selfService} \
-        ORDER BY prezzi.prezzo ASC, distanza ASC;")
-            .bind(args)
-            .all(results);
+            .select("prezzi.*", "impianti.*", "Distance((SELECT MakePoint({:lat}, {:lon}, 4326)),\
+               impianti.spatialite_point) AS distanza")
+            .from("prezzi", "impianti")
+            .where($dbx.exp("prezzi.idImpianto = impianti.id"))
+            .andWhere($dbx.exp("PtDistWithin((SELECT MakePoint({:lat}, {:lon}, 4326)),\
+                          impianti.spatialite_point, {:raggio}, TRUE)"))
+            .andWhere($dbx.exp("prezzi.tipoCarburante = {:tipoCarburante}"));
+        if (args.selfService !== null) {
+            query = query.andWhere($dbx.exp("selfService = {:selfService}"));
+        }
+        query = query.orderBy("prezzi.prezzo ASC", "distanza ASC");
+        query.bind(args).all(results);
         return { prezzi: results };
     }
     try {
