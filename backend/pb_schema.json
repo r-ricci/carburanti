@@ -64,10 +64,7 @@
         "required": true,
         "system": false,
         "type": "select",
-        "values": [
-          "stradale",
-          "autostradale"
-        ]
+        "values": ["stradale", "autostradale"]
       },
       {
         "autogeneratePattern": "",
@@ -238,13 +235,7 @@
         "required": true,
         "system": false,
         "type": "select",
-        "values": [
-          "benzina",
-          "gasolio",
-          "hvo",
-          "metano",
-          "gpl"
-        ]
+        "values": ["benzina", "gasolio", "hvo", "metano", "gpl"]
       },
       {
         "help": "",
