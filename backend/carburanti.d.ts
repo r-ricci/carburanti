@@ -21,3 +21,16 @@ type Prezzo = {
   selfService: boolean;
   data: Date;
 };
+
+type QueryArgsType = {
+  tipoCarburante: TipoCarburante;
+  tipoImpianto: TipoImpianto;
+  selfService: 0 | 1 | null;
+  lat: number;
+  lon: number;
+  raggio: number;
+};
+
+type ResultType = Omit<Prezzo, "data" | "idImpianto"> & { data: string } & {
+  distanza: number;
+} & Omit<Impianto, "id">;
