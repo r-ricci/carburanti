@@ -20,6 +20,7 @@ RUN rm -rf /tmp/pb
 RUN apk del go patch
 
 COPY pb_hooks/cron.pb.js /pb_bin/pb_hooks/cron.pb.js
+COPY pb_hooks/api.pb.js /pb_bin/pb_hooks/api.pb.js
 
 RUN adduser -S -h /pb_home pocketbase
 USER pocketbase
