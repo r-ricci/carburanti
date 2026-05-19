@@ -88,13 +88,13 @@ const Cerca: React.FC = () => {
         setSkipGetResults(false);
         return;
       }
-      console.log("querying prices");
-
       const stringArgs: { [key: string]: string } = {};
       for (const [k, v] of Object.entries(apiArgs)) {
         stringArgs[k] = String(v);
       }
+      console.log("querying prices");
       const p: ResultType[] = (await queryPrezzi(stringArgs)).prezzi;
+      console.log("queried prices");
       p.sort((a, b) => a.prezzo - b.prezzo);
       if (p) {
         setResults(p);
