@@ -1,6 +1,7 @@
 import { CapacitorHttp, HttpParams } from "@capacitor/core";
 
 const apiUrl: string = "http://127.0.0.1:8080";
+//const apiUrl: string = "https://pocketbase-carburanti-production.up.railway.app";
 
 type PbTable = { [key: string]: any }[];
 
