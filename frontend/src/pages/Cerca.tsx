@@ -16,6 +16,7 @@ import {
   IonText,
 } from "@ionic/react";
 import { useEffect, useState } from "react";
+import { Geolocation } from "@capacitor/geolocation";
 
 import "./Cerca.css";
 
@@ -69,7 +70,6 @@ function DisplayPrezzi({ prezz }: { prezz: { [key: string]: any }[] }) {
 }
 
 const Cerca: React.FC = () => {
-  const [skipUseEffect, setSkipUseEffect] = useState(true);
   const [apiArgs, setApiArgs] = useState<QueryArgsType>({
     tipoImpianto: "stradale",
     tipoCarburante: "benzina",
@@ -78,16 +78,17 @@ const Cerca: React.FC = () => {
     lat: 0,
     lon: 0,
   });
-  const [results, updateResults] = useState<ResultType[]>([]);
 
+  const [results, setResults] = useState<ResultType[]>([]);
+
+  const [skipGetResults, setSkipGetResults] = useState(true);
   useEffect(() => {
-    console.log("using effect");
-
     async function getResults() {
-      if (skipUseEffect) {
+      if (skipGetResults) {
+        setSkipGetResults(false);
         return;
       }
-      console.log("using effect");
+      console.log("querying prices");
 
       const stringArgs: { [key: string]: string } = {};
       for (const [k, v] of Object.entries(apiArgs)) {
@@ -96,11 +97,30 @@ const Cerca: React.FC = () => {
       const p: ResultType[] = (await queryPrezzi(stringArgs)).prezzi;
       p.sort((a, b) => a.prezzo - b.prezzo);
       if (p) {
-        updateResults(p);
+        setResults(p);
       }
     }
     getResults();
   }, [apiArgs]);
+
+  async function getPosition() {
+    console.log("getting position");
+    const pos = await Geolocation.getCurrentPosition({
+      enableHighAccuracy: false,
+      enableLocationFallback: true,
+      maximumAge: 60000,
+    });
+    console.log("got position");
+    setApiArgs({
+      ...apiArgs,
+      lat: pos.coords.latitude,
+      lon: pos.coords.longitude,
+    });
+  }
+
+  useEffect(() => {
+    getPosition();
+  }, []);
 
   function coordFromString(q: string): [number, number] {
     return [43.1612, 13.5929];
@@ -119,23 +139,25 @@ const Cerca: React.FC = () => {
           <IonSearchbar
             enterKeyHint="search"
             inputMode="search"
-            placeholder="Cerca impianti"
+            placeholder="Cerca indirizzo"
             searchIcon={locationOutline}
             onIonChange={(e) => {
               if (typeof e.detail.value === "string") {
                 const [lat, lon] = coordFromString(e.detail.value);
-                if (skipUseEffect) {
-                  setSkipUseEffect(false);
-                }
                 setApiArgs({ ...apiArgs, lat: lat, lon: lon });
               }
             }}
           />
           <IonButton fill="outline">
-            <IonIcon icon={locateOutline} />
-          </IonButton>
-          <IonButton fill="outline">
             <IonIcon icon={filterOutline} />
+          </IonButton>
+          <IonButton
+            fill="outline"
+            onClick={() => {
+              getPosition();
+            }}
+          >
+            <IonIcon icon={locateOutline} />
           </IonButton>
         </div>
 
