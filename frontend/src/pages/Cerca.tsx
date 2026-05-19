@@ -86,7 +86,6 @@ const Cerca: React.FC = () => {
       if (Number.isNaN(raggio)) {
         return;
       }
-      console.log("making api call");
       const p = (
         await queryPrezzi({
           tipoCarburante: tipoCarburante,
