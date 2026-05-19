@@ -16,8 +16,6 @@ routerAdd("GET", "/api/collections/prezzi/query", (event) => {
       raggio: 30 * 1000,
     };
 
-    let kRaggio = false;
-
     for (const [k, v] of Object.entries(params ?? {})) {
       switch (k) {
         case "tipoCarburante":
@@ -49,18 +47,16 @@ routerAdd("GET", "/api/collections/prezzi/query", (event) => {
           break;
 
         case "raggio":
-          kRaggio = true;
+          args[k] = Number(v) * 1000;
+          if (Number.isNaN(args[k])) {
+            throw new ErrBadReq(`raggio non valido: ${v}`);
+          }
+          break;
         case "lat":
         case "lon":
-          if (v === "") {
-            throw new ErrBadReq(`parametro ${k} vuoto`);
-          }
           args[k] = Number(v);
           if (Number.isNaN(args[k])) {
-            throw new ErrBadReq(`${k} non valido: ${v}`);
-          }
-          if (kRaggio) {
-            args[k] *= 1000;
+            throw new ErrBadReq(`${k} non valida: ${v}`);
           }
           break;
 
