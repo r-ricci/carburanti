@@ -10,7 +10,7 @@ routerAdd("GET", "/api/collections/prezzi/query", (event) => {
     const args: QueryArgsType = {
       tipoCarburante: "benzina",
       tipoImpianto: "stradale",
-      selfService: null,
+      selfService: 2,
       lat: 42.6,
       lon: 12.7,
       raggio: 30 * 1000,
@@ -41,10 +41,8 @@ routerAdd("GET", "/api/collections/prezzi/query", (event) => {
           break;
 
         case "selfService":
-          if (v === "0") {
-            args[k] = 0;
-          } else if (v === "1") {
-            args[k] = 1;
+          if (v === "0" || v === "1" || v === "2") {
+            args[k] = Number(v) as 0 | 1 | 2;
           } else {
             throw new ErrBadReq(`selfService non valido: ${v}`);
           }
@@ -96,7 +94,7 @@ routerAdd("GET", "/api/collections/prezzi/query", (event) => {
     };
     const results = arrayOf(new DynamicModel(resultModel));
 
-    let query = $app
+    $app
       .db()
       .select(
         "prezzi.*",
@@ -112,15 +110,11 @@ routerAdd("GET", "/api/collections/prezzi/query", (event) => {
                           impianti.spatialite_point, {:raggio}, TRUE)",
         ),
       )
-      .andWhere($dbx.exp("prezzi.tipoCarburante = {:tipoCarburante}"));
-
-    if (args.selfService !== null) {
-      query = query.andWhere($dbx.exp("selfService = {:selfService}"));
-    }
-
-    query = query.orderBy("prezzi.prezzo ASC", "distanza ASC");
-
-    query.bind(args).all(results);
+      .andWhere($dbx.exp("prezzi.tipoCarburante = {:tipoCarburante}"))
+      .andWhere($dbx.exp("selfService = {:selfService}"))
+      .orderBy("prezzi.prezzo ASC", "distanza ASC")
+      .bind(args)
+      .all(results);
 
     return { prezzi: results };
   }

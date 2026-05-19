@@ -25,7 +25,7 @@ type Prezzo = {
 type QueryArgsType = {
   tipoCarburante: TipoCarburante;
   tipoImpianto: TipoImpianto;
-  selfService: 0 | 1 | null;
+  selfService: 0 | 1 | 2;
   lat: number;
   lon: number;
   raggio: number;
