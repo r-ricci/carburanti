@@ -78,7 +78,7 @@ routerAdd("GET", "/api/collections/prezzi/query", (event) => {
             distanza: -0,
         };
         const results = arrayOf(new DynamicModel(resultModel));
-        $app
+        let query = $app
             .db()
             .select("prezzi.*", "impianti.*", "Distance((SELECT MakePoint({:lat}, {:lon}, 4326)),\
                impianti.spatialite_point) AS distanza")
@@ -86,11 +86,12 @@ routerAdd("GET", "/api/collections/prezzi/query", (event) => {
             .where($dbx.exp("prezzi.idImpianto = impianti.id"))
             .andWhere($dbx.exp("PtDistWithin((SELECT MakePoint({:lat}, {:lon}, 4326)),\
                           impianti.spatialite_point, {:raggio}, TRUE)"))
-            .andWhere($dbx.exp("prezzi.tipoCarburante = {:tipoCarburante}"))
-            .andWhere($dbx.exp("selfService = {:selfService}"))
-            .orderBy("prezzi.prezzo ASC", "distanza ASC")
-            .bind(args)
-            .all(results);
+            .andWhere($dbx.exp("prezzi.tipoCarburante = {:tipoCarburante}"));
+        if (args.selfService !== 2) {
+            query = query.andWhere($dbx.exp("selfService = {:selfService}"));
+        }
+        query = query.orderBy("prezzi.prezzo ASC", "distanza ASC");
+        query.bind(args).all(results);
         return { prezzi: results };
     }
     try {
