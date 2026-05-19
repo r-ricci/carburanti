@@ -22,6 +22,8 @@ import "./Cerca.css";
 import { queryPrezzi } from "../services/content.service";
 import { filterOutline, locateOutline, locationOutline } from "ionicons/icons";
 
+/// <reference path="../types/types.d.ts" />
+
 // TODO: sanitize values
 // TODO: liter as unit except for methane
 function DisplayPrezzi({ prezz }: { prezz: { [key: string]: any }[] }) {
