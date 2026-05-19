@@ -69,42 +69,42 @@ function DisplayPrezzi({ prezz }: { prezz: { [key: string]: any }[] }) {
 }
 
 const Cerca: React.FC = () => {
-  const tipoCarburante = "gasolio";
-  const tipoImpianto = "stradale";
-  const selfService = true;
-  const lat = 43.1612526;
-  const lon = 13.5929049;
-
-  let [searchQuery, setSearchQuery] = useState("");
-
-  const [prezzi, updatePrezzi] = useState<{ [key: string]: any }[]>([]);
+  const [skipUseEffect, setSkipUseEffect] = useState(true);
+  const [apiArgs, setApiArgs] = useState<QueryArgsType>({
+    tipoImpianto: "stradale",
+    tipoCarburante: "benzina",
+    raggio: 20,
+    selfService: 2,
+    lat: 0,
+    lon: 0,
+  });
+  const [results, updateResults] = useState<ResultType[]>([]);
 
   useEffect(() => {
-    async function getPrezzi() {
-      if (searchQuery === "") {
+    console.log("using effect");
+
+    async function getResults() {
+      if (skipUseEffect) {
         return;
       }
-      const raggio = Number(searchQuery);
-      if (Number.isNaN(raggio)) {
-        return;
+      console.log("using effect");
+
+      const stringArgs: { [key: string]: string } = {};
+      for (const [k, v] of Object.entries(apiArgs)) {
+        stringArgs[k] = String(v);
       }
-      const p = (
-        await queryPrezzi({
-          tipoCarburante: tipoCarburante,
-          tipoImpianto: tipoImpianto,
-          selfService: (selfService ? 1 : 0).toString(),
-          lat: lat.toString(),
-          lon: lon.toString(),
-          raggio: raggio.toString(),
-        })
-      ).prezzi;
-      (p as any).sort((a: any, b: any) => a.prezzo - b.prezzo);
+      const p: ResultType[] = (await queryPrezzi(stringArgs)).prezzi;
+      p.sort((a, b) => a.prezzo - b.prezzo);
       if (p) {
-        updatePrezzi(p);
+        updateResults(p);
       }
     }
-    getPrezzi();
-  }, [searchQuery]);
+    getResults();
+  }, [apiArgs]);
+
+  function coordFromString(q: string): [number, number] {
+    return [43.1612, 13.5929];
+  }
 
   return (
     <IonPage>
@@ -123,7 +123,11 @@ const Cerca: React.FC = () => {
             searchIcon={locationOutline}
             onIonChange={(e) => {
               if (typeof e.detail.value === "string") {
-                setSearchQuery(e.detail.value);
+                const [lat, lon] = coordFromString(e.detail.value);
+                if (skipUseEffect) {
+                  setSkipUseEffect(false);
+                }
+                setApiArgs({ ...apiArgs, lat: lat, lon: lon });
               }
             }}
           />
@@ -135,7 +139,7 @@ const Cerca: React.FC = () => {
           </IonButton>
         </div>
 
-        <DisplayPrezzi prezz={prezzi} />
+        <DisplayPrezzi prezz={results} />
       </IonContent>
     </IonPage>
   );
