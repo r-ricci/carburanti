@@ -50,4 +50,33 @@ async function queryPrezzi(params: HttpParams): Promise<any> {
   }
 }
 
-export { listImpianti, listPrezzi, queryPrezzi };
+// https://nominatim.org/release-docs/develop/api/Search/
+async function searchAddress(
+  q: string,
+): Promise<{ name: string; lat: number; lon: number }[]> {
+  try {
+    const response = await CapacitorHttp.get({
+      url: "https://nominatim.openstreetmap.org/search",
+      params: {
+        q: q,
+        format: "jsonv2",
+        countrycodes: "it",
+        layer: "address",
+      },
+    });
+    const results: { name: string; lat: number; lon: number }[] = [];
+    for (const addr of response.data) {
+      results.push({
+        name: addr.display_name,
+        lat: addr.lat,
+        lon: addr.lon,
+      });
+    }
+    return results;
+  } catch (error) {
+    console.error(`Request failed: ${error}`);
+    throw error;
+  }
+}
+
+export { listImpianti, listPrezzi, queryPrezzi, searchAddress };

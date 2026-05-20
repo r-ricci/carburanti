@@ -20,7 +20,7 @@ import { Geolocation } from "@capacitor/geolocation";
 
 import "./Cerca.css";
 
-import { queryPrezzi } from "../services/content.service";
+import { queryPrezzi, searchAddress } from "../services/content.service";
 import { filterOutline, locateOutline, locationOutline } from "ionicons/icons";
 
 /// <reference path="../types/types.d.ts" />
@@ -122,10 +122,6 @@ const Cerca: React.FC = () => {
     getPosition();
   }, []);
 
-  function coordFromString(q: string): [number, number] {
-    return [43.1612, 13.5929];
-  }
-
   return (
     <IonPage>
       <IonHeader>
@@ -141,10 +137,16 @@ const Cerca: React.FC = () => {
             inputMode="search"
             placeholder="Cerca indirizzo"
             searchIcon={locationOutline}
-            onIonChange={(e) => {
+            onIonChange={async (e) => {
               if (typeof e.detail.value === "string") {
-                const [lat, lon] = coordFromString(e.detail.value);
-                setApiArgs({ ...apiArgs, lat: lat, lon: lon });
+                console.log("resolving address");
+                const addresses = await searchAddress(e.detail.value);
+                console.log("resolved address");
+                if (addresses.length > 0) {
+                  const lat = (addresses[0] as any).lat;
+                  const lon = (addresses[0] as any).lon;
+                  setApiArgs({ ...apiArgs, lat: lat, lon: lon });
+                }
               }
             }}
           />
