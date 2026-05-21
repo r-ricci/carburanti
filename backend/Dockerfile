@@ -5,8 +5,10 @@ ARG PB_SHA256=74f500147d8e41047e5c7ac8127e8e7abc2acc38dd176334fe50b8cf91099495
 
 RUN apk --cache=no --update-cache add libspatialite libspatialite-dev go patch
 
-ADD --checksum=sha256:${PB_SHA256} --unpack https://github.com/pocketbase/pocketbase/archive/refs/tags/v${PB_VERSION}.tar.gz /tmp/pb
+ADD --checksum=sha256:${PB_SHA256} https://github.com/pocketbase/pocketbase/archive/refs/tags/v${PB_VERSION}.tar.gz /tmp/pb/pb.tar.gz
 WORKDIR /tmp/pb
+RUN tar x -z -f pb.tar.gz
+WORKDIR ./pocketbase-${PB_VERSION}
 COPY ./spatialite.patch .
 RUN patch -p1 <./spatialite.patch
 RUN GOCACHE=/tmp/pb/gocache GOMODCACHE=/tmp/pb/gomodcache go build -tags no_default_driver ./examples/base
