@@ -9,6 +9,10 @@
   }
 }
 
+.no-results {
+  text-align: center;
+}
+
 .price-title {
   display: flex;
   flex-direction: row;

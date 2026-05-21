@@ -1,7 +1,6 @@
 import {
   IonButton,
   IonContent,
-  IonHeader,
   IonList,
   IonItem,
   IonPage,
@@ -25,44 +24,45 @@ import { filterOutline, locationOutline, searchOutline } from "ionicons/icons";
 
 // TODO: sanitize values
 // TODO: liter as unit except for methane
-function DisplayPrezzi({ prezzi }: { prezzi: { [key: string]: any }[] }) {
-  if (!prezzi || prezzi.length == 0) {
-    return (
-      <IonCard>
-        <IonCardContent>
-          <h2>Nessun risultato</h2>
-        </IonCardContent>
-      </IonCard>
+function DisplayPrezzi({ prezzi }: { prezzi: ResultType[] | undefined }) {
+  if (!prezzi) {
+    return <></>;
+  }
+
+  let content = <></>;
+  if (prezzi.length > 0) {
+    content = (
+      <IonList>
+        {prezzi.map((pr, i) => {
+          return (
+            <IonItem key={i}>
+              <IonLabel>
+                <div className="price-title">
+                  <IonText>
+                    <strong>{pr.prezzo} €/l</strong>
+                  </IonText>
+                  <hr />
+                  <IonText>{pr.bandiera}</IonText>
+                </div>
+                <IonNote>{pr.descCarburante}</IonNote>
+                <br />
+                <IonNote>
+                  {pr.indirizzo}, {pr.comune}
+                </IonNote>
+                <br />
+              </IonLabel>{" "}
+            </IonItem>
+          );
+        })}
+      </IonList>
     );
+  } else {
+    content = <h2 className="no-results">Nessun risultato</h2>;
   }
 
   return (
     <IonCard>
-      <IonCardContent>
-        <IonList>
-          {prezzi.map((pr, i) => {
-            return (
-              <IonItem key={i}>
-                <IonLabel>
-                  <div className="price-title">
-                    <IonText>
-                      <strong>{pr.prezzo} €/l</strong>
-                    </IonText>
-                    <hr />
-                    <IonText>{pr.bandiera}</IonText>
-                  </div>
-                  <IonNote>{pr.descCarburante}</IonNote>
-                  <br />
-                  <IonNote>
-                    {pr.indirizzo}, {pr.comune}
-                  </IonNote>
-                  <br />
-                </IonLabel>{" "}
-              </IonItem>
-            );
-          })}
-        </IonList>
-      </IonCardContent>
+      <IonCardContent>{content}</IonCardContent>
     </IonCard>
   );
 }
@@ -77,7 +77,7 @@ const Cerca: React.FC = () => {
     lon: 0,
   });
 
-  const [results, setResults] = useState<ResultType[]>([]);
+  const [results, setResults] = useState<ResultType[] | undefined>(undefined);
 
   useEffect(() => {
     async function getResults() {
