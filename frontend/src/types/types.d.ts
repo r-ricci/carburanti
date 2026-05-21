@@ -1,1 +1,1 @@
-../../../backend/carburanti.d.ts
+../../../backend/src/carburanti.d.ts
