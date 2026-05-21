@@ -278,7 +278,5 @@ migrate((app) => {
             system: false,
         },
     ];
-    for (const c of collections) {
-        app.importCollections(c, true);
-    }
+    app.importCollections(collections, true);
 });
