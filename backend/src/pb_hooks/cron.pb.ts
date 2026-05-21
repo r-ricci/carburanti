@@ -1,7 +1,7 @@
 // https://pocketbase.io/jsvm/
-/// <reference path="./pb_data/types.d.ts" />
+/// <reference path="../../pb_data/types.d.ts" />
 
-/// <reference path="./carburanti.d.ts" />
+/// <reference path="../carburanti.d.ts" />
 
 cronAdd("importCsv", "0 9 * * *", () => {
   const logger = $app.logger();
