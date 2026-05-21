@@ -1,4 +1,3 @@
-// https://pocketbase.io/jsvm/
 /// <reference path="../../pb_data/types.d.ts" />
 
 /// <reference path="../carburanti.d.ts" />
