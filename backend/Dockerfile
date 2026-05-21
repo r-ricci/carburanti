@@ -12,7 +12,7 @@ WORKDIR ./pocketbase-${PB_VERSION}
 COPY ./spatialite.patch .
 RUN patch -p1 <./spatialite.patch
 RUN GOCACHE=/tmp/pb/gocache GOMODCACHE=/tmp/pb/gomodcache go build -tags no_default_driver ./examples/base
-COPY ./pb_bin/ /
+COPY ./pb_bin/ /pb_bin/
 RUN mv ./base /pb_bin/pocketbase
 
 WORKDIR /
