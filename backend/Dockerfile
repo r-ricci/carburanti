@@ -8,7 +8,7 @@ RUN apk --cache=no --update-cache add libspatialite libspatialite-dev go patch
 ADD https://github.com/pocketbase/pocketbase/archive/refs/tags/v${PB_VERSION}.tar.gz /tmp/pb/pb.tar.gz
 COPY spatialite.patch /tmp/pb/spatialite.patch
 WORKDIR /tmp/pb
-RUN printf '%s pb.tar.gz\n' '${PB_SHA256}' > checksum
+RUN printf '%s pb.tar.gz\n' ${PB_SHA256} > checksum
 RUN sha256sum -c checksum
 RUN tar x -z -f pb.tar.gz
 
