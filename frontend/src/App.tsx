@@ -50,15 +50,15 @@ const App: React.FC = () => (
     <IonReactRouter>
       <IonTabs>
         <IonRouterOutlet>
-          <Route exact path="/cerca">
+          <Route exact path="/carburanti/cerca">
             <Cerca />
           </Route>
-          <Route exact path="/">
-            <Redirect to="/cerca" />
+          <Route exact path="/carburanti">
+            <Redirect to="/carburanti/cerca" />
           </Route>
         </IonRouterOutlet>
         <IonTabBar slot="bottom">
-          <IonTabButton tab="cerca" href="/cerca">
+          <IonTabButton tab="cerca" href="/carburanti/cerca">
             <IonIcon aria-hidden="true" icon={searchOutline} />
             <IonLabel>Cerca</IonLabel>
           </IonTabButton>
