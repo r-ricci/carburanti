@@ -22,12 +22,6 @@ RUN apk del go patch
 RUN adduser -S -h /pb_home pocketbase
 USER pocketbase
 WORKDIR /pb_home
-CMD [ \
-    "/pb_bin/pocketbase", "serve", \
-    "--http=0.0.0.0:8080", \
-    "--dir=./pb_data", \
-    "--hooksDir=/pb_bin/pb_hooks", "--hooksWatch=false", \
-    "--migrationsDir=/pb_bin/pb_migrations", "--automigrate=false", \
-    ]
+ENTRYPOINT ["/pb_bin/pocketbase", "serve", "--http=0.0.0.0:8080", "--dir=./pb_data", "--hooksDir=/pb_bin/pb_hooks", "--hooksWatch=false", "--migrationsDir=/pb_bin/pb_migrations", "--automigrate=false"]
 
 EXPOSE 8080
