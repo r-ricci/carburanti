@@ -8,6 +8,9 @@ import { VitePWA } from "vite-plugin-pwa";
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react(), legacy(), VitePWA({ registerType: "autoUpdate" })],
+  build: {
+    outDir: "./dist/carburanti",
+  },
   test: {
     globals: true,
     environment: "jsdom",
