@@ -1,6 +1,8 @@
 /// <reference path="../../pb_data/types.d.ts" />
 
-migrate((app) => {
+onBootstrap((e) => {
+  e.next();
+
   // generated with the "Export collections" command in the web dashboard
   const collections: any[] = [
     {
@@ -282,5 +284,36 @@ migrate((app) => {
     },
   ];
 
-  app.importCollections(collections, true);
+  const appLogger = e.app.logger();
+  const logger = {
+    info: (s: string) => {
+      appLogger.info(s);
+      console.info(s);
+    },
+    error: (s: string) => {
+      appLogger.error(s);
+      console.error(s);
+    },
+  };
+
+  logger.info("bootstrapping...");
+  try {
+    e.app.importCollections(collections, true);
+
+    let jobFound = false;
+    for (const job of e.app.cron().jobs()) {
+      if (job !== undefined && job.id() === "importCsv") {
+        job.run();
+        jobFound = true;
+      }
+    }
+    if (!jobFound) {
+      throw new Error('job named "importCsv" not found');
+    }
+
+    logger.info("bootstrapped successfully");
+  } catch (err: any) {
+    logger.error(`bootstrap failed: ${err.toString()}`);
+    throw err;
+  }
 });

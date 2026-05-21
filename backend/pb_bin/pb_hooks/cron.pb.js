@@ -1,5 +1,7 @@
 cronAdd("importCsv", "0 9 * * *", () => {
     const logger = $app.logger();
+    logger.info("importCsv() started");
+    const startTime = new Date();
     const impiantiUrl = "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv";
     const prezziUrl = "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv";
     const rowSeparator = "\n";
@@ -221,21 +223,16 @@ cronAdd("importCsv", "0 9 * * *", () => {
         txDb
             .newQuery("UPDATE impianti SET spatialite_point = MakePoint(lat, lon, 4326);")
             .execute();
+        const endTime = new Date();
+        logger.info(`importCsv() succeeded in ${(endTime - startTime) / 1000} seconds`);
     }
     $app.runInTransaction((txApp) => {
-        logger.info("importCsv() started");
-        const start = new Date();
         try {
             importCsv(txApp);
-            logger.info(`importCsv() succeeded`);
         }
         catch (e) {
             logger.error(`importCsv() failed: ${e}`);
             throw e;
-        }
-        finally {
-            const end = new Date();
-            logger.info(`importCsv() took ${(end - start) / 1000} seconds`);
         }
     });
 });
