@@ -1,7 +1,12 @@
-.search-tools {
+.controls {
+  margin: 1em;
   display: flex;
-  flex-direction: row;
-  margin: auto 1em;
+  flex-direction: column;
+
+  .search-bar {
+    display: flex;
+    flex-direction: row;
+  }
 }
 
 .price-title {

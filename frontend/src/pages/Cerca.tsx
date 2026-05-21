@@ -6,8 +6,6 @@ import {
   IonItem,
   IonPage,
   IonSearchbar,
-  IonTitle,
-  IonToolbar,
   IonLabel,
   IonCardContent,
   IonCard,
@@ -21,14 +19,14 @@ import { Geolocation } from "@capacitor/geolocation";
 import "./Cerca.css";
 
 import { queryPrezzi, searchAddress } from "../services/content.service";
-import { filterOutline, locateOutline, locationOutline } from "ionicons/icons";
+import { filterOutline, locationOutline, searchOutline } from "ionicons/icons";
 
 /// <reference path="../types/types.d.ts" />
 
 // TODO: sanitize values
 // TODO: liter as unit except for methane
-function DisplayPrezzi({ prezz }: { prezz: { [key: string]: any }[] }) {
-  if (!prezz || prezz.length == 0) {
+function DisplayPrezzi({ prezzi }: { prezzi: { [key: string]: any }[] }) {
+  if (!prezzi || prezzi.length == 0) {
     return (
       <IonCard>
         <IonCardContent>
@@ -42,7 +40,7 @@ function DisplayPrezzi({ prezz }: { prezz: { [key: string]: any }[] }) {
     <IonCard>
       <IonCardContent>
         <IonList>
-          {prezz.map((pr, i) => {
+          {prezzi.map((pr, i) => {
             return (
               <IonItem key={i}>
                 <IonLabel>
@@ -59,7 +57,7 @@ function DisplayPrezzi({ prezz }: { prezz: { [key: string]: any }[] }) {
                     {pr.indirizzo}, {pr.comune}
                   </IonNote>
                   <br />
-                </IonLabel>
+                </IonLabel>{" "}
               </IonItem>
             );
           })}
@@ -81,11 +79,9 @@ const Cerca: React.FC = () => {
 
   const [results, setResults] = useState<ResultType[]>([]);
 
-  const [skipGetResults, setSkipGetResults] = useState(true);
   useEffect(() => {
     async function getResults() {
-      if (skipGetResults) {
-        setSkipGetResults(false);
+      if (!apiArgs.lat && !apiArgs.lon) {
         return;
       }
       const stringArgs: { [key: string]: string } = {};
@@ -118,52 +114,69 @@ const Cerca: React.FC = () => {
     });
   }
 
+  const [tmpSearchString, setTmpSearchString] = useState("");
+  const [searchString, setSearchString] = useState("");
+
+  useEffect(() => {
+    async function changeCoords() {
+      if (!searchString) {
+        return;
+      }
+      console.log("resolving address");
+      const addresses = await searchAddress(searchString);
+      console.log("resolved address");
+      if (addresses.length > 0) {
+        const lat = (addresses[0] as any).lat;
+        const lon = (addresses[0] as any).lon;
+        setApiArgs({ ...apiArgs, lat: lat, lon: lon });
+      }
+    }
+    changeCoords();
+  }, [searchString]);
+
   useEffect(() => {
     getPosition();
   }, []);
 
   return (
     <IonPage>
-      <IonHeader>
-        <IonToolbar>
-          <IonTitle>Ricerca prezzi</IonTitle>
-        </IonToolbar>
-      </IonHeader>
-
       <IonContent>
-        <div className="search-tools">
-          <IonSearchbar
-            enterKeyHint="search"
-            inputMode="search"
-            placeholder="Cerca indirizzo"
-            searchIcon={locationOutline}
-            onIonChange={async (e) => {
-              if (typeof e.detail.value === "string") {
-                console.log("resolving address");
-                const addresses = await searchAddress(e.detail.value);
-                console.log("resolved address");
-                if (addresses.length > 0) {
-                  const lat = (addresses[0] as any).lat;
-                  const lon = (addresses[0] as any).lon;
-                  setApiArgs({ ...apiArgs, lat: lat, lon: lon });
+        <div className="controls">
+          <div className="search-bar">
+            <IonSearchbar
+              enterKeyHint="search"
+              inputMode="search"
+              placeholder="Cerca luogo"
+              searchIcon={locationOutline}
+              onIonInput={(e) => {
+                if (e.detail.value) {
+                  setTmpSearchString(e.detail.value);
                 }
-              }
-            }}
-          />
-          <IonButton fill="outline">
+              }}
+              onIonChange={(e) => {
+                if (e.detail.value) {
+                  setSearchString(e.detail.value);
+                }
+              }}
+            />
+            <IonButton
+              fill="solid"
+              onClick={() => {
+                if (tmpSearchString) {
+                  setSearchString(tmpSearchString);
+                }
+              }}
+            >
+              <IonIcon icon={searchOutline} />
+            </IonButton>
+          </div>
+          <IonButton fill="outline" size="small">
             <IonIcon icon={filterOutline} />
-          </IonButton>
-          <IonButton
-            fill="outline"
-            onClick={() => {
-              getPosition();
-            }}
-          >
-            <IonIcon icon={locateOutline} />
+            Filtri
           </IonButton>
         </div>
 
-        <DisplayPrezzi prezz={results} />
+        <DisplayPrezzi prezzi={results} />
       </IonContent>
     </IonPage>
   );
