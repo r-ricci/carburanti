@@ -22,6 +22,8 @@ import { filterOutline, locationOutline, searchOutline } from "ionicons/icons";
 
 /// <reference path="../types/types.d.ts" />
 
+console.log = () => {};
+
 function DisplayPrezzi({ prezzi }: { prezzi: ResultType[] | undefined }) {
   if (prezzi === undefined) {
     return <></>;
@@ -128,7 +130,7 @@ const Cerca: React.FC = () => {
       console.log("resolved address");
       if (addresses.length > 0) {
         const lat = (addresses[0] as { lat: number }).lat;
-        const lon = (addresses[0] as { lon: number}).lon;
+        const lon = (addresses[0] as { lon: number }).lon;
         setApiArgs({ ...apiArgs, lat: lat, lon: lon });
       }
     }
