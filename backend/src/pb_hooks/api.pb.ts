@@ -106,6 +106,7 @@ routerAdd("GET", "/api/collections/prezzi/query", (event) => {
                           impianti.spatialite_point, {:raggio}, TRUE)",
         ),
       )
+      .andWhere($dbx.exp("prezzi.tipoImpianto = {:tipoImpianto}"))
       .andWhere($dbx.exp("prezzi.tipoCarburante = {:tipoCarburante}"));
 
     if (args.selfService !== 2) {

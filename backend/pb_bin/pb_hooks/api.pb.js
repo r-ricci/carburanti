@@ -83,6 +83,7 @@ routerAdd("GET", "/api/collections/prezzi/query", (event) => {
             .where($dbx.exp("prezzi.idImpianto = impianti.id"))
             .andWhere($dbx.exp("PtDistWithin((SELECT MakePoint({:lat}, {:lon}, 4326)),\
                           impianti.spatialite_point, {:raggio}, TRUE)"))
+            .andWhere($dbx.exp("prezzi.tipoImpianto = {:tipoImpianto}"))
             .andWhere($dbx.exp("prezzi.tipoCarburante = {:tipoCarburante}"));
         if (args.selfService !== 2) {
             query = query.andWhere($dbx.exp("selfService = {:selfService}"));
