@@ -107,17 +107,21 @@ const Cerca: React.FC = () => {
 
   async function getPosition() {
     console.log("getting position");
-    const pos = await Geolocation.getCurrentPosition({
-      enableHighAccuracy: false,
-      enableLocationFallback: true,
-      maximumAge: 60000,
-    });
-    console.log("got position");
-    setApiArgs({
-      ...apiArgs,
-      lat: pos.coords.latitude,
-      lon: pos.coords.longitude,
-    });
+    try {
+      const pos = await Geolocation.getCurrentPosition({
+        enableHighAccuracy: false,
+        enableLocationFallback: true,
+        maximumAge: 60000,
+      });
+      console.log("got position");
+      setApiArgs({
+        ...apiArgs,
+        lat: pos.coords.latitude,
+        lon: pos.coords.longitude,
+      });
+    } catch (err: any) {
+      console.error(err.toString());
+    }
   }
 
   const [tmpSearchString, setTmpSearchString] = useState("");
