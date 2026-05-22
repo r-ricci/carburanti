@@ -50,10 +50,26 @@ async function queryPrezzi(params: HttpParams): Promise<any> {
   }
 }
 
+type NominatimResult = { name: string; lat: number; lon: number };
+
+function processNominatimResponse(data: any[]): NominatimResult[] {
+  const results: NominatimResult[] = [];
+  try {
+    for (const addr of data) {
+      results.push({
+        name: addr.display_name,
+        lat: addr.lat,
+        lon: addr.lon,
+      });
+    }
+  } catch (err: any) {
+    console.error(err.toString());
+  }
+  return results;
+}
+
 // https://nominatim.org/release-docs/develop/api/Search/
-async function searchAddress(
-  q: string,
-): Promise<{ name: string; lat: number; lon: number }[]> {
+async function addressToCoords(q: string): Promise<NominatimResult[]> {
   try {
     const response = await CapacitorHttp.get({
       url: "https://nominatim.openstreetmap.org/search",
@@ -64,19 +80,40 @@ async function searchAddress(
         layer: "address",
       },
     });
-    const results: { name: string; lat: number; lon: number }[] = [];
-    for (const addr of response.data) {
-      results.push({
-        name: addr.display_name,
-        lat: addr.lat,
-        lon: addr.lon,
-      });
-    }
-    return results;
+    return processNominatimResponse(response.data);
   } catch (error) {
     console.error(`Request failed: ${error}`);
     throw error;
   }
 }
 
-export { listImpianti, listPrezzi, queryPrezzi, searchAddress };
+// https://nominatim.org/release-docs/develop/api/Reverse/
+async function coordsToAddress(
+  lat: number,
+  lon: number,
+): Promise<NominatimResult[]> {
+  try {
+    const response = await CapacitorHttp.get({
+      url: "https://nominatim.openstreetmap.org/reverse",
+      params: {
+        lat: lat.toString(),
+        lon: lon.toString(),
+        format: "jsonv2",
+        layer: "address",
+      },
+    });
+    return processNominatimResponse(response.data);
+  } catch (error) {
+    console.error(`Request failed: ${error}`);
+    throw error;
+  }
+}
+
+export {
+  listImpianti,
+  listPrezzi,
+  queryPrezzi,
+  type NominatimResult,
+  addressToCoords,
+  coordsToAddress,
+};

@@ -1,3 +1,4 @@
+import { JSX, useEffect, useRef, useState } from "react";
 import {
   IonButton,
   IonContent,
@@ -17,15 +18,20 @@ import {
   IonModal,
   IonButtons,
 } from "@ionic/react";
-import { JSX, useEffect, useRef, useState } from "react";
+import { OverlayEventDetail } from "@ionic/react/dist/types/components/react-component-lib/interfaces";
 import { filterOutline, locationOutline, searchOutline } from "ionicons/icons";
 import { Geolocation } from "@capacitor/geolocation";
 
-import { queryPrezzi, searchAddress } from "../services/content.service";
+import {
+  queryPrezzi,
+  type NominatimResult,
+  addressToCoords,
+  coordsToAddress,
+} from "../services/content.service";
+
 /// <reference path="../types/types.d.ts" />
 
 import "./Cerca.css";
-import { OverlayEventDetail } from "@ionic/react/dist/types/components/react-component-lib/interfaces";
 
 const env = import.meta.env;
 
@@ -91,9 +97,38 @@ const Cerca: React.FC = () => {
 
   const [results, setResults] = useState<ResultType[] | undefined>(undefined);
 
+  const [currentLocation, setCurrentLocation] = useState<
+    NominatimResult | undefined
+  >(undefined);
+
+  const [searchTrigger, setSearchTrigger] = useState<boolean | undefined>(
+    undefined,
+  );
+
+  const [tmpSearchString, setTmpSearchString] = useState("");
+
+  async function doSearch(s: string) {
+    if (!s) {
+      return;
+    }
+    console.log("resolving address");
+    const addresses = await addressToCoords(s);
+    console.log("resolved address");
+    if (addresses.length > 0) {
+      const addr = addresses[0] as NominatimResult;
+      setApiArgs({
+        ...apiArgs,
+        lat: addr.lat,
+        lon: addr.lon,
+      });
+      setCurrentLocation(addr);
+      setSearchTrigger(!searchTrigger);
+    }
+  }
+
   useEffect(() => {
     async function getResults() {
-      if (!apiArgs.lat && !apiArgs.lon) {
+      if (searchTrigger === undefined || (!apiArgs.lat && !apiArgs.lon)) {
         return;
       }
       const stringArgs: { [key: string]: string } = {};
@@ -109,17 +144,18 @@ const Cerca: React.FC = () => {
       }
     }
     getResults();
-  }, [apiArgs]);
+  }, [searchTrigger]);
 
   async function getPosition() {
-    console.log("getting position");
     try {
+      console.log("getting position");
       const pos = await Geolocation.getCurrentPosition({
         enableHighAccuracy: false,
         enableLocationFallback: true,
         maximumAge: 60000,
       });
       console.log("got position");
+
       setApiArgs({
         ...apiArgs,
         lat: pos.coords.latitude,
@@ -127,28 +163,25 @@ const Cerca: React.FC = () => {
       });
     } catch (err: any) {
       console.error(err.toString());
+      return;
+    }
+
+    try {
+      console.log("getting name of place");
+      const addresses = await coordsToAddress(apiArgs.lat, apiArgs.lon);
+      console.log("got name of place");
+      if (addresses.length > 0) {
+        setCurrentLocation(addresses[0]);
+      }
+    } catch (err: any) {
+      console.error(err.toString());
+      setCurrentLocation({
+        name: `${apiArgs.lat}, ${apiArgs.lon}`,
+        lat: apiArgs.lat,
+        lon: apiArgs.lon,
+      });
     }
   }
-
-  const [tmpSearchString, setTmpSearchString] = useState("");
-  const [searchString, setSearchString] = useState("");
-
-  useEffect(() => {
-    async function changeCoords() {
-      if (!searchString) {
-        return;
-      }
-      console.log("resolving address");
-      const addresses = await searchAddress(searchString);
-      console.log("resolved address");
-      if (addresses.length > 0) {
-        const lat = (addresses[0] as { lat: number }).lat;
-        const lon = (addresses[0] as { lon: number }).lon;
-        setApiArgs({ ...apiArgs, lat: lat, lon: lon });
-      }
-    }
-    changeCoords();
-  }, [searchString]);
 
   useEffect(() => {
     getPosition();
@@ -188,13 +221,13 @@ const Cerca: React.FC = () => {
                 setTmpSearchString(e.detail.value ?? "");
               }}
               onIonChange={(e) => {
-                setSearchString(e.detail.value ?? "");
+                doSearch(e.detail.value ?? "");
               }}
             />
             <IonButton
               fill="solid"
               onClick={() => {
-                setSearchString(tmpSearchString);
+                doSearch(tmpSearchString);
               }}
             >
               <IonIcon icon={searchOutline} />
