@@ -31,3 +31,4 @@ ENTRYPOINT [ \
     ]
 
 EXPOSE 8080
+
