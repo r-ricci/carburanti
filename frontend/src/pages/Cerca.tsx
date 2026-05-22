@@ -11,6 +11,9 @@ import {
   IonNote,
   IonIcon,
   IonText,
+  IonHeader,
+  IonTitle,
+  IonToolbar,
 } from "@ionic/react";
 import { JSX, useEffect, useState } from "react";
 import { filterOutline, locationOutline, searchOutline } from "ionicons/icons";
@@ -150,6 +153,12 @@ const Cerca: React.FC = () => {
 
   return (
     <IonPage>
+      <IonHeader>
+        <IonToolbar>
+          <IonTitle>Ricerca prezzi</IonTitle>
+        </IonToolbar>
+      </IonHeader>
+
       <IonContent>
         <div className="controls">
           <div className="search-bar">
