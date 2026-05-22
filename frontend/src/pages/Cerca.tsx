@@ -14,8 +14,10 @@ import {
   IonHeader,
   IonTitle,
   IonToolbar,
+  IonModal,
+  IonButtons,
 } from "@ionic/react";
-import { JSX, useEffect, useState } from "react";
+import { JSX, useEffect, useRef, useState } from "react";
 import { filterOutline, locationOutline, searchOutline } from "ionicons/icons";
 import { Geolocation } from "@capacitor/geolocation";
 
@@ -23,6 +25,7 @@ import { queryPrezzi, searchAddress } from "../services/content.service";
 /// <reference path="../types/types.d.ts" />
 
 import "./Cerca.css";
+import { OverlayEventDetail } from "@ionic/react/dist/types/components/react-component-lib/interfaces";
 
 const env = import.meta.env;
 
@@ -151,6 +154,20 @@ const Cerca: React.FC = () => {
     getPosition();
   }, []);
 
+  const modalFiltri = {
+    modal: useRef<HTMLIonModalElement>(null),
+    input: useRef<HTMLIonInputElement>(null),
+    confirm: function () {
+      this.modal.current?.dismiss(this.input.current?.value, "confirm");
+    },
+    onWillDismiss: function (event: CustomEvent<OverlayEventDetail>) {
+      if (event.detail.role === "confirm") {
+        this.messageState[1](String(event.detail.data));
+      }
+    },
+    messageState: useState(""),
+  };
+
   return (
     <IonPage>
       <IonHeader>
@@ -183,11 +200,42 @@ const Cerca: React.FC = () => {
               <IonIcon icon={searchOutline} />
             </IonButton>
           </div>
-          <IonButton fill="outline" size="small">
+          <IonButton fill="outline" size="small" id="open-modal-filtri">
             <IonIcon icon={filterOutline} />
             Filtri
           </IonButton>
         </div>
+
+        <IonModal
+          ref={modalFiltri.modal}
+          trigger="open-modal-filtri"
+          onWillDismiss={(event) => modalFiltri.onWillDismiss(event)}
+        >
+          <IonHeader>
+            <IonToolbar>
+              <IonButtons slot="start">
+                <IonButton
+                  onClick={() => {
+                    modalFiltri.modal.current?.dismiss();
+                  }}
+                >
+                  Indietro
+                </IonButton>
+              </IonButtons>
+              <IonTitle>Filtri</IonTitle>
+              <IonButtons slot="end">
+                <IonButton
+                  strong={true}
+                  onClick={() => {
+                    modalFiltri.confirm();
+                  }}
+                >
+                  Conferma
+                </IonButton>
+              </IonButtons>
+            </IonToolbar>
+          </IonHeader>
+        </IonModal>
 
         <DisplayPrezzi prezzi={results} />
       </IonContent>
