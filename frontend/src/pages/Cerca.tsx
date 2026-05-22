@@ -168,10 +168,10 @@ const Cerca: React.FC = () => {
 
     try {
       console.log("getting name of place");
-      const addresses = await coordsToAddress(apiArgs.lat, apiArgs.lon);
+      const address = await coordsToAddress(apiArgs.lat, apiArgs.lon);
       console.log("got name of place");
-      if (addresses.length > 0) {
-        setCurrentLocation(addresses[0]);
+      if (address !== null) {
+        setCurrentLocation(address);
       }
     } catch (err: any) {
       console.error(err.toString());
@@ -215,7 +215,9 @@ const Cerca: React.FC = () => {
             <IonSearchbar
               enterKeyHint="search"
               inputMode="search"
-              placeholder="Cerca luogo"
+              placeholder={
+                currentLocation ? currentLocation.name : "Cerca luogo"
+              }
               searchIcon={locationOutline}
               onIonInput={(e) => {
                 setTmpSearchString(e.detail.value ?? "");

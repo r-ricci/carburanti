@@ -52,22 +52,6 @@ async function queryPrezzi(params: HttpParams): Promise<any> {
 
 type NominatimResult = { name: string; lat: number; lon: number };
 
-function processNominatimResponse(data: any[]): NominatimResult[] {
-  const results: NominatimResult[] = [];
-  try {
-    for (const addr of data) {
-      results.push({
-        name: addr.display_name,
-        lat: addr.lat,
-        lon: addr.lon,
-      });
-    }
-  } catch (err: any) {
-    console.error(err.toString());
-  }
-  return results;
-}
-
 // https://nominatim.org/release-docs/develop/api/Search/
 async function addressToCoords(q: string): Promise<NominatimResult[]> {
   try {
@@ -80,7 +64,17 @@ async function addressToCoords(q: string): Promise<NominatimResult[]> {
         layer: "address",
       },
     });
-    return processNominatimResponse(response.data);
+    const results: NominatimResult[] = [];
+    try {
+      for (const addr of response.data) {
+        results.push({
+          name: String(addr.display_name),
+          lat: Number(addr.lat),
+          lon: Number(addr.lon),
+        });
+      }
+    } catch (err) {}
+    return results;
   } catch (error) {
     console.error(`Request failed: ${error}`);
     throw error;
@@ -91,7 +85,7 @@ async function addressToCoords(q: string): Promise<NominatimResult[]> {
 async function coordsToAddress(
   lat: number,
   lon: number,
-): Promise<NominatimResult[]> {
+): Promise<NominatimResult | null> {
   try {
     const response = await CapacitorHttp.get({
       url: "https://nominatim.openstreetmap.org/reverse",
@@ -102,7 +96,15 @@ async function coordsToAddress(
         layer: "address",
       },
     });
-    return processNominatimResponse(response.data);
+    try {
+      return {
+        name: String(response.data.display_name),
+        lat: Number(response.data.lat),
+        lon: Number(response.data.lon),
+      };
+    } catch (err) {
+      return null;
+    }
   } catch (error) {
     console.error(`Request failed: ${error}`);
     throw error;
