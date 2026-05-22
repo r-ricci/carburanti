@@ -299,8 +299,8 @@ onBootstrap((e) => {
         settings.trustedProxy.headers = ["X-Forwarded-For"];
         e.app.save(settings);
         const foundColls = new Set();
-        for (const c of e.app.findAllCollections("base")) {
-            c !== undefined && foundColls.add(c.tableName());
+        for (const c of e.app.findAllCollections()) {
+            c !== undefined && foundColls.add(c.name);
         }
         if (foundColls.has("impianti") && foundColls.has("prezzi")) {
             logger.info("collections already exist");
