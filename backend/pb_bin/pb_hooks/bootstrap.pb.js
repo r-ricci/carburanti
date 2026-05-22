@@ -298,18 +298,27 @@ onBootstrap((e) => {
         settings.meta.appURL = "https://carburanti-production.up.railway.app";
         settings.trustedProxy.headers = ["X-Forwarded-For"];
         e.app.save(settings);
-        logger.info("creating collections...");
-        e.app.importCollections(collections, true);
-        logger.info("importing data...");
-        let jobFound = false;
-        for (const job of e.app.cron().jobs()) {
-            if (job !== undefined && job.id() === "importCsv") {
-                job.run();
-                jobFound = true;
+        const foundColls = new Set();
+        for (const c of e.app.findAllCollections("base")) {
+            c !== undefined && foundColls.add(c.tableName());
+        }
+        if (foundColls.has("impianti") && foundColls.has("prezzi")) {
+            logger.info("creating collections...");
+            e.app.importCollections(collections, true);
+            logger.info("importing data...");
+            let jobFound = false;
+            for (const job of e.app.cron().jobs()) {
+                if (job !== undefined && job.id() === "importCsv") {
+                    job.run();
+                    jobFound = true;
+                }
+            }
+            if (!jobFound) {
+                throw new Error('job named "importCsv" not found');
             }
         }
-        if (!jobFound) {
-            throw new Error('job named "importCsv" not found');
+        else {
+            logger.info("collections already exist");
         }
         logger.info("bootstrapped successfully");
     }
