@@ -19,6 +19,8 @@ import {
   IonButtons,
   IonRadioGroup,
   IonRadio,
+  IonCheckbox,
+  IonRange,
 } from "@ionic/react";
 import { filterOutline, locationOutline, searchOutline } from "ionicons/icons";
 import { Geolocation } from "@capacitor/geolocation";
@@ -248,30 +250,55 @@ const Cerca: React.FC = () => {
             </IonToolbar>
           </IonHeader>
 
-          <IonContent className="filters">
-            <IonRadioGroup
-              className="filter-tipo-impianto"
-              value={apiArgs.tipoImpianto}
-              onIonChange={(e) => {
-                setApiArgs({ ...apiArgs, tipoImpianto: e.detail.value });
-              }}
-            >
-              <IonRadio value="stradale">Stradale</IonRadio>
-              <IonRadio value="autostradale">Autostradale</IonRadio>
-            </IonRadioGroup>
-            <IonRadioGroup
-              className="filter-tipo-carburante"
-              value={apiArgs.tipoCarburante}
-              onIonChange={(e) => {
-                setApiArgs({ ...apiArgs, tipoCarburante: e.detail.value });
-              }}
-            >
-              <IonRadio value="benzina">Benzina</IonRadio>
-              <IonRadio value="gasolio">Gasolio</IonRadio>
-              <IonRadio value="metano">Metano</IonRadio>
-              <IonRadio value="gpl">GPL</IonRadio>
-              <IonRadio value="hvo">HVO</IonRadio>
-            </IonRadioGroup>
+          <IonContent>
+            <IonList className="ion-padding">
+              <IonItem>
+                <IonRadioGroup
+                  value={apiArgs.tipoImpianto}
+                  onIonChange={(e) => {
+                    setApiArgs({ ...apiArgs, tipoImpianto: e.detail.value });
+                  }}
+                >
+                  <IonRadio value="stradale">Stradale</IonRadio>
+                  <IonRadio value="autostradale">Autostradale</IonRadio>
+                </IonRadioGroup>
+              </IonItem>
+
+              <IonItem>
+                <IonRadioGroup
+                  value={apiArgs.tipoCarburante}
+                  onIonChange={(e) => {
+                    setApiArgs({ ...apiArgs, tipoCarburante: e.detail.value });
+                  }}
+                >
+                  <IonRadio value="benzina">Benzina</IonRadio>
+                  <IonRadio value="gasolio">Gasolio</IonRadio>
+                  <IonRadio value="metano">Metano</IonRadio>
+                  <IonRadio value="gpl">GPL</IonRadio>
+                  <IonRadio value="hvo">HVO</IonRadio>
+                </IonRadioGroup>
+              </IonItem>
+
+              <IonItem>
+                <div>
+                  <IonCheckbox>Self</IonCheckbox>
+                  <IonCheckbox>Servito</IonCheckbox>
+                </div>
+              </IonItem>
+
+              <IonItem>
+                <IonRange
+                  min={0}
+                  max={50}
+                  value={apiArgs.raggio}
+                  onIonInput={(e) => {
+                    setApiArgs({ ...apiArgs, raggio: Number(e.detail.value) });
+                  }}
+                >
+                  <div slot="label">Distanza ({apiArgs.raggio} km)</div>
+                </IonRange>
+              </IonItem>
+            </IonList>
           </IonContent>
         </IonModal>
 
