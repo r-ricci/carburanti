@@ -13,16 +13,19 @@ import {
   IonText,
 } from "@ionic/react";
 import { JSX, useEffect, useState } from "react";
+import { filterOutline, locationOutline, searchOutline } from "ionicons/icons";
 import { Geolocation } from "@capacitor/geolocation";
+
+import { queryPrezzi, searchAddress } from "../services/content.service";
+/// <reference path="../types/types.d.ts" />
 
 import "./Cerca.css";
 
-import { queryPrezzi, searchAddress } from "../services/content.service";
-import { filterOutline, locationOutline, searchOutline } from "ionicons/icons";
+const env = import.meta.env;
 
-/// <reference path="../types/types.d.ts" />
-
-console.log = () => {};
+if (env.PROD) {
+  console.log = () => {};
+}
 
 function DisplayPrezzi({ prezzi }: { prezzi: ResultType[] | undefined }) {
   if (prezzi === undefined) {
