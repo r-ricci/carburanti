@@ -310,6 +310,8 @@ onBootstrap((e) => {
       c !== undefined && foundColls.add(c.tableName());
     }
     if (foundColls.has("impianti") && foundColls.has("prezzi")) {
+      logger.info("collections already exist");
+    } else {
       logger.info("creating collections...");
       e.app.importCollections(collections, true);
 
@@ -324,8 +326,6 @@ onBootstrap((e) => {
       if (!jobFound) {
         throw new Error('job named "importCsv" not found');
       }
-    } else {
-      logger.info("collections already exist");
     }
 
     logger.info("bootstrapped successfully");
