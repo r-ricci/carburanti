@@ -17,8 +17,9 @@ import {
   IonToolbar,
   IonModal,
   IonButtons,
+  IonRadioGroup,
+  IonRadio,
 } from "@ionic/react";
-import { OverlayEventDetail } from "@ionic/react/dist/types/components/react-component-lib/interfaces";
 import { filterOutline, locationOutline, searchOutline } from "ionicons/icons";
 import { Geolocation } from "@capacitor/geolocation";
 
@@ -121,6 +122,7 @@ const Cerca: React.FC = () => {
         lat: addr.lat,
         lon: addr.lon,
       });
+      console.log(apiArgs);
       setCurrentLocation(addr);
       setSearchTrigger(!searchTrigger);
     }
@@ -187,19 +189,7 @@ const Cerca: React.FC = () => {
     getPosition();
   }, []);
 
-  const modalFiltri = {
-    modal: useRef<HTMLIonModalElement>(null),
-    input: useRef<HTMLIonInputElement>(null),
-    confirm: function () {
-      this.modal.current?.dismiss(this.input.current?.value, "confirm");
-    },
-    onWillDismiss: function (event: CustomEvent<OverlayEventDetail>) {
-      if (event.detail.role === "confirm") {
-        this.messageState[1](String(event.detail.data));
-      }
-    },
-    messageState: useState(""),
-  };
+  const modalFiltri = useRef<HTMLIonModalElement>(null);
 
   return (
     <IonPage>
@@ -241,35 +231,34 @@ const Cerca: React.FC = () => {
           </IonButton>
         </div>
 
-        <IonModal
-          ref={modalFiltri.modal}
-          trigger="open-modal-filtri"
-          onWillDismiss={(event) => modalFiltri.onWillDismiss(event)}
-        >
+        <IonModal ref={modalFiltri} trigger="open-modal-filtri">
           <IonHeader>
             <IonToolbar>
-              <IonButtons slot="start">
-                <IonButton
-                  onClick={() => {
-                    modalFiltri.modal.current?.dismiss();
-                  }}
-                >
-                  Indietro
-                </IonButton>
-              </IonButtons>
               <IonTitle>Filtri</IonTitle>
               <IonButtons slot="end">
                 <IonButton
                   strong={true}
                   onClick={() => {
-                    modalFiltri.confirm();
+                    modalFiltri.current?.dismiss();
                   }}
                 >
-                  Conferma
+                  Chiudi
                 </IonButton>
               </IonButtons>
             </IonToolbar>
           </IonHeader>
+
+          <IonContent className="filters">
+            <IonRadioGroup
+              value={apiArgs.tipoImpianto}
+              onIonChange={(e) => {
+                setApiArgs({ ...apiArgs, tipoImpianto: e.detail.value });
+              }}
+            >
+              <IonRadio value="stradale">Stradale</IonRadio>
+              <IonRadio value="autostradale">Autostradale</IonRadio>
+            </IonRadioGroup>
+          </IonContent>
         </IonModal>
 
         <DisplayPrezzi prezzi={results} />
