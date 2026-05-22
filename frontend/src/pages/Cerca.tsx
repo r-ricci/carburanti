@@ -12,7 +12,7 @@ import {
   IonIcon,
   IonText,
 } from "@ionic/react";
-import { useEffect, useState } from "react";
+import { JSX, useEffect, useState } from "react";
 import { Geolocation } from "@capacitor/geolocation";
 
 import "./Cerca.css";
@@ -22,24 +22,25 @@ import { filterOutline, locationOutline, searchOutline } from "ionicons/icons";
 
 /// <reference path="../types/types.d.ts" />
 
-// TODO: sanitize values
-// TODO: liter as unit except for methane
 function DisplayPrezzi({ prezzi }: { prezzi: ResultType[] | undefined }) {
-  if (!prezzi) {
+  if (prezzi === undefined) {
     return <></>;
   }
 
-  let content = <></>;
+  let content: JSX.Element;
   if (prezzi.length > 0) {
     content = (
       <IonList>
         {prezzi.map((pr, i) => {
+          const unit = pr.tipoCarburante === "metano" ? "kg" : "l";
           return (
             <IonItem key={i}>
               <IonLabel>
                 <div className="price-title">
                   <IonText>
-                    <strong>{pr.prezzo} €/l</strong>
+                    <strong>
+                      {pr.prezzo} €/{unit}
+                    </strong>
                   </IonText>
                   <hr />
                   <IonText>{pr.bandiera}</IonText>
@@ -50,7 +51,7 @@ function DisplayPrezzi({ prezzi }: { prezzi: ResultType[] | undefined }) {
                   {pr.indirizzo}, {pr.comune}
                 </IonNote>
                 <br />
-              </IonLabel>{" "}
+              </IonLabel>
             </IonItem>
           );
         })}
@@ -126,8 +127,8 @@ const Cerca: React.FC = () => {
       const addresses = await searchAddress(searchString);
       console.log("resolved address");
       if (addresses.length > 0) {
-        const lat = (addresses[0] as any).lat;
-        const lon = (addresses[0] as any).lon;
+        const lat = (addresses[0] as { lat: number }).lat;
+        const lon = (addresses[0] as { lon: number}).lon;
         setApiArgs({ ...apiArgs, lat: lat, lon: lon });
       }
     }
@@ -149,22 +150,16 @@ const Cerca: React.FC = () => {
               placeholder="Cerca luogo"
               searchIcon={locationOutline}
               onIonInput={(e) => {
-                if (e.detail.value) {
-                  setTmpSearchString(e.detail.value);
-                }
+                setTmpSearchString(e.detail.value ?? "");
               }}
               onIonChange={(e) => {
-                if (e.detail.value) {
-                  setSearchString(e.detail.value);
-                }
+                setSearchString(e.detail.value ?? "");
               }}
             />
             <IonButton
               fill="solid"
               onClick={() => {
-                if (tmpSearchString) {
-                  setSearchString(tmpSearchString);
-                }
+                setSearchString(tmpSearchString);
               }}
             >
               <IonIcon icon={searchOutline} />
