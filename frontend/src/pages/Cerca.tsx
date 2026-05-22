@@ -250,6 +250,7 @@ const Cerca: React.FC = () => {
 
           <IonContent className="filters">
             <IonRadioGroup
+              className="filter-tipo-impianto"
               value={apiArgs.tipoImpianto}
               onIonChange={(e) => {
                 setApiArgs({ ...apiArgs, tipoImpianto: e.detail.value });
@@ -257,6 +258,19 @@ const Cerca: React.FC = () => {
             >
               <IonRadio value="stradale">Stradale</IonRadio>
               <IonRadio value="autostradale">Autostradale</IonRadio>
+            </IonRadioGroup>
+            <IonRadioGroup
+              className="filter-tipo-carburante"
+              value={apiArgs.tipoCarburante}
+              onIonChange={(e) => {
+                setApiArgs({ ...apiArgs, tipoCarburante: e.detail.value });
+              }}
+            >
+              <IonRadio value="benzina">Benzina</IonRadio>
+              <IonRadio value="gasolio">Gasolio</IonRadio>
+              <IonRadio value="metano">Metano</IonRadio>
+              <IonRadio value="gpl">GPL</IonRadio>
+              <IonRadio value="hvo">HVO</IonRadio>
             </IonRadioGroup>
           </IonContent>
         </IonModal>
