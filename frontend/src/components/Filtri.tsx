@@ -9,12 +9,11 @@ import {
 } from "@ionic/react";
 
 export default function Filtri({
-  apiArgs,
-  setApiArgs,
+  apiArgsHook,
 }: {
-  apiArgs: ReturnType<typeof useState<QueryArgsType>>[0];
-  setApiArgs: ReturnType<typeof useState<QueryArgsType>>[1];
+  apiArgsHook: ReturnType<typeof useState<QueryArgsType>>;
 }) {
+  const [apiArgs, setApiArgs] = apiArgsHook;
   if (apiArgs === undefined || setApiArgs === undefined) {
     return;
   }

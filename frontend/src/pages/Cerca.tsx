@@ -196,7 +196,7 @@ const Cerca: React.FC = () => {
           </IonHeader>
 
           <IonContent>
-            <Filtri {apiArgs: apiArgs, setApiArgs: setApiArgs} />
+            <Filtri apiArgsHook={[apiArgs, setApiArgs] as any} />
           </IonContent>
         </IonModal>
 
