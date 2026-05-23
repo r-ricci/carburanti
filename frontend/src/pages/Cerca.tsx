@@ -1,26 +1,15 @@
-import { JSX, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   IonButton,
   IonContent,
-  IonList,
-  IonItem,
   IonPage,
   IonSearchbar,
-  IonLabel,
-  IonCardContent,
-  IonCard,
-  IonNote,
   IonIcon,
-  IonText,
   IonHeader,
   IonTitle,
   IonToolbar,
   IonModal,
   IonButtons,
-  IonRadioGroup,
-  IonRadio,
-  IonCheckbox,
-  IonRange,
 } from "@ionic/react";
 import { filterOutline, locationOutline, searchOutline } from "ionicons/icons";
 import { Geolocation } from "@capacitor/geolocation";
@@ -35,57 +24,13 @@ import {
 /// <reference path="../types/types.d.ts" />
 
 import "./Cerca.css";
+import DisplayPrezzi from "../components/DisplayPrezzi";
+import Filtri from "../components/Filtri";
 
 const env = import.meta.env;
 
 if (env.PROD) {
   console.log = () => {};
-}
-
-function DisplayPrezzi({ prezzi }: { prezzi: ResultType[] | undefined }) {
-  if (prezzi === undefined) {
-    return <></>;
-  }
-
-  let content: JSX.Element;
-  if (prezzi.length > 0) {
-    content = (
-      <IonList>
-        {prezzi.map((pr, i) => {
-          const unit = pr.tipoCarburante === "metano" ? "kg" : "l";
-          return (
-            <IonItem key={i}>
-              <IonLabel>
-                <div className="price-title">
-                  <IonText>
-                    <strong>
-                      {pr.prezzo} €/{unit}
-                    </strong>
-                  </IonText>
-                  <hr />
-                  <IonText>{pr.bandiera}</IonText>
-                </div>
-                <IonNote>{pr.descCarburante}</IonNote>
-                <br />
-                <IonNote>
-                  {pr.indirizzo}, {pr.comune}
-                </IonNote>
-                <br />
-              </IonLabel>
-            </IonItem>
-          );
-        })}
-      </IonList>
-    );
-  } else {
-    content = <h2 className="no-results">Nessun risultato</h2>;
-  }
-
-  return (
-    <IonCard>
-      <IonCardContent>{content}</IonCardContent>
-    </IonCard>
-  );
 }
 
 const Cerca: React.FC = () => {
@@ -251,54 +196,7 @@ const Cerca: React.FC = () => {
           </IonHeader>
 
           <IonContent>
-            <IonList className="ion-padding">
-              <IonItem>
-                <IonRadioGroup
-                  value={apiArgs.tipoImpianto}
-                  onIonChange={(e) => {
-                    setApiArgs({ ...apiArgs, tipoImpianto: e.detail.value });
-                  }}
-                >
-                  <IonRadio value="stradale">Stradale</IonRadio>
-                  <IonRadio value="autostradale">Autostradale</IonRadio>
-                </IonRadioGroup>
-              </IonItem>
-
-              <IonItem>
-                <IonRadioGroup
-                  value={apiArgs.tipoCarburante}
-                  onIonChange={(e) => {
-                    setApiArgs({ ...apiArgs, tipoCarburante: e.detail.value });
-                  }}
-                >
-                  <IonRadio value="benzina">Benzina</IonRadio>
-                  <IonRadio value="gasolio">Gasolio</IonRadio>
-                  <IonRadio value="metano">Metano</IonRadio>
-                  <IonRadio value="gpl">GPL</IonRadio>
-                  <IonRadio value="hvo">HVO</IonRadio>
-                </IonRadioGroup>
-              </IonItem>
-
-              <IonItem>
-                <div>
-                  <IonCheckbox>Self</IonCheckbox>
-                  <IonCheckbox>Servito</IonCheckbox>
-                </div>
-              </IonItem>
-
-              <IonItem>
-                <IonRange
-                  min={0}
-                  max={50}
-                  value={apiArgs.raggio}
-                  onIonInput={(e) => {
-                    setApiArgs({ ...apiArgs, raggio: Number(e.detail.value) });
-                  }}
-                >
-                  <div slot="label">Distanza ({apiArgs.raggio} km)</div>
-                </IonRange>
-              </IonItem>
-            </IonList>
+            <Filtri {apiArgs: apiArgs, setApiArgs: setApiArgs} />
           </IonContent>
         </IonModal>
 
