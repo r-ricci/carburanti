@@ -1,12 +1,12 @@
-.controls {
-  margin: auto 1em;
+#open-modal-filtri {
+  margin: 1em;
   display: flex;
   flex-direction: column;
+}
 
-  .search-bar {
-    display: flex;
-    flex-direction: row;
-  }
+.search-bar {
+  display: flex;
+  flex-direction: row;
 }
 
 .no-results {

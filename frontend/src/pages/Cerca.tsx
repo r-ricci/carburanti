@@ -10,6 +10,12 @@ import {
   IonToolbar,
   IonModal,
   IonButtons,
+  IonCheckbox,
+  IonItem,
+  IonList,
+  IonRadio,
+  IonRadioGroup,
+  IonRange,
 } from "@ionic/react";
 import { filterOutline, locationOutline, searchOutline } from "ionicons/icons";
 import { Geolocation } from "@capacitor/geolocation";
@@ -25,7 +31,6 @@ import {
 
 import "./Cerca.css";
 import DisplayPrezzi from "../components/DisplayPrezzi";
-import Filtri from "../components/Filtri";
 
 const env = import.meta.env;
 
@@ -53,12 +58,7 @@ const Cerca: React.FC = () => {
     undefined,
   );
 
-  const [tmpSearchString, setTmpSearchString] = useState("");
-
   async function doSearch(s: string) {
-    if (!s) {
-      return;
-    }
     console.log("resolving address");
     const addresses = await addressToCoords(s);
     console.log("resolved address");
@@ -137,6 +137,84 @@ const Cerca: React.FC = () => {
   }, []);
 
   const modalFiltri = useRef<HTMLIonModalElement>(null);
+  function Filtri() {
+    let tmpSearchString = "";
+
+    return (
+      <>
+        <div className="search-bar">
+          <IonSearchbar
+            enterKeyHint="search"
+            inputMode="search"
+            placeholder={currentLocation ? currentLocation.name : "Cerca luogo"}
+            searchIcon={locationOutline}
+            onIonInput={(e) => {
+              tmpSearchString = e.detail.value ?? "";
+            }}
+            onIonChange={(e) => {
+              doSearch(e.detail.value ?? "");
+            }}
+          />
+          <IonButton
+            fill="solid"
+            onClick={() => {
+              doSearch(tmpSearchString);
+            }}
+          >
+            <IonIcon icon={searchOutline} />
+          </IonButton>
+        </div>
+        <IonList className="ion-padding">
+          <IonItem>
+            <IonRadioGroup
+              value={apiArgs.tipoImpianto}
+              onIonChange={(e) => {
+                setApiArgs({ ...apiArgs, tipoImpianto: e.detail.value });
+              }}
+            >
+              <IonRadio value="stradale">Stradale</IonRadio>
+              <IonRadio value="autostradale">Autostradale</IonRadio>
+            </IonRadioGroup>
+          </IonItem>
+
+          <IonItem>
+            <IonRadioGroup
+              value={apiArgs.tipoCarburante}
+              onIonChange={(e) => {
+                setApiArgs({ ...apiArgs, tipoCarburante: e.detail.value });
+              }}
+            >
+              <IonRadio value="benzina">Benzina</IonRadio>
+              <IonRadio value="gasolio">Gasolio</IonRadio>
+              <IonRadio value="metano">Metano</IonRadio>
+              <IonRadio value="gpl">GPL</IonRadio>
+              <IonRadio value="hvo">HVO</IonRadio>
+            </IonRadioGroup>
+          </IonItem>
+
+          <IonItem>
+            <div>
+              <IonCheckbox>Self</IonCheckbox>
+              <IonCheckbox>Servito</IonCheckbox>
+            </div>
+          </IonItem>
+
+          <IonItem>
+            <IonRange
+              min={0}
+              max={50}
+              value={apiArgs.raggio}
+              onIonInput={(e) => {
+                setApiArgs({ ...apiArgs, raggio: Number(e.detail.value) });
+              }}
+            >
+              <div slot="label">Distanza ({apiArgs.raggio} km)</div>
+            </IonRange>
+          </IonItem>
+        </IonList>
+      </>
+    );
+  }
 
   return (
     <IonPage>
@@ -147,36 +225,10 @@ const Cerca: React.FC = () => {
       </IonHeader>
 
       <IonContent>
-        <div className="controls">
-          <div className="search-bar">
-            <IonSearchbar
-              enterKeyHint="search"
-              inputMode="search"
-              placeholder={
-                currentLocation ? currentLocation.name : "Cerca luogo"
-              }
-              searchIcon={locationOutline}
-              onIonInput={(e) => {
-                setTmpSearchString(e.detail.value ?? "");
-              }}
-              onIonChange={(e) => {
-                doSearch(e.detail.value ?? "");
-              }}
-            />
-            <IonButton
-              fill="solid"
-              onClick={() => {
-                doSearch(tmpSearchString);
-              }}
-            >
-              <IonIcon icon={searchOutline} />
-            </IonButton>
-          </div>
-          <IonButton fill="outline" size="small" id="open-modal-filtri">
-            <IonIcon icon={filterOutline} />
-            Filtri
-          </IonButton>
-        </div>
+        <IonButton fill="outline" size="small" id="open-modal-filtri">
+          <IonIcon icon={filterOutline} />
+          Filtri
+        </IonButton>
 
         <IonModal ref={modalFiltri} trigger="open-modal-filtri">
           <IonHeader>
@@ -196,7 +248,7 @@ const Cerca: React.FC = () => {
           </IonHeader>
 
           <IonContent>
-            <Filtri apiArgsHook={[apiArgs, setApiArgs] as any} />
+            <Filtri />
           </IonContent>
         </IonModal>
 
