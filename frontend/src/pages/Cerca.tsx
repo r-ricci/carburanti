@@ -142,29 +142,45 @@ const Cerca: React.FC = () => {
 
     return (
       <>
-        <div className="search-bar">
-          <IonSearchbar
-            enterKeyHint="search"
-            inputMode="search"
-            placeholder={currentLocation ? currentLocation.name : "Cerca luogo"}
-            searchIcon={locationOutline}
-            onIonInput={(e) => {
-              tmpSearchString = e.detail.value ?? "";
-            }}
-            onIonChange={(e) => {
-              doSearch(e.detail.value ?? "");
-            }}
-          />
-          <IonButton
-            fill="solid"
-            onClick={() => {
-              doSearch(tmpSearchString);
-            }}
-          >
-            <IonIcon icon={searchOutline} />
-          </IonButton>
-        </div>
         <IonList className="ion-padding">
+          <IonItem>
+            <div className="search-bar">
+              <IonSearchbar
+                enterKeyHint="search"
+                inputMode="search"
+                placeholder={currentLocation ? currentLocation.name : "Luogo"}
+                searchIcon={locationOutline}
+                onIonInput={(e) => {
+                  tmpSearchString = e.detail.value ?? "";
+                }}
+                onIonChange={(e) => {
+                  doSearch(e.detail.value ?? "");
+                }}
+              />
+              <IonButton
+                fill="solid"
+                onClick={() => {
+                  doSearch(tmpSearchString);
+                }}
+              >
+                <IonIcon icon={searchOutline} />
+              </IonButton>
+            </div>
+          </IonItem>
+
+          <IonItem>
+            <IonRange
+              min={0}
+              max={50}
+              value={apiArgs.raggio}
+              onIonInput={(e) => {
+                setApiArgs({ ...apiArgs, raggio: Number(e.detail.value) });
+              }}
+            >
+              <div slot="label">Distanza ({apiArgs.raggio} km)</div>
+            </IonRange>
+          </IonItem>
+
           <IonItem>
             <IonRadioGroup
               value={apiArgs.tipoImpianto}
@@ -197,19 +213,6 @@ const Cerca: React.FC = () => {
               <IonCheckbox>Self</IonCheckbox>
               <IonCheckbox>Servito</IonCheckbox>
             </div>
-          </IonItem>
-
-          <IonItem>
-            <IonRange
-              min={0}
-              max={50}
-              value={apiArgs.raggio}
-              onIonInput={(e) => {
-                setApiArgs({ ...apiArgs, raggio: Number(e.detail.value) });
-              }}
-            >
-              <div slot="label">Distanza ({apiArgs.raggio} km)</div>
-            </IonRange>
           </IonItem>
         </IonList>
       </>
