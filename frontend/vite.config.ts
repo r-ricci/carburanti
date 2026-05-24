@@ -10,7 +10,7 @@ export default defineConfig({
   plugins: [react(), legacy(), VitePWA({ registerType: "autoUpdate" })],
   base: "/carburanti",
   build: {
-    outDir: "./dist/carburanti",
+    outDir: "./dist",
   },
   test: {
     globals: true,
