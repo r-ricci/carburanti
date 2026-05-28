@@ -38,7 +38,7 @@ export default function DisplayPrezzi({
                     km
                   </IonText>
                 </div>
-                <IonNote>{`${pr.descCarburante} (${pr.selfService ? "Servito" : "Self"})`}</IonNote>
+                <IonNote>{`${pr.descCarburante} (${pr.selfService ? "Self" : "Servito"})`}</IonNote>
                 <br />
                 <IonNote>
                   {pr.indirizzo}, {pr.comune}

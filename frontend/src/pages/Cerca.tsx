@@ -224,8 +224,20 @@ const Cerca: React.FC = () => {
 
           <IonItem>
             <IonGrid>
-              <IonCheckbox>Self</IonCheckbox>
-              <IonCheckbox>Servito</IonCheckbox>
+              <IonRadioGroup
+                value={String(apiArgs.selfService)}
+                onIonChange={(e) => {
+                  let v = Number(e.detail.value);
+                  if (v !== 0 && v !== 1) {
+                    v = 2;
+                  }
+                  setApiArgs({ ...apiArgs, selfService: v as 0 | 1 | 2 });
+                }}
+              >
+                <IonRadio value="0">Solo servito</IonRadio>
+                <IonRadio value="1">Solo self</IonRadio>
+                <IonRadio value="2">Self e servito</IonRadio>
+              </IonRadioGroup>
             </IonGrid>
           </IonItem>
         </IonList>
