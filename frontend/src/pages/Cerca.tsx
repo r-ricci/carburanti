@@ -16,6 +16,9 @@ import {
   IonRadio,
   IonRadioGroup,
   IonRange,
+  IonText,
+  IonGrid,
+  IonRow,
 } from "@ionic/react";
 import { filterOutline, locationOutline, searchOutline } from "ionicons/icons";
 import { Geolocation } from "@capacitor/geolocation";
@@ -144,75 +147,87 @@ const Cerca: React.FC = () => {
       <>
         <IonList className="ion-padding">
           <IonItem>
-            <div className="search-bar">
-              <IonSearchbar
-                enterKeyHint="search"
-                inputMode="search"
-                placeholder={currentLocation ? currentLocation.name : "Luogo"}
-                searchIcon={locationOutline}
+            <IonGrid>
+              <div id="search-bar">
+                <IonSearchbar
+                  enterKeyHint="search"
+                  inputMode="search"
+                  placeholder="Cerca luogo"
+                  searchIcon={locationOutline}
+                  onIonInput={(e) => {
+                    tmpSearchString = e.detail.value ?? "";
+                  }}
+                  onIonChange={(e) => {
+                    doSearch(e.detail.value ?? "");
+                  }}
+                />
+                <IonButton
+                  fill="solid"
+                  onClick={() => {
+                    doSearch(tmpSearchString);
+                  }}
+                >
+                  <IonIcon icon={searchOutline} />
+                </IonButton>
+              </div>
+              <IonText>
+                Luogo corrente:{" "}
+                {currentLocation ? currentLocation.name : "non impostato"}
+              </IonText>
+            </IonGrid>
+          </IonItem>
+
+          <IonItem>
+            <IonGrid>
+              <IonRange
+                min={0}
+                max={50}
+                value={apiArgs.raggio}
                 onIonInput={(e) => {
-                  tmpSearchString = e.detail.value ?? "";
-                }}
-                onIonChange={(e) => {
-                  doSearch(e.detail.value ?? "");
-                }}
-              />
-              <IonButton
-                fill="solid"
-                onClick={() => {
-                  doSearch(tmpSearchString);
+                  setApiArgs({ ...apiArgs, raggio: Number(e.detail.value) });
                 }}
               >
-                <IonIcon icon={searchOutline} />
-              </IonButton>
-            </div>
+                <div slot="label">Distanza ({apiArgs.raggio} km)</div>
+              </IonRange>
+            </IonGrid>
           </IonItem>
 
           <IonItem>
-            <IonRange
-              min={0}
-              max={50}
-              value={apiArgs.raggio}
-              onIonInput={(e) => {
-                setApiArgs({ ...apiArgs, raggio: Number(e.detail.value) });
-              }}
-            >
-              <div slot="label">Distanza ({apiArgs.raggio} km)</div>
-            </IonRange>
+            <IonGrid>
+              <IonRadioGroup
+                value={apiArgs.tipoImpianto}
+                onIonChange={(e) => {
+                  setApiArgs({ ...apiArgs, tipoImpianto: e.detail.value });
+                }}
+              >
+                <IonRadio value="stradale">Stradale</IonRadio>
+                <IonRadio value="autostradale">Autostradale</IonRadio>
+              </IonRadioGroup>
+            </IonGrid>
           </IonItem>
 
           <IonItem>
-            <IonRadioGroup
-              value={apiArgs.tipoImpianto}
-              onIonChange={(e) => {
-                setApiArgs({ ...apiArgs, tipoImpianto: e.detail.value });
-              }}
-            >
-              <IonRadio value="stradale">Stradale</IonRadio>
-              <IonRadio value="autostradale">Autostradale</IonRadio>
-            </IonRadioGroup>
+            <IonGrid>
+              <IonRadioGroup
+                value={apiArgs.tipoCarburante}
+                onIonChange={(e) => {
+                  setApiArgs({ ...apiArgs, tipoCarburante: e.detail.value });
+                }}
+              >
+                <IonRadio value="benzina">Benzina</IonRadio>
+                <IonRadio value="gasolio">Gasolio</IonRadio>
+                <IonRadio value="metano">Metano</IonRadio>
+                <IonRadio value="gpl">GPL</IonRadio>
+                <IonRadio value="hvo">HVO</IonRadio>
+              </IonRadioGroup>
+            </IonGrid>
           </IonItem>
 
           <IonItem>
-            <IonRadioGroup
-              value={apiArgs.tipoCarburante}
-              onIonChange={(e) => {
-                setApiArgs({ ...apiArgs, tipoCarburante: e.detail.value });
-              }}
-            >
-              <IonRadio value="benzina">Benzina</IonRadio>
-              <IonRadio value="gasolio">Gasolio</IonRadio>
-              <IonRadio value="metano">Metano</IonRadio>
-              <IonRadio value="gpl">GPL</IonRadio>
-              <IonRadio value="hvo">HVO</IonRadio>
-            </IonRadioGroup>
-          </IonItem>
-
-          <IonItem>
-            <div>
+            <IonGrid>
               <IonCheckbox>Self</IonCheckbox>
               <IonCheckbox>Servito</IonCheckbox>
-            </div>
+            </IonGrid>
           </IonItem>
         </IonList>
       </>

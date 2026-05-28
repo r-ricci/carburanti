@@ -4,7 +4,7 @@
   flex-direction: column;
 }
 
-.search-bar {
+#search-bar {
   display: flex;
   flex-direction: row;
 }
