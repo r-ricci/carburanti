@@ -18,7 +18,6 @@ import {
   IonRange,
   IonText,
   IonGrid,
-  IonRow,
 } from "@ionic/react";
 import { filterOutline, locationOutline, searchOutline } from "ionicons/icons";
 import { Geolocation } from "@capacitor/geolocation";

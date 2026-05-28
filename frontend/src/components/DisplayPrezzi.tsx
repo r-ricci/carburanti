@@ -33,9 +33,12 @@ export default function DisplayPrezzi({
                     </strong>
                   </IonText>
                   <hr />
-                  <IonText>{pr.bandiera}</IonText>
+                  <IonText>
+                    {pr.bandiera}, {Number((pr.distanza * 100).toPrecision(2))}{" "}
+                    km
+                  </IonText>
                 </div>
-                <IonNote>{pr.descCarburante}</IonNote>
+                <IonNote>{`${pr.descCarburante} (${pr.selfService ? "Servito" : "Self"})`}</IonNote>
                 <br />
                 <IonNote>
                   {pr.indirizzo}, {pr.comune}
