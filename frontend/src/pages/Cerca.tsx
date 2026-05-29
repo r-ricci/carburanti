@@ -244,6 +244,40 @@ const Cerca: React.FC = () => {
     );
   }
 
+  const initialContent = <Filtri />;
+  const content = (
+    <>
+      <IonButton fill="outline" size="small" id="open-modal-filtri">
+        <IonIcon icon={filterOutline} />
+        Nuova ricerca
+      </IonButton>
+
+      <IonModal ref={modalFiltri} trigger="open-modal-filtri">
+        <IonHeader>
+          <IonToolbar>
+            <IonTitle>Filtri</IonTitle>
+            <IonButtons slot="end">
+              <IonButton
+                strong={true}
+                onClick={() => {
+                  modalFiltri.current?.dismiss();
+                }}
+              >
+                Chiudi
+              </IonButton>
+            </IonButtons>
+          </IonToolbar>
+        </IonHeader>
+
+        <IonContent>
+          <Filtri />
+        </IonContent>
+      </IonModal>
+
+      <DisplayPrezzi prezzi={results} />
+    </>
+  );
+
   return (
     <IonPage>
       <IonHeader>
@@ -253,34 +287,7 @@ const Cerca: React.FC = () => {
       </IonHeader>
 
       <IonContent>
-        <IonButton fill="outline" size="small" id="open-modal-filtri">
-          <IonIcon icon={filterOutline} />
-          Filtri
-        </IonButton>
-
-        <IonModal ref={modalFiltri} trigger="open-modal-filtri">
-          <IonHeader>
-            <IonToolbar>
-              <IonTitle>Filtri</IonTitle>
-              <IonButtons slot="end">
-                <IonButton
-                  strong={true}
-                  onClick={() => {
-                    modalFiltri.current?.dismiss();
-                  }}
-                >
-                  Chiudi
-                </IonButton>
-              </IonButtons>
-            </IonToolbar>
-          </IonHeader>
-
-          <IonContent>
-            <Filtri />
-          </IonContent>
-        </IonModal>
-
-        <DisplayPrezzi prezzi={results} />
+        {results === undefined ? initialContent : content}
       </IonContent>
     </IonPage>
   );
