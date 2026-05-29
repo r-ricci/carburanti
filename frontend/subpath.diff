@@ -1,0 +1,48 @@
+diff --git a/frontend/capacitor.config.ts b/frontend/capacitor.config.ts
+index df0b32e..7a8d01a 100644
+--- a/frontend/capacitor.config.ts
++++ b/frontend/capacitor.config.ts
+@@ -3,7 +3,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
+ const config: CapacitorConfig = {
+   appId: "io.ionic.starter",
+   appName: "carburanti",
+-  webDir: "dist",
++  webDir: "dist/carburanti",
+   plugins: {
+     CapacitorHttp: {
+       enabled: true,
+diff --git a/frontend/src/App.tsx b/frontend/src/App.tsx
+index 6750145..e679dcb 100644
+--- a/frontend/src/App.tsx
++++ b/frontend/src/App.tsx
+@@ -39,11 +39,11 @@ const App: React.FC = () => (
+   <IonApp>
+     <IonReactRouter>
+       <IonRouterOutlet>
+-        <Route exact path="/cerca">
++        <Route exact path="/carburanti/cerca">
+           <Cerca />
+         </Route>
+-        <Route exact path="/">
+-          <Redirect to="/cerca" />
++        <Route exact path="/carburanti">
++          <Redirect to="/carburanti/cerca" />
+         </Route>
+       </IonRouterOutlet>
+     </IonReactRouter>
+diff --git a/frontend/vite.config.ts b/frontend/vite.config.ts
+index c289829..1a442b0 100644
+--- a/frontend/vite.config.ts
++++ b/frontend/vite.config.ts
+@@ -8,9 +8,9 @@ import { VitePWA } from "vite-plugin-pwa";
+ // https://vitejs.dev/config/
+ export default defineConfig({
+   plugins: [react(), legacy(), VitePWA({ registerType: "autoUpdate" })],
+-  base: "/",
++  base: "/carburanti",
+   build: {
+-    outDir: "./dist",
++    outDir: "./dist/carburanti",
+   },
+   test: {
+     globals: true,
