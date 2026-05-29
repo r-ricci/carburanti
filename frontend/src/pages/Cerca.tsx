@@ -10,7 +10,6 @@ import {
   IonToolbar,
   IonModal,
   IonButtons,
-  IonCheckbox,
   IonItem,
   IonList,
   IonRadio,
