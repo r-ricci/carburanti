@@ -30,4 +30,5 @@ ENTRYPOINT [ \
     "--migrationsDir=/pb_bin/pb_migrations", "--automigrate=false" \
     ]
 
+
 EXPOSE 8080
