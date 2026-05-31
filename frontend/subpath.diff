@@ -11,25 +11,6 @@ index df0b32e..7a8d01a 100644
    plugins: {
      CapacitorHttp: {
        enabled: true,
-diff --git a/frontend/src/App.tsx b/frontend/src/App.tsx
-index 6750145..e679dcb 100644
---- a/frontend/src/App.tsx
-+++ b/frontend/src/App.tsx
-@@ -39,11 +39,11 @@ const App: React.FC = () => (
-   <IonApp>
-     <IonReactRouter>
-       <IonRouterOutlet>
--        <Route exact path="/cerca">
-+        <Route exact path="/carburanti/cerca">
-           <Cerca />
-         </Route>
--        <Route exact path="/">
--          <Redirect to="/cerca" />
-+        <Route exact path="/carburanti">
-+          <Redirect to="/carburanti/cerca" />
-         </Route>
-       </IonRouterOutlet>
-     </IonReactRouter>
 diff --git a/frontend/vite.config.ts b/frontend/vite.config.ts
 index c289829..1a442b0 100644
 --- a/frontend/vite.config.ts
@@ -46,3 +27,16 @@ index c289829..1a442b0 100644
    },
    test: {
      globals: true,
+diff --git a/frontend/src/App.tsx b/frontend/src/App.tsx
+index d4e6dd7..ee59d7c 100644
+--- a/frontend/src/App.tsx
++++ b/frontend/src/App.tsx
+@@ -39,7 +39,7 @@ const App: React.FC = () => (
+   <IonApp>
+     <IonReactRouter>
+       <IonRouterOutlet>
+-        <Route exact path="/">
++        <Route exact path="/carburanti">
+           <Cerca />
+         </Route>
+       </IonRouterOutlet>
