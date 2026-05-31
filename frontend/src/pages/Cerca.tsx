@@ -155,6 +155,21 @@ const Cerca: React.FC = () => {
 
           <IonItem>
             <IonGrid>
+              <IonRange
+                min={0}
+                max={50}
+                value={apiArgs.raggio}
+                onIonInput={(e) => {
+                  setApiArgs({ ...apiArgs, raggio: Number(e.detail.value) });
+                }}
+              >
+                <div slot="label">Distanza: {apiArgs.raggio} km</div>
+              </IonRange>
+            </IonGrid>
+          </IonItem>
+
+          <IonItem>
+            <IonGrid>
               <IonRadioGroup
                 value={apiArgs.tipoCarburante}
                 onIonChange={(e) => {
@@ -200,21 +215,6 @@ const Cerca: React.FC = () => {
                 <IonRadio value="stradale">Stradale</IonRadio>
                 <IonRadio value="autostradale">Autostradale</IonRadio>
               </IonRadioGroup>
-            </IonGrid>
-          </IonItem>
-
-          <IonItem>
-            <IonGrid>
-              <IonRange
-                min={0}
-                max={50}
-                value={apiArgs.raggio}
-                onIonInput={(e) => {
-                  setApiArgs({ ...apiArgs, raggio: Number(e.detail.value) });
-                }}
-              >
-                <div slot="label">Distanza: {apiArgs.raggio} km</div>
-              </IonRange>
             </IonGrid>
           </IonItem>
         </IonList>
