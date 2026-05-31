@@ -39,11 +39,8 @@ const App: React.FC = () => (
   <IonApp>
     <IonReactRouter>
       <IonRouterOutlet>
-        <Route exact path="/cerca">
-          <Cerca />
-        </Route>
         <Route exact path="/">
-          <Redirect to="/cerca" />
+          <Cerca />
         </Route>
       </IonRouterOutlet>
     </IonReactRouter>
