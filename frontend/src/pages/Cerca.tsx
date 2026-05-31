@@ -18,7 +18,7 @@ import {
   IonText,
   IonGrid,
 } from "@ionic/react";
-import { filterOutline, locationOutline, searchOutline } from "ionicons/icons";
+import { locationOutline, searchOutline } from "ionicons/icons";
 import { Geolocation } from "@capacitor/geolocation";
 
 import {
@@ -150,7 +150,7 @@ const Cerca: React.FC = () => {
                 <IonSearchbar
                   enterKeyHint="search"
                   inputMode="search"
-                  placeholder="Cerca luogo"
+                  placeholder="Luogo"
                   searchIcon={locationOutline}
                   onIonInput={(e) => {
                     tmpSearchString = e.detail.value ?? "";
@@ -172,35 +172,6 @@ const Cerca: React.FC = () => {
                 Luogo corrente:{" "}
                 {currentLocation ? currentLocation.name : "non impostato"}
               </IonText>
-            </IonGrid>
-          </IonItem>
-
-          <IonItem>
-            <IonGrid>
-              <IonRange
-                min={0}
-                max={50}
-                value={apiArgs.raggio}
-                onIonInput={(e) => {
-                  setApiArgs({ ...apiArgs, raggio: Number(e.detail.value) });
-                }}
-              >
-                <div slot="label">Distanza ({apiArgs.raggio} km)</div>
-              </IonRange>
-            </IonGrid>
-          </IonItem>
-
-          <IonItem>
-            <IonGrid>
-              <IonRadioGroup
-                value={apiArgs.tipoImpianto}
-                onIonChange={(e) => {
-                  setApiArgs({ ...apiArgs, tipoImpianto: e.detail.value });
-                }}
-              >
-                <IonRadio value="stradale">Stradale</IonRadio>
-                <IonRadio value="autostradale">Autostradale</IonRadio>
-              </IonRadioGroup>
             </IonGrid>
           </IonItem>
 
@@ -239,6 +210,35 @@ const Cerca: React.FC = () => {
               </IonRadioGroup>
             </IonGrid>
           </IonItem>
+
+          <IonItem>
+            <IonGrid>
+              <IonRadioGroup
+                value={apiArgs.tipoImpianto}
+                onIonChange={(e) => {
+                  setApiArgs({ ...apiArgs, tipoImpianto: e.detail.value });
+                }}
+              >
+                <IonRadio value="stradale">Stradale</IonRadio>
+                <IonRadio value="autostradale">Autostradale</IonRadio>
+              </IonRadioGroup>
+            </IonGrid>
+          </IonItem>
+
+          <IonItem>
+            <IonGrid>
+              <IonRange
+                min={0}
+                max={50}
+                value={apiArgs.raggio}
+                onIonInput={(e) => {
+                  setApiArgs({ ...apiArgs, raggio: Number(e.detail.value) });
+                }}
+              >
+                <div slot="label">Distanza: {apiArgs.raggio} km</div>
+              </IonRange>
+            </IonGrid>
+          </IonItem>
         </IonList>
       </>
     );
@@ -248,7 +248,7 @@ const Cerca: React.FC = () => {
   const content = (
     <>
       <IonButton fill="outline" size="small" id="open-modal-filtri">
-        <IonIcon icon={filterOutline} />
+        <IonIcon icon={searchOutline} />
         Nuova ricerca
       </IonButton>
 
