@@ -11,10 +11,10 @@ import {
 export default function DisplayPrezzi({
   prezzi,
 }: {
-  prezzi: ResultType[] | undefined;
+  prezzi: ResultType[] | null;
 }) {
   let content = <></>;
-  if (prezzi === undefined) {
+  if (prezzi === null) {
     return content;
   }
 
@@ -26,7 +26,7 @@ export default function DisplayPrezzi({
           return (
             <IonItem key={i}>
               <IonLabel>
-                <div className="price-title">
+                <div className="ion-display-flex">
                   <IonText>
                     <strong>
                       {pr.prezzo} €/{unit}
@@ -51,7 +51,7 @@ export default function DisplayPrezzi({
       </IonList>
     );
   } else {
-    content = <h2 className="no-results">Nessun risultato</h2>;
+    content = <h2 className="ion-text-center">Nessun risultato</h2>;
   }
 
   return (

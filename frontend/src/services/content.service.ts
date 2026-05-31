@@ -3,39 +3,7 @@ import { CapacitorHttp, HttpParams } from "@capacitor/core";
 //const apiUrl: string = "http://127.0.0.1:8080";
 const apiUrl: string = "https://carburanti-production.up.railway.app";
 
-type PbTable = { [key: string]: any }[];
-
-function createEndpoint(path: string): (p?: HttpParams) => Promise<PbTable> {
-  return async function (params?: HttpParams): Promise<PbTable> {
-    params = params ?? {};
-    params.perPage = "65535";
-
-    const ret: PbTable = [];
-    for (let page = 1; ; page++) {
-      params.page = page.toString();
-      try {
-        const response = await CapacitorHttp.get({
-          url: apiUrl + path,
-          params: params,
-        });
-        ret.push(...response.data.items);
-        if (response.data.page >= response.data.totalPages) {
-          break;
-        }
-      } catch (error) {
-        console.error(`Request failed: ${error}`);
-        throw error;
-      }
-    }
-
-    return ret;
-  };
-}
-
-const listImpianti = createEndpoint("/api/collections/impianti/records");
-const listPrezzi = createEndpoint("/api/collections/prezzi/records");
-
-async function queryPrezzi(params: HttpParams): Promise<any> {
+async function pricesEndpoint(params: HttpParams): Promise<any> {
   params = params ?? {};
 
   try {
@@ -112,9 +80,7 @@ async function coordsToAddress(
 }
 
 export {
-  listImpianti,
-  listPrezzi,
-  queryPrezzi,
+  pricesEndpoint,
   type NominatimResult,
   addressToCoords,
   coordsToAddress,

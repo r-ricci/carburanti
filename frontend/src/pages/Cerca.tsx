@@ -20,7 +20,7 @@ import { locationOutline, searchOutline } from "ionicons/icons";
 import { Geolocation } from "@capacitor/geolocation";
 
 import {
-  queryPrezzi,
+  pricesEndpoint,
   type NominatimResult,
   addressToCoords,
   coordsToAddress,
@@ -47,17 +47,16 @@ const Cerca: React.FC = () => {
     lon: 0,
   });
 
-  const [results, setResults] = useState<ResultType[] | undefined>(undefined);
+  const [results, setResults] = useState<ResultType[] | null>(null);
 
   const [currentLocation, setCurrentLocation] = useState<
     NominatimResult | undefined
   >(undefined);
 
-  const [searchTrigger, setSearchTrigger] = useState<boolean | undefined>(
-    undefined,
-  );
-
-  async function doSearch(s: string) {
+  async function resolveAddress(s: string) {
+    if (!s) {
+      return;
+    }
     console.log("resolving address");
     const addresses = await addressToCoords(s);
     console.log("resolved address");
@@ -70,29 +69,25 @@ const Cerca: React.FC = () => {
       });
       console.log(apiArgs);
       setCurrentLocation(addr);
-      setSearchTrigger(!searchTrigger);
     }
   }
 
-  useEffect(() => {
-    async function getResults() {
-      if (searchTrigger === undefined || (!apiArgs.lat && !apiArgs.lon)) {
-        return;
-      }
-      const stringArgs: { [key: string]: string } = {};
-      for (const [k, v] of Object.entries(apiArgs)) {
-        stringArgs[k] = String(v);
-      }
-      console.log("querying prices");
-      const p: ResultType[] = (await queryPrezzi(stringArgs)).prezzi;
-      console.log("queried prices");
-      p.sort((a, b) => a.prezzo - b.prezzo);
-      if (p) {
-        setResults(p);
-      }
+  async function searchPrices() {
+    if (!apiArgs.lat && !apiArgs.lon) {
+      return;
     }
-    getResults();
-  }, [searchTrigger]);
+    const stringArgs: { [key: string]: string } = {};
+    for (const [k, v] of Object.entries(apiArgs)) {
+      stringArgs[k] = String(v);
+    }
+    console.log("querying prices");
+    const p: ResultType[] = (await pricesEndpoint(stringArgs)).prezzi;
+    console.log("queried prices");
+    p.sort((a, b) => a.prezzo - b.prezzo);
+    if (p) {
+      setResults(p);
+    }
+  }
 
   async function getPosition() {
     try {
@@ -144,10 +139,12 @@ const Cerca: React.FC = () => {
               <IonSearchbar
                 enterKeyHint="search"
                 inputMode="search"
-                placeholder="Luogo"
+                placeholder="Luogo (città, indirizzo, ...)"
                 searchIcon={locationOutline}
                 onIonChange={(e) => {
-                  doSearch(e.detail.value ?? "");
+                  if (e.detail.value) {
+                    resolveAddress(e.detail.value);
+                  }
                 }}
               />
               <IonText>
@@ -222,21 +219,18 @@ const Cerca: React.FC = () => {
             </IonGrid>
           </IonItem>
         </IonList>
+        <IonButton
+          expand="block"
+          className="ion-margin"
+          onClick={() => {
+            searchPrices();
+          }}
+        >
+          <IonIcon icon={searchOutline} /> Cerca
+        </IonButton>
       </>
     );
   }
-
-  const searchContent = <Filtri />;
-  const resultsContent = (
-    <>
-      <IonButton fill="outline" size="small" id="new-search">
-        <IonIcon icon={searchOutline} />
-        Nuova ricerca
-      </IonButton>
-
-      <DisplayPrezzi prezzi={results} />
-    </>
-  );
 
   return (
     <IonPage>
@@ -247,7 +241,26 @@ const Cerca: React.FC = () => {
       </IonHeader>
 
       <IonContent>
-        {results === undefined ? searchContent : resultsContent}
+        {results === null ? (
+          <Filtri />
+        ) : (
+          <>
+            <IonButton
+              fill="outline"
+              expand="block"
+              className="ion-margin"
+              size="small"
+              onClick={() => {
+                setResults(null);
+              }}
+            >
+              <IonIcon icon={searchOutline} />
+              Nuova ricerca
+            </IonButton>
+
+            <DisplayPrezzi prezzi={results} />
+          </>
+        )}
       </IonContent>
     </IonPage>
   );
