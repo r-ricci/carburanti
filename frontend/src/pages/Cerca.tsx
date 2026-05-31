@@ -139,9 +139,9 @@ const Cerca: React.FC = () => {
                 inputMode="search"
                 placeholder="Luogo (città, indirizzo, ...)"
                 searchIcon={locationOutline}
-                onIonChange={(e) => {
+                onIonChange={async (e) => {
                   if (e.detail.value) {
-                    resolveAddress(e.detail.value);
+                    await resolveAddress(e.detail.value);
                   }
                 }}
               />
@@ -220,11 +220,13 @@ const Cerca: React.FC = () => {
         <IonButton
           expand="block"
           className="ion-margin"
-          onClick={() => {
-            searchPrices();
+          onClick={async () => {
+            if (currentLocation) {
+              await searchPrices();
+            }
           }}
         >
-          <IonIcon icon={searchOutline} /> Cerca
+          <IonIcon icon={searchOutline} /> Cerca distributori
         </IonButton>
       </>
     );
