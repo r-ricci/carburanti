@@ -129,6 +129,8 @@ const Cerca: React.FC = () => {
   }, []);
 
   function Filtri() {
+    const [tmpRaggio, setTmpRaggio] = useState(apiArgs.raggio);
+
     return (
       <>
         <IonList className="ion-padding">
@@ -157,12 +159,15 @@ const Cerca: React.FC = () => {
               <IonRange
                 min={0}
                 max={50}
-                value={apiArgs.raggio}
+                value={tmpRaggio}
                 onIonInput={(e) => {
+                  setTmpRaggio(Number(e.detail.value));
+                }}
+                onIonChange={(e) => {
                   setApiArgs({ ...apiArgs, raggio: Number(e.detail.value) });
                 }}
               >
-                <div slot="label">Distanza: {apiArgs.raggio} km</div>
+                <div slot="label">Distanza: {tmpRaggio} km</div>
               </IonRange>
             </IonGrid>
           </IonItem>
