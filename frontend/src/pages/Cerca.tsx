@@ -28,7 +28,6 @@ import {
 
 /// <reference path="../types/types.d.ts" />
 
-import "./Cerca.css";
 import DisplayPrezzi from "../components/DisplayPrezzi";
 
 const env = import.meta.env;
