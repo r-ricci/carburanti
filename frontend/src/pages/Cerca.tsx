@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   IonButton,
   IonContent,
@@ -8,8 +8,6 @@ import {
   IonHeader,
   IonTitle,
   IonToolbar,
-  IonModal,
-  IonButtons,
   IonItem,
   IonList,
   IonRadio,
@@ -137,37 +135,21 @@ const Cerca: React.FC = () => {
     getPosition();
   }, []);
 
-  const modalFiltri = useRef<HTMLIonModalElement>(null);
   function Filtri() {
-    let tmpSearchString = "";
-
     return (
       <>
         <IonList className="ion-padding">
           <IonItem>
             <IonGrid>
-              <div id="search-bar">
-                <IonSearchbar
-                  enterKeyHint="search"
-                  inputMode="search"
-                  placeholder="Luogo"
-                  searchIcon={locationOutline}
-                  onIonInput={(e) => {
-                    tmpSearchString = e.detail.value ?? "";
-                  }}
-                  onIonChange={(e) => {
-                    doSearch(e.detail.value ?? "");
-                  }}
-                />
-                <IonButton
-                  fill="solid"
-                  onClick={() => {
-                    doSearch(tmpSearchString);
-                  }}
-                >
-                  <IonIcon icon={searchOutline} />
-                </IonButton>
-              </div>
+              <IonSearchbar
+                enterKeyHint="search"
+                inputMode="search"
+                placeholder="Luogo"
+                searchIcon={locationOutline}
+                onIonChange={(e) => {
+                  doSearch(e.detail.value ?? "");
+                }}
+              />
               <IonText>
                 Luogo corrente:{" "}
                 {currentLocation ? currentLocation.name : "non impostato"}
@@ -244,35 +226,13 @@ const Cerca: React.FC = () => {
     );
   }
 
-  const initialContent = <Filtri />;
-  const content = (
+  const searchContent = <Filtri />;
+  const resultsContent = (
     <>
-      <IonButton fill="outline" size="small" id="open-modal-filtri">
+      <IonButton fill="outline" size="small" id="new-search">
         <IonIcon icon={searchOutline} />
         Nuova ricerca
       </IonButton>
-
-      <IonModal ref={modalFiltri} trigger="open-modal-filtri">
-        <IonHeader>
-          <IonToolbar>
-            <IonTitle>Filtri</IonTitle>
-            <IonButtons slot="end">
-              <IonButton
-                strong={true}
-                onClick={() => {
-                  modalFiltri.current?.dismiss();
-                }}
-              >
-                Chiudi
-              </IonButton>
-            </IonButtons>
-          </IonToolbar>
-        </IonHeader>
-
-        <IonContent>
-          <Filtri />
-        </IonContent>
-      </IonModal>
 
       <DisplayPrezzi prezzi={results} />
     </>
@@ -287,7 +247,7 @@ const Cerca: React.FC = () => {
       </IonHeader>
 
       <IonContent>
-        {results === undefined ? initialContent : content}
+        {results === undefined ? searchContent : resultsContent}
       </IonContent>
     </IonPage>
   );
