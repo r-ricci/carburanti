@@ -66,7 +66,6 @@ const Cerca: React.FC = () => {
         lat: addr.lat,
         lon: addr.lon,
       });
-      console.log(apiArgs);
       setCurrentLocation(addr);
     }
   }
