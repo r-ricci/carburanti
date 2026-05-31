@@ -236,7 +236,7 @@ const Cerca: React.FC = () => {
     <IonPage>
       <IonHeader>
         <IonToolbar>
-          <IonTitle>Ricerca prezzi</IonTitle>
+          <IonTitle>Ricerca prezzi carburanti</IonTitle>
         </IonToolbar>
       </IonHeader>
 
