@@ -1,7 +1,7 @@
-FROM alpine:3.23
+FROM alpine:latest
 
-ARG PB_VERSION=0.38.1
-ARG PB_SHA256=74f500147d8e41047e5c7ac8127e8e7abc2acc38dd176334fe50b8cf91099495
+ARG PB_VERSION=0.39.0
+ARG PB_SHA256=5053263d0c8d58fa0ea67e746bc7506d7f42f1a1e206f68302c33f09f38b4267
 
 RUN apk --cache=no --update-cache add libspatialite libspatialite-dev go patch
 
