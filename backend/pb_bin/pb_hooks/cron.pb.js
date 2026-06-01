@@ -8,7 +8,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
     const columnSeparator = "|";
     class CsvNormalizationError extends Error {
     }
-    function importFile(data, columnNames, normalize, db, tableName) {
+    function parseCsv(data, columnNames, normalize) {
         const lines = data.split(rowSeparator);
         if (lines.length < 2) {
             throw new Error("missing header");
@@ -23,6 +23,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
         if (header.length !== columnNames.size) {
             logger.warn(`importCsv(): header has more fields than expected: ${headerLine}`);
         }
+        const table = [];
         for (let l of lines.slice(2)) {
             l = l
                 .replaceAll(" | gestori.prezzibenzina.it", "")
@@ -37,7 +38,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
                 row[header[i]] = csvStripQuotes(fields[i]);
             }
             try {
-                db.insert(tableName, normalize(row));
+                table.push(normalize(row));
             }
             catch (e) {
                 if (e instanceof CsvNormalizationError) {
@@ -47,6 +48,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
                 throw e;
             }
         }
+        return table;
     }
     function csvStripQuotes(s) {
         if (s.length < 2) {
@@ -171,7 +173,7 @@ cronAdd("importCsv", "0 9 * * *", () => {
     function importCsv(txApp) {
         const txDb = txApp.db();
         txDb.newQuery("DELETE FROM prezzi; DELETE FROM impianti;").execute();
-        importFile(downloadFile(impiantiUrl), new Set([
+        const impianti = parseCsv(downloadFile(impiantiUrl), new Set([
             "idImpianto",
             "Gestore",
             "Bandiera",
@@ -182,8 +184,40 @@ cronAdd("importCsv", "0 9 * * *", () => {
             "Provincia",
             "Latitudine",
             "Longitudine",
-        ]), normalizeImpianto, txDb, "impianti");
-        importFile(downloadFile(prezziUrl), new Set(["idImpianto", "descCarburante", "prezzo", "isSelf", "dtComu"]), normalizePrezzo, txDb, "prezzi");
+        ]), normalizeImpianto);
+        const impiantiIds = new Set();
+        let nImpianti = impianti.length;
+        for (const imp of impianti) {
+            if (impiantiIds.has(imp.id)) {
+                logger.warn(`importCsv(): removing station with duplicated id: ${JSON.stringify(imp)}`);
+                nImpianti--;
+                continue;
+            }
+            txDb.insert("impianti", imp).execute();
+            impiantiIds.add(imp.id);
+        }
+        const prezzi = parseCsv(downloadFile(prezziUrl), new Set(["idImpianto", "descCarburante", "prezzo", "isSelf", "dtComu"]), normalizePrezzo);
+        let removedPrices = 0;
+        const impiantiConPrezzi = new Set();
+        let nImpiantiConPrezzi = 0;
+        for (const pr of prezzi) {
+            if (!impiantiIds.has(pr.idImpianto)) {
+                removedPrices++;
+                continue;
+            }
+            txDb.insert("prezzi", pr).execute();
+            if (!impiantiConPrezzi.has(pr.idImpianto)) {
+                impiantiConPrezzi.add(pr.idImpianto);
+                nImpiantiConPrezzi++;
+            }
+        }
+        if (removedPrices > 0) {
+            logger.warn(`importCsv(): removed ${removedPrices} orphan prices`);
+        }
+        const impiantiVuoti = nImpianti - nImpiantiConPrezzi;
+        if (impiantiVuoti > 0) {
+            logger.warn(`importCsv(): found ${impiantiVuoti} stations without prices`);
+        }
         logger.info("importCsv(): populating spatialite points");
         txDb.newQuery("SELECT InitSpatialMetadata();").execute();
         txDb
