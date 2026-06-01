@@ -1,5 +1,5 @@
-onBootstrap((e) => {
-    e.next();
+onBootstrap((event) => {
+    event.next();
     const collections = [
         {
             id: "pbc_558307962",
@@ -279,7 +279,7 @@ onBootstrap((e) => {
             system: false,
         },
     ];
-    const appLogger = e.app.logger();
+    const appLogger = event.app.logger();
     const logger = {
         info: (s) => {
             appLogger.info(s);
@@ -293,32 +293,29 @@ onBootstrap((e) => {
     logger.info("bootstrapping...");
     try {
         logger.info("importing settings...");
-        let settings = e.app.settings();
+        let settings = event.app.settings();
         settings.meta.appName = "carburanti";
         settings.meta.appURL = "https://carburanti-production.up.railway.app";
         settings.trustedProxy.headers = ["X-Forwarded-For"];
-        e.app.save(settings);
-        const foundColls = new Set();
-        for (const c of e.app.findAllCollections()) {
-            c !== undefined && foundColls.add(c.name);
-        }
-        if (foundColls.has("impianti") && foundColls.has("prezzi")) {
+        event.app.save(settings);
+        const existingColls = event.app
+            .findAllCollections()
+            .filter((v) => v && (v.name === "impianti" || v.name === "prezzi"));
+        if (existingColls.length === 2) {
             logger.info("collections already exist");
         }
         else {
             logger.info("creating collections...");
-            e.app.importCollections(collections, true);
+            event.app.importCollections(collections, true);
             logger.info("importing data...");
-            let jobFound = false;
-            for (const job of e.app.cron().jobs()) {
-                if (job !== undefined && job.id() === "importCsv") {
-                    job.run();
-                    jobFound = true;
-                }
-            }
-            if (!jobFound) {
+            const job = event.app
+                .cron()
+                .jobs()
+                .find((v) => v && v.id() === "importCsv");
+            if (job === undefined) {
                 throw new Error('job named "importCsv" not found');
             }
+            job.run();
         }
         logger.info("bootstrapped successfully");
     }
