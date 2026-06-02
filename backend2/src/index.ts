@@ -1,1 +1,1 @@
-console.log("ciao");
+import "./initdb.js";
