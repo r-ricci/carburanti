@@ -1,0 +1,36 @@
+export type TipoImpianto = "stradale" | "autostradale";
+export type Impianto = {
+  id: number;
+  gestore: string;
+  bandiera: string;
+  tipoImpianto: TipoImpianto;
+  nomeImpianto: string;
+  indirizzo: string;
+  comune: string;
+  provincia: string;
+  lat: number;
+  lon: number;
+};
+
+export type TipoCarburante = "benzina" | "gasolio" | "hvo" | "metano" | "gpl";
+export type Prezzo = {
+  idImpianto: number;
+  descCarburante: string;
+  tipoCarburante: TipoCarburante;
+  prezzo: number;
+  selfService: boolean;
+  data: Date;
+};
+
+export type QueryArgsType = {
+  tipoCarburante: TipoCarburante;
+  tipoImpianto: TipoImpianto;
+  selfService: 0 | 1 | 2;
+  lat: number;
+  lon: number;
+  raggio: number;
+};
+
+export type ResultType = Omit<Prezzo, "data" | "idImpianto"> & {
+  data: string;
+} & { distanza: number } & Omit<Impianto, "id">;
