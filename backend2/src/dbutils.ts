@@ -45,18 +45,18 @@ CREATE TABLE IF NOT EXISTS impianti (
   provincia TEXT NOT NULL,
   lat REAL,
   lon REAL,
-  UNIQUE (lat, lon),
+  UNIQUE (lat, lon)
 ) STRICT;
 
 CREATE TABLE IF NOT EXISTS prezzi (
-  idImpianto REFERENCES impianti,
+  idImpianto INTEGER REFERENCES impianti,
   descCarburante TEXT NOT NULL,
   tipoCarburante TEXT NOT NULL CHECK (tipoCarburante IN ('benzina', 'gasolio', 'hvo', 'metano', 'gpl')),
   prezzo INTEGER NOT NULL,
   selfService INTEGER NOT NULL CHECK (selfService IN (0, 1)),
   data INTEGER NOT NULL,
   PRIMARY KEY (idImpianto, descCarburante, selfService)
-) STRICT WITHOUT ROWID;
+) WITHOUT ROWID, STRICT;
 CREATE INDEX impiantoindex ON prezzi(idImpianto);`);
 
   db.exec("COMMIT TRANSACTION;");
