@@ -1,3 +1,6 @@
-import * as dbutils from "./dbutils.js";
+import sqlite from "node:sqlite";
 
-dbutils.initDb("./db.sqlite3");
+import { openDb } from "./dbutils.js";
+import { importData } from "./importData.js"
+
+importData("./db.sqlite3");
