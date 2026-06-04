@@ -288,7 +288,7 @@ async function urlReader(
 export async function importData(path: string): Promise<void> {
   const db = openDb(path, { readOnly: false });
 
-  console.log("importData() started");
+  console.log("importData(): started");
   const startTime: any = new Date();
 
   db.exec("BEGIN TRANSACTION;");
@@ -416,7 +416,7 @@ SELECT COUNT(DISTINCT imp1.id) AS dups
 
   const endTime: any = new Date();
   console.info(
-    `importData() succeeded in ${(endTime - startTime) / 1000} seconds`,
+    `importData(): succeeded in ${(endTime - startTime) / 1000} seconds`,
   );
 
   db.exec("COMMIT TRANSACTION; VACUUM;");
