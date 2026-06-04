@@ -358,7 +358,7 @@ INSERT INTO prezzi (
     },
   );
   console.info(
-    `importData(): imported ${impiantiInfo.rows} stations updated to ${impiantiInfo.date.toString()}`,
+    `importData(): imported ${impiantiInfo.rows} stations updated to ${impiantiInfo.date}`,
   );
 
   console.info("importData(): importing prices");
@@ -374,12 +374,12 @@ INSERT INTO prezzi (
     },
   );
   console.info(
-    `importData(): imported ${prezziInfo.rows} prices updated to ${prezziInfo.date.toString()}`,
+    `importData(): imported ${prezziInfo.rows} prices updated to ${prezziInfo.date}`,
   );
 
   if (!impiantiInfo.date.equals(prezziInfo.date)) {
     throw new Error(
-      `importData(): csv files extraction time mismatch: ${impiantiInfo.date.toString()} != ${prezziInfo.date.toString()}`,
+      `importData(): csv files extraction time mismatch: ${impiantiInfo.date} != ${prezziInfo.date}`,
     );
   }
 
