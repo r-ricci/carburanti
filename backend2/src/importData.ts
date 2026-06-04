@@ -318,9 +318,11 @@ CREATE TABLE prezzi (
   idImpianto INTEGER REFERENCES impianti,
   descCarburante TEXT NOT NULL,
   tipoCarburante TEXT NOT NULL CHECK (tipoCarburante IN ('benzina', 'gasolio', 'hvo', 'metano', 'gpl')),
-  prezzo INTEGER NOT NULL, --millieuro
+  --millieuro
+  prezzo INTEGER NOT NULL,
   selfService INTEGER NOT NULL CHECK (selfService IN (0, 1)),
-  data INTEGER NOT NULL, --unix time, in seconds
+  --unix time, in seconds
+  data INTEGER NOT NULL CHECK ((unixepoch('now') - data) < (14 * 24 * 60 * 60)),
   PRIMARY KEY (idImpianto, descCarburante, selfService)
 ) WITHOUT ROWID, STRICT;
 CREATE INDEX impiantoindex ON prezzi(idImpianto);`);
