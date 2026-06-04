@@ -364,7 +364,7 @@ INSERT INTO prezzi (
     )
     .run().changes;
   if (childlessStations > 0) {
-    console.info(
+    console.warn(
       `importData(): deleted ${childlessStations} stations without prices`,
     );
   }
