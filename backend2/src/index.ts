@@ -2,7 +2,7 @@ import express from "express";
 
 import { importData } from "./importData.js";
 import { openDb } from "./dbutils.js";
-import type { Impianto, Prezzo } from "./carburanti.js";
+import { pricesEndpoint } from "./pricesEndpoint.js";
 
 const listenPort = 8080;
 const dbPath = "./db.sqlite3";
@@ -15,7 +15,7 @@ const server = express();
 const db = openDb(dbPath);
 
 server.get("/api/v1/prices", (req, res) => {
-  res.status(501).end();
+  return pricesEndpoint(db, req, res);
 });
 
 server.listen(listenPort, () => {
