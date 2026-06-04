@@ -1,8 +1,6 @@
 import { openDb } from "./dbutils.js";
 import type { Impianto, Prezzo, TipoCarburante } from "./carburanti.js";
 
-// TODO: no null coords; use nominatim
-
 const impiantiUrl =
   "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv";
 const prezziUrl = "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv";
