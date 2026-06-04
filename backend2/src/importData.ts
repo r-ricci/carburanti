@@ -82,11 +82,12 @@ class lineIterator {
   }
 }
 
-async function parseCsv(
+async function parseCsv<T>(
   dataStream: ReadableStreamDefaultReader,
   columnNames: Set<string>,
-  normalize: (r: CsvRow) => Impianto | Prezzo,
-): Promise<Array<Impianto | Prezzo>> {
+  normalize: (r: CsvRow) => T,
+  insertFunc: (record: T) => void,
+): Promise<void> {
   const lines = new lineIterator(dataStream, rowSeparator);
 
   // discard date line
@@ -111,7 +112,6 @@ async function parseCsv(
     );
   }
 
-  const table: Array<Impianto | Prezzo> = [];
   for await (let l of lines) {
     // in molte righe in mezzo ai valori ci sono stringhe
     // probabilmente inserite per errore che contengono
@@ -137,17 +137,16 @@ async function parseCsv(
     }
 
     try {
-      table.push(normalize(row));
+      insertFunc(normalize(row));
     } catch (e) {
       if (e instanceof CsvNormalizationError) {
         console.warn(`importData(): ${e.message}; skipping line: ${l}`);
         continue;
       }
+      // TODO: catch sql errors
       throw e;
     }
   }
-
-  return table;
 }
 
 function csvStripQuotes(s: string): string {
@@ -344,8 +343,8 @@ INSERT INTO prezzi (
   :idImpianto, :descCarburante, :tipoCarburante, :prezzo, :selfService, :data
 );`);
 
-  console.info("importData(): importing stations")
-  const impianti = (await parseCsv(
+  console.info("importData(): importing stations");
+  await parseCsv(
     await urlReader(impiantiUrl),
     new Set([
       "idImpianto",
@@ -360,62 +359,24 @@ INSERT INTO prezzi (
       "Longitudine",
     ]),
     normalizeImpianto,
-  )) as Impianto[];
+    (imp) => {
+      insertImpiantoStmt.run(imp);
+    },
+  );
 
-  const impiantiIds: Set<number> = new Set();
-  let nImpianti = impianti.length;
-
-  for (const imp of impianti) {
-    if (impiantiIds.has(imp.id)) {
-      console.warn(
-        `importData(): removing station with duplicated id: ${JSON.stringify(imp)}`,
-      );
-      nImpianti--;
-      continue;
-    }
-    insertImpiantoStmt.run(imp);
-    impiantiIds.add(imp.id);
-  }
-
-  console.info("importData(): importing prices")
-  const prezzi = (await parseCsv(
+  console.info("importData(): importing prices");
+  await parseCsv(
     await urlReader(prezziUrl),
     new Set(["idImpianto", "descCarburante", "prezzo", "isSelf", "dtComu"]),
     normalizePrezzo,
-  )) as Prezzo[];
-
-  let removedPrices = 0;
-  const impiantiConPrezzi: Set<number> = new Set();
-  let nImpiantiConPrezzi = 0;
-
-  for (const pr of prezzi) {
-    if (!impiantiIds.has(pr.idImpianto)) {
-      removedPrices++;
-      continue;
-    }
-
-    insertPrezzoStmt.run({
-      ...pr,
-      selfService: Number(pr.selfService),
-      data: Number(pr.data),
-    });
-
-    if (!impiantiConPrezzi.has(pr.idImpianto)) {
-      impiantiConPrezzi.add(pr.idImpianto);
-      nImpiantiConPrezzi++;
-    }
-  }
-
-  if (removedPrices > 0) {
-    console.warn(`importData(): removed ${removedPrices} orphan prices`);
-  }
-
-  const impiantiVuoti = nImpianti - nImpiantiConPrezzi;
-  if (impiantiVuoti > 0) {
-    console.warn(
-      `importData(): found ${impiantiVuoti} stations without prices`,
-    );
-  }
+    (pr) => {
+      insertPrezzoStmt.run({
+        ...pr,
+        selfService: Number(pr.selfService),
+        data: Number(pr.data),
+      });
+    },
+  );
 
   console.info("importData(): populating spatialite points");
   db.exec(`\
