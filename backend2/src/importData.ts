@@ -389,7 +389,7 @@ UPDATE impianti SET spatialite_point = MakePoint(lat, lon, 4326);`);
     `importData() succeeded in ${(endTime - startTime) / 1000} seconds`,
   );
 
-  db.exec("COMMIT TRANSACTION;");
+  db.exec("COMMIT TRANSACTION; VACUUM;");
 
   db.close();
 }
