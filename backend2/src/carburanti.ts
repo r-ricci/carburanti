@@ -17,9 +17,9 @@ export type Prezzo = {
   idImpianto: number;
   descCarburante: string;
   tipoCarburante: TipoCarburante;
-  prezzo: number;
+  prezzo: number; // millieuro, integer
   selfService: boolean;
-  data: Date;
+  data: number; // unix time in seconds, integer
 };
 
 export type QueryArgsType = {

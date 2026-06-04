@@ -1,3 +1,5 @@
+import * as luxon from "luxon";
+
 import { openDb } from "./dbutils.js";
 import type { Impianto, Prezzo, TipoCarburante } from "./carburanti.js";
 
@@ -8,7 +10,7 @@ const prezziUrl = "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv";
 const rowSeparator: string = "\n";
 const columnSeparator: string = "|";
 
-const unixNow = dateToUnix(new Date());
+const unixNow = luxon.DateTime.now().toUnixInteger();
 const maxPriceAge = 20 * 24 * 60 * 60;
 
 type CsvRow = { [key: string]: string };
@@ -148,10 +150,6 @@ async function parseCsv<T>(
   }
 }
 
-function dateToUnix(d: Date) {
-  return Math.floor(d.getTime() / 1000);
-}
-
 function csvStripQuotes(s: string): string {
   if (s.length < 2) {
     return s;
@@ -192,34 +190,11 @@ function csvNormBool(s: string): boolean {
   throw new CsvNormalizationError(`invalid boolean: ${s}`);
 }
 
-// TODO: use external library? moment?
-/* BUG: `new Date()` usa sempre il fuso orario del computer, non è possibile specificarne uno diverso.
- *  il file csv non specifica il fuso orario, usa quello italiano in quella data (UTC+1 d'inverno, UTC+2 d'estate).
- *  per ottenere valori corretti, questo programma deve essere eseguito su un computer con fuso orario italiano */
-function csvParseDate(s: string): Date {
-  // DD/MM/YYYY HH:mm:SS
-  const reg: RegExp =
-    /^([0-9]{2})\/([0-9]{2})\/([0-9]{4}) ([0-9]{2}):([0-9]{2}):([0-9]{2})$/;
-  const d = reg.exec(s);
-
-  if (d === null) {
-    throw new CsvNormalizationError(`invalid date: ${s}`);
-  }
-
-  try {
-    return new Date(
-      csvNormIntNotNull(d[3] as string),
-      csvNormIntNotNull(d[2] as string) - 1,
-      csvNormIntNotNull(d[1] as string),
-      csvNormIntNotNull(d[4] as string) - 1,
-      csvNormIntNotNull(d[5] as string),
-      csvNormIntNotNull(d[6] as string),
-    );
-  } catch (e: any) {
-    throw new CsvNormalizationError(
-      `can't convert string to Date: ${e.message}`,
-    );
-  }
+const pricesTimeZone = new luxon.IANAZone("Europe/Rome");
+function csvParseDate(s: string): number {
+  return luxon.DateTime.fromFormat(s, "dd/MM/yyyy HH:mm:ss", {
+    zone: pricesTimeZone,
+  }).toUnixInteger();
 }
 
 function getTipoCarburante(desc: string): TipoCarburante {
@@ -263,13 +238,14 @@ function normalizeImpianto(row: CsvRow): Impianto {
 }
 
 function normalizePrezzo(row: CsvRow): Prezzo {
-  const prezzo = csvNormFloat(row.prezzo as string);
+  let prezzo = csvNormFloat(row.prezzo as string);
   if (prezzo <= 0) {
     throw new CsvNormalizationError(`invalid price: ${row.prezzo}`);
   }
+  prezzo = Math.round(prezzo * 1000);
 
   const data = csvParseDate(row.dtComu as string);
-  if (unixNow - dateToUnix(data) > maxPriceAge) {
+  if (unixNow - data > maxPriceAge) {
     throw new CsvNormalizationError(`price date is too old`);
   }
 
@@ -327,9 +303,9 @@ CREATE TABLE prezzi (
   idImpianto     INTEGER REFERENCES impianti,
   descCarburante TEXT NOT NULL,
   tipoCarburante TEXT NOT NULL CHECK (tipoCarburante IN ('benzina', 'gasolio', 'hvo', 'metano', 'gpl')),
-  prezzo         INTEGER NOT NULL, --millieuro
+  prezzo         INTEGER NOT NULL,
   selfService    INTEGER NOT NULL CHECK (selfService IN (0, 1)),
-  data           INTEGER NOT NULL, --unix time, in seconds
+  data           INTEGER NOT NULL,
   PRIMARY KEY (idImpianto, descCarburante, selfService)
 ) WITHOUT ROWID, STRICT;
 CREATE INDEX impiantoindex ON prezzi(idImpianto);`);
@@ -377,9 +353,7 @@ INSERT INTO prezzi (
     (pr) => {
       insertPrezzoStmt.run({
         ...pr,
-        prezzo: Math.round(pr.prezzo * 1000),
         selfService: Number(pr.selfService),
-        data: dateToUnix(pr.data),
       });
     },
   );
