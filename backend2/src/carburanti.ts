@@ -8,8 +8,8 @@ export type Impianto = {
   indirizzo: string;
   comune: string;
   provincia: string;
-  lat: number | null;
-  lon: number | null;
+  lat: number;
+  lon: number;
 };
 
 export type TipoCarburante = "benzina" | "gasolio" | "hvo" | "metano" | "gpl";

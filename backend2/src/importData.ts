@@ -177,13 +177,10 @@ function csvNormIntNotNull(s: string): number {
   return n;
 }
 
-function csvNormFloat(s: string): number | null {
-  if (s === "") {
-    return null;
-  }
+function csvNormFloat(s: string): number {
   const n = Number(s);
-  if (Number.isNaN(n)) {
-    return null;
+  if (s === "" || Number.isNaN(n)) {
+    throw new CsvNormalizationError(`invalid float: ${s}`);
   }
   return n;
 }
@@ -269,7 +266,7 @@ function normalizeImpianto(row: CsvRow): Impianto {
 
 function normalizePrezzo(row: CsvRow): Prezzo {
   const prezzo = csvNormFloat(row.prezzo as string);
-  if (prezzo === null || prezzo <= 0) {
+  if (prezzo <= 0) {
     throw new CsvNormalizationError(`invalid price: ${row.prezzo}`);
   }
 
@@ -315,26 +312,26 @@ DROP TABLE IF EXISTS impianti;
 
 CREATE TABLE impianti (
   id INTEGER PRIMARY KEY,
-  gestore TEXT NOT NULL,
-  bandiera TEXT NOT NULL,
-  tipoImpianto TEXT NOT NULL CHECK (tipoImpianto IN ('stradale', 'autostradale')),
-  nomeImpianto TEXT NOT NULL,
-  indirizzo TEXT NOT NULL,
-  comune TEXT NOT NULL,
-  provincia TEXT NOT NULL,
-  lat REAL,
-  lon REAL,
+  gestore          TEXT NOT NULL,
+  bandiera         TEXT NOT NULL,
+  tipoImpianto     TEXT NOT NULL CHECK (tipoImpianto IN ('stradale', 'autostradale')),
+  nomeImpianto     TEXT NOT NULL,
+  indirizzo        TEXT NOT NULL,
+  comune           TEXT NOT NULL,
+  provincia        TEXT NOT NULL,
+  lat              REAL NOT NULL,
+  lon              REAL NOT NULL,
   spatialite_point BLOB
   --UNIQUE (lat, lon)
 ) STRICT;
 
 CREATE TABLE prezzi (
-  idImpianto INTEGER REFERENCES impianti,
+  idImpianto     INTEGER REFERENCES impianti,
   descCarburante TEXT NOT NULL,
   tipoCarburante TEXT NOT NULL CHECK (tipoCarburante IN ('benzina', 'gasolio', 'hvo', 'metano', 'gpl')),
-  prezzo INTEGER NOT NULL, --millieuro
-  selfService INTEGER NOT NULL CHECK (selfService IN (0, 1)),
-  data INTEGER NOT NULL, --unix time, in seconds
+  prezzo         INTEGER NOT NULL, --millieuro
+  selfService    INTEGER NOT NULL CHECK (selfService IN (0, 1)),
+  data           INTEGER NOT NULL, --unix time, in seconds
   PRIMARY KEY (idImpianto, descCarburante, selfService)
 ) WITHOUT ROWID, STRICT;
 CREATE INDEX impiantoindex ON prezzi(idImpianto);`);
