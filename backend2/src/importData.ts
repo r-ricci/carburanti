@@ -138,13 +138,9 @@ async function parseCsv<T>(
 
     try {
       insertFunc(normalize(row));
-    } catch (e) {
-      if (e instanceof CsvNormalizationError) {
-        console.warn(`importData(): ${e.message}; skipping line: ${l}`);
-        continue;
-      }
-      // TODO: catch sql errors
-      throw e;
+    } catch (e: any) {
+      console.warn(`importData(): ${e.message}; skipping line: ${l}`);
+      continue;
     }
   }
 }
