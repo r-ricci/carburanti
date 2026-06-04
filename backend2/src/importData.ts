@@ -270,7 +270,7 @@ function normalizePrezzo(row: CsvRow): Prezzo {
 
   const data = csvParseDate(row.dtComu as string);
   if (unixNow - dateToUnix(data) > maxPriceAge) {
-    throw new Error(`price date is too old: ${data}`);
+    throw new CsvNormalizationError(`price date is too old`);
   }
 
   return {
