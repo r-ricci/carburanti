@@ -90,7 +90,7 @@ async function parseCsv(
 ): Promise<Array<Impianto | Prezzo>> {
   const lines = new lineIterator(dataStream, rowSeparator);
 
-  // date
+  // discard date line
   await lines.next();
 
   const headerLine = await lines.next();
