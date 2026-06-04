@@ -344,6 +344,7 @@ INSERT INTO prezzi (
   :idImpianto, :descCarburante, :tipoCarburante, :prezzo, :selfService, :data
 );`);
 
+  console.info("importData(): importing stations")
   const impianti = (await parseCsv(
     await urlReader(impiantiUrl),
     new Set([
@@ -376,6 +377,7 @@ INSERT INTO prezzi (
     impiantiIds.add(imp.id);
   }
 
+  console.info("importData(): importing prices")
   const prezzi = (await parseCsv(
     await urlReader(prezziUrl),
     new Set(["idImpianto", "descCarburante", "prezzo", "isSelf", "dtComu"]),
