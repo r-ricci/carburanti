@@ -1,5 +1,3 @@
-import sqlite from "node:sqlite";
-
 import { openDb } from "./dbutils.js";
 import type { Impianto, Prezzo, TipoCarburante } from "./carburanti.js";
 
@@ -13,20 +11,94 @@ const columnSeparator: string = "|";
 type CsvRow = { [key: string]: string };
 class CsvNormalizationError extends Error {}
 
-function parseCsv(
-  dataStream: ReadableStream<any>,
+class lineIterator {
+  reader: ReadableStreamDefaultReader<Uint8Array>;
+  delimiter: string;
+  private readerDone: boolean = false;
+  private lines: string[] = [];
+  private partial: string = "";
+  private decoder: TextDecoder;
+
+  constructor(reader: typeof this.reader, delimiter: typeof this.delimiter) {
+    this.reader = reader;
+    this.delimiter = delimiter;
+    this.decoder = new TextDecoder("utf-8", { fatal: true });
+  }
+
+  private async cleanup(): Promise<void> {
+    await this.reader.cancel();
+    await this.reader.closed;
+  }
+
+  async next(_?: any): Promise<IteratorResult<string>> {
+    for (;;) {
+      // if there's a line available, return it
+      if (this.lines.length > 0) {
+        return { done: false, value: this.lines.shift() as string };
+      }
+
+      // no line is available, try to read more data
+      if (!this.readerDone) {
+        const readResult = await this.reader.read();
+        if (readResult.done) {
+          this.readerDone = true;
+        }
+        this.partial += this.decoder.decode(readResult.value, {
+          stream: !this.readerDone,
+        });
+      } else {
+        // no line and no new data available, iteration stops
+        break;
+      }
+
+      this.lines = this.partial.split(this.delimiter);
+      this.partial = this.lines.pop() ?? "";
+
+      // it is not guaranteed that we have a line now
+      // (the new data might not contain the delimiter),
+      // so restart the loop to check if there's a line or get more data
+    }
+
+    await this.cleanup();
+
+    // return the current partial as the last line,
+    // but only the first time. subsequent calls return ""
+
+    if (this.partial) {
+      const ret = this.partial;
+      this.partial = "";
+      return { done: false, value: ret };
+    } else {
+      return { done: true, value: "" };
+    }
+  }
+
+  async return(_?: any): Promise<IteratorReturnResult<string>> {
+    await this.cleanup();
+    return { done: true, value: "" };
+  }
+
+  [Symbol.asyncIterator]() {
+    return this;
+  }
+}
+
+async function parseCsv(
+  dataStream: ReadableStreamDefaultReader,
   columnNames: Set<string>,
   normalize: (r: CsvRow) => Impianto | Prezzo,
-): Array<Impianto | Prezzo> {
-  const lines = data.split(rowSeparator);
+): Promise<Array<Impianto | Prezzo>> {
+  const lines = new lineIterator(dataStream, rowSeparator);
 
-  // la prima riga contiene la data; l'header è la seconda riga
-  if (lines.length < 2) {
+  // date
+  await lines.next();
+
+  const headerLine = await lines.next();
+  if (headerLine.done) {
     throw new Error("missing header");
   }
 
-  const headerLine = lines[1] as string;
-  const header: string[] = headerLine.split(columnSeparator);
+  const header: string[] = headerLine.value.split(columnSeparator);
   for (const f of columnNames) {
     if (!header.includes(f)) {
       throw new Error(
@@ -41,7 +113,7 @@ function parseCsv(
   }
 
   const table: Array<Impianto | Prezzo> = [];
-  for (let l of lines.slice(2)) {
+  for await (let l of lines) {
     // in molte righe in mezzo ai valori ci sono stringhe
     // probabilmente inserite per errore che contengono
     // caratteri uguali al separatore di colonna
@@ -50,6 +122,7 @@ function parseCsv(
       .replaceAll(" | BENZINA.IT", "");
 
     const fields = l.split(columnSeparator);
+    console.log(fields);
 
     if (header.length !== fields.length) {
       console.warn(
@@ -218,7 +291,9 @@ function normalizePrezzo(row: CsvRow): Prezzo {
   };
 }
 
-async function downloadFile(url: string): Promise<ReadableStream<any>> {
+async function urlReader(
+  url: string,
+): Promise<ReadableStreamDefaultReader<Uint8Array>> {
   const resp = await fetch(url);
   if (!resp.ok) {
     throw new Error(`failed to get '${url}': ${resp.statusText}`);
@@ -226,10 +301,10 @@ async function downloadFile(url: string): Promise<ReadableStream<any>> {
   if (resp.body === null) {
     throw new Error(`no response body got for '${url}'`);
   }
-  return resp.body;
+  return resp.body.getReader();
 }
 
-export function importData(path: string): void {
+export async function importData(path: string): Promise<void> {
   const db = openDb(path, { readOnly: false });
 
   console.log("importData() started");
@@ -266,8 +341,11 @@ export function importData(path: string): void {
     ) WITHOUT ROWID, STRICT;
     CREATE INDEX impiantoindex ON prezzi(idImpianto);`);
 
-  const impianti = parseCsv(
-    downloadFile(impiantiUrl),
+  const insertImpiantoStmt = db.prepare(``);
+  const insertPrezzoStmt = db.prepare(``);
+
+  const impianti = (await parseCsv(
+    await urlReader(impiantiUrl),
     new Set([
       "idImpianto",
       "Gestore",
@@ -281,7 +359,7 @@ export function importData(path: string): void {
       "Longitudine",
     ]),
     normalizeImpianto,
-  ) as Impianto[];
+  )) as Impianto[];
 
   const impiantiIds: Set<number> = new Set();
   let nImpianti = impianti.length;
@@ -294,15 +372,16 @@ export function importData(path: string): void {
       nImpianti--;
       continue;
     }
-    txDb.insert("impianti", imp).execute();
+    // TODO: test what happens if there's an error
+    insertImpiantoStmt.run(imp);
     impiantiIds.add(imp.id);
   }
 
-  const prezzi = parseCsv(
-    downloadFile(prezziUrl),
+  const prezzi = (await parseCsv(
+    await urlReader(prezziUrl),
     new Set(["idImpianto", "descCarburante", "prezzo", "isSelf", "dtComu"]),
     normalizePrezzo,
-  ) as Prezzo[];
+  )) as Prezzo[];
 
   let removedPrices = 0;
   const impiantiConPrezzi: Set<number> = new Set();
@@ -314,7 +393,11 @@ export function importData(path: string): void {
       continue;
     }
 
-    txDb.insert("prezzi", pr).execute();
+    insertPrezzoStmt.run({
+      ...pr,
+      selfService: Number(pr.selfService),
+      data: Number(pr.data),
+    });
 
     if (!impiantiConPrezzi.has(pr.idImpianto)) {
       impiantiConPrezzi.add(pr.idImpianto);
