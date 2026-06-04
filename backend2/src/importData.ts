@@ -372,7 +372,6 @@ INSERT INTO prezzi (
       nImpianti--;
       continue;
     }
-    console.log(imp);
     insertImpiantoStmt.run(imp);
     impiantiIds.add(imp.id);
   }
@@ -393,7 +392,6 @@ INSERT INTO prezzi (
       continue;
     }
 
-    console.log(pr);
     insertPrezzoStmt.run({
       ...pr,
       selfService: Number(pr.selfService),
