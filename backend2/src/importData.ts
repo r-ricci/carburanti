@@ -397,14 +397,26 @@ INSERT INTO prezzi (
       `importData(): deleted ${childlessStations} stations without prices`,
     );
   }
-  // TODO: do more checks on db
-  // e. g.: duplicated coordinates
-  //  select imp1.id,imp2.id from impianti as imp1, impianti as imp2 where imp1.id < imp2.id and imp1.lat = imp2.lat and imp1.lon = imp2.lon;
+
+  const duplicatedStations = db
+    .prepare(
+      `\
+SELECT COUNT(*) AS dups
+  FROM impianti AS imp1, impianti AS imp2
+  WHERE imp1.id < imp2.id
+  AND (imp1.lat, imp1.lon) = (imp2.lat, imp2.lon);`,
+    )
+    .get()?.dups as number;
+  if (duplicatedStations > 0) {
+    console.warn(
+      `importData(): found ${duplicatedStations} stations with duplicated coordinates;`,
+    );
+  }
 
   console.info("importData(): populating spatialite points");
-  db.exec(`\
-SELECT InitSpatialMetadata();
-UPDATE impianti SET spatialite_point = MakePoint(lat, lon, 4326);`);
+  db.exec(
+    "SELECT InitSpatialMetadata(); UPDATE impianti SET spatialite_point = MakePoint(lat, lon, 4326);",
+  );
 
   const endTime: any = new Date();
   console.info(
