@@ -9,6 +9,7 @@ const prezziUrl = "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv";
 
 const rowSeparator: string = "\n";
 const columnSeparator: string = "|";
+const csvTimeZone = new luxon.IANAZone("Europe/Rome");
 
 const unixNow = luxon.DateTime.now().toUnixInteger();
 const maxPriceAge = 20 * 24 * 60 * 60;
@@ -87,16 +88,24 @@ class lineIterator {
   }
 }
 
+type ParseCsvResult = {
+  date: luxon.DateTime;
+  rows: number;
+};
+
 async function parseCsv<T>(
   dataStream: ReadableStreamDefaultReader,
   columnNames: Set<string>,
   normalize: (r: CsvRow) => T,
   insertFunc: (record: T) => void,
-): Promise<void> {
+): Promise<ParseCsvResult> {
   const lines = new lineIterator(dataStream, rowSeparator);
 
-  // discard date line
-  await lines.next();
+  const extractionDate = luxon.DateTime.fromFormat(
+    (await lines.next()).value,
+    "'Estrazione del 'yyyy-MM-dd",
+    { zone: csvTimeZone },
+  );
 
   const headerLine = await lines.next();
   if (headerLine.done) {
@@ -117,6 +126,7 @@ async function parseCsv<T>(
     );
   }
 
+  let nrows = 0;
   for await (let l of lines) {
     // in molte righe in mezzo ai valori ci sono stringhe
     // probabilmente inserite per errore che contengono
@@ -147,7 +157,11 @@ async function parseCsv<T>(
       console.warn(`importData(): ${e.message}; skipping line: ${l}`);
       continue;
     }
+
+    nrows++;
   }
+
+  return { date: extractionDate, rows: nrows };
 }
 
 function csvStripQuotes(s: string): string {
@@ -190,10 +204,9 @@ function csvNormBool(s: string): boolean {
   throw new CsvNormalizationError(`invalid boolean: ${s}`);
 }
 
-const pricesTimeZone = new luxon.IANAZone("Europe/Rome");
 function csvParseDate(s: string): number {
   return luxon.DateTime.fromFormat(s, "dd/MM/yyyy HH:mm:ss", {
-    zone: pricesTimeZone,
+    zone: csvTimeZone,
   }).toUnixInteger();
 }
 
@@ -325,7 +338,7 @@ INSERT INTO prezzi (
 );`);
 
   console.info("importData(): importing stations");
-  await parseCsv(
+  const impiantiInfo = await parseCsv(
     await urlReader(impiantiUrl),
     new Set([
       "idImpianto",
@@ -344,9 +357,12 @@ INSERT INTO prezzi (
       insertImpiantoStmt.run(imp);
     },
   );
+  console.info(
+    `importData(): imported ${impiantiInfo.rows} stations updated to ${impiantiInfo.date.toString()}`,
+  );
 
   console.info("importData(): importing prices");
-  await parseCsv(
+  const prezziInfo = await parseCsv(
     await urlReader(prezziUrl),
     new Set(["idImpianto", "descCarburante", "prezzo", "isSelf", "dtComu"]),
     normalizePrezzo,
@@ -356,6 +372,9 @@ INSERT INTO prezzi (
         selfService: Number(pr.selfService),
       });
     },
+  );
+  console.info(
+    `importData(): imported ${prezziInfo.rows} prices updated to ${prezziInfo.date.toString()}`,
   );
 
   const childlessStations = db
