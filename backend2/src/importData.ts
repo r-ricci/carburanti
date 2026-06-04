@@ -59,18 +59,17 @@ class lineIterator {
       // so restart the loop to check if there's a line or get more data
     }
 
-    await this.cleanup();
-
     // return the current partial as the last line,
     // but only the first time. subsequent calls return ""
 
     if (this.partial) {
+      await this.cleanup();
       const ret = this.partial;
       this.partial = "";
       return { done: false, value: ret };
-    } else {
-      return { done: true, value: "" };
     }
+
+    return { done: true, value: "" };
   }
 
   async return(_?: any): Promise<IteratorReturnResult<string>> {
