@@ -395,20 +395,18 @@ INSERT INTO prezzi (
     );
   }
 
-  // TODO: fix sql
-  //    select count(distinct imp2.id) from impianti as imp1, impianti as imp2 where imp1.id < imp2.id and imp1.lat = imp2.lat and imp1.lon = imp2.lon;
-  const duplicatedStations = db
+  const duplicatedCoords = db
     .prepare(
       `\
-SELECT COUNT(*) AS dups
+SELECT COUNT(DISTINCT imp1.id) AS dups
   FROM impianti AS imp1, impianti AS imp2
   WHERE imp1.id < imp2.id
   AND (imp1.lat, imp1.lon) = (imp2.lat, imp2.lon);`,
     )
     .get()?.dups as number;
-  if (duplicatedStations > 0) {
+  if (duplicatedCoords > 0) {
     console.warn(
-      `importData(): found ${duplicatedStations} stations with duplicated coordinates;`,
+      `importData(): found ${duplicatedCoords} stations with non-unique coordinates (either duplicates or using the generic city's coordinates);`,
     );
   }
 
