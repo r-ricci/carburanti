@@ -377,6 +377,12 @@ INSERT INTO prezzi (
     `importData(): imported ${prezziInfo.rows} prices updated to ${prezziInfo.date.toString()}`,
   );
 
+  if (!impiantiInfo.date.equals(prezziInfo.date)) {
+    throw new Error(
+      `importData(): csv files extraction time mismatch: ${impiantiInfo.date.toString()} != ${prezziInfo.date.toString()}`,
+    );
+  }
+
   const childlessStations = db
     .prepare(
       "DELETE FROM impianti WHERE id NOT IN (SELECT idImpianto FROM prezzi);",
