@@ -121,7 +121,6 @@ async function parseCsv(
       .replaceAll(" | BENZINA.IT", "");
 
     const fields = l.split(columnSeparator);
-    console.log(fields);
 
     if (header.length !== fields.length) {
       console.warn(
@@ -167,16 +166,27 @@ function csvStripQuotes(s: string): string {
 }
 
 function csvNormIntNotNull(s: string): number {
-  const n = Number.parseInt(s);
-  if (Number.isNaN(n)) {
+  const n = Number(s);
+  if (s === "" || Number.isNaN(n) || !Number.isInteger(n)) {
     throw new CsvNormalizationError(`invalid integer: ${s}`);
   }
   return n;
 }
 
-function csvNormFloat(s: string): number {
-  const n = Number.parseFloat(s);
+function csvNormFloat(s: string): number | null {
+  if (s === "") {
+    return null;
+  }
+  const n = Number(s);
   if (Number.isNaN(n)) {
+    return null;
+  }
+  return n;
+}
+
+function csvNormFloatNotNull(s: string): number {
+  const n = csvNormFloat(s);
+  if (n === null) {
     throw new CsvNormalizationError(`invalid float: ${s}`);
   }
   return n;
@@ -244,14 +254,18 @@ function normalizeImpianto(row: CsvRow): Impianto {
     throw new CsvNormalizationError(`invalid type: ${tipo}`);
   }
 
-  const lat: number = csvNormFloat(row.Latitudine as string);
-  if (lat < -90 || lat > 90 || !lat) {
-    throw new CsvNormalizationError(`invalid latitude: ${lat}`);
+  const lat = csvNormFloat(row.Latitudine as string);
+  if (lat !== null) {
+    if (lat < -90 || lat > 90 || !lat) {
+      throw new CsvNormalizationError(`invalid latitude: ${lat}`);
+    }
   }
 
-  const lon: number = csvNormFloat(row.Longitudine as string);
-  if (lon <= -180 || lon > 180 || !lon) {
-    throw new CsvNormalizationError(`invalid longitude: ${lat}`);
+  const lon = csvNormFloat(row.Longitudine as string);
+  if (lon !== null) {
+    if (lon <= -180 || lon > 180 || !lon) {
+      throw new CsvNormalizationError(`invalid longitude: ${lat}`);
+    }
   }
 
   if (!row.Bandiera) {
@@ -275,7 +289,7 @@ function normalizeImpianto(row: CsvRow): Impianto {
 }
 
 function normalizePrezzo(row: CsvRow): Prezzo {
-  const prezzo: number = csvNormFloat(row.prezzo as string);
+  const prezzo: number = csvNormFloatNotNull(row.prezzo as string);
   if (prezzo <= 0) {
     throw new CsvNormalizationError(`invalid price: ${prezzo}`);
   }
@@ -312,36 +326,47 @@ export async function importData(path: string): Promise<void> {
   db.exec("BEGIN TRANSACTION;");
 
   db.exec(`\
-            DROP TABLE IF EXISTS prezzi;
-    DROP TABLE IF EXISTS impianti;
+DROP TABLE IF EXISTS prezzi;
+DROP TABLE IF EXISTS impianti;
 
-    CREATE TABLE impianti (
-      id INTEGER PRIMARY KEY,
-      gestore TEXT NOT NULL,
-      bandiera TEXT NOT NULL,
-      tipoImpianto TEXT NOT NULL CHECK (tipoImpianto IN ('stradale', 'autostradale')),
-      nomeImpianto TEXT NOT NULL,
-      indirizzo TEXT NOT NULL,
-      comune TEXT NOT NULL,
-      provincia TEXT NOT NULL,
-      lat REAL,
-      lon REAL,
-      UNIQUE (lat, lon)
-    ) STRICT;
+CREATE TABLE impianti (
+  id INTEGER PRIMARY KEY,
+  gestore TEXT NOT NULL,
+  bandiera TEXT NOT NULL,
+  tipoImpianto TEXT NOT NULL CHECK (tipoImpianto IN ('stradale', 'autostradale')),
+  nomeImpianto TEXT NOT NULL,
+  indirizzo TEXT NOT NULL,
+  comune TEXT NOT NULL,
+  provincia TEXT NOT NULL,
+  lat REAL,
+  lon REAL,
+  UNIQUE (lat, lon)
+) STRICT;
 
-    CREATE TABLE prezzi (
-      idImpianto INTEGER REFERENCES impianti,
-      descCarburante TEXT NOT NULL,
-      tipoCarburante TEXT NOT NULL CHECK (tipoCarburante IN ('benzina', 'gasolio', 'hvo', 'metano', 'gpl')),
-      prezzo INTEGER NOT NULL,
-      selfService INTEGER NOT NULL CHECK (selfService IN (0, 1)),
-      data INTEGER NOT NULL,
-      PRIMARY KEY (idImpianto, descCarburante, selfService)
-    ) WITHOUT ROWID, STRICT;
-    CREATE INDEX impiantoindex ON prezzi(idImpianto);`);
+CREATE TABLE prezzi (
+  idImpianto INTEGER REFERENCES impianti,
+  descCarburante TEXT NOT NULL,
+  tipoCarburante TEXT NOT NULL CHECK (tipoCarburante IN ('benzina', 'gasolio', 'hvo', 'metano', 'gpl')),
+  prezzo INTEGER NOT NULL,
+  selfService INTEGER NOT NULL CHECK (selfService IN (0, 1)),
+  data INTEGER NOT NULL,
+  PRIMARY KEY (idImpianto, descCarburante, selfService)
+) WITHOUT ROWID, STRICT;
+CREATE INDEX impiantoindex ON prezzi(idImpianto);`);
 
-  const insertImpiantoStmt = db.prepare(``);
-  const insertPrezzoStmt = db.prepare(``);
+  const insertImpiantoStmt = db.prepare(`\
+INSERT INTO impianti (
+  id, gestore, bandiera, tipoImpianto, nomeImpianto, indirizzo, comune, provincia, lat, lon
+) VALUES (
+  :id, :gestore, :bandiera, :tipoImpianto, :nomeImpianto, :indirizzo, :comune, :provincia, :lat, :lon
+);`);
+
+  const insertPrezzoStmt = db.prepare(`\
+INSERT INTO prezzi (
+  idImpianto, descCarburante, tipoCarburante, prezzo, selfService, data
+) VALUES (
+  :idImpianto, :descCarburante, :tipoCarburante, :prezzo, :selfService, :data
+);`);
 
   const impianti = (await parseCsv(
     await urlReader(impiantiUrl),
@@ -371,7 +396,7 @@ export async function importData(path: string): Promise<void> {
       nImpianti--;
       continue;
     }
-    // TODO: test what happens if there's an error
+    console.log(imp);
     insertImpiantoStmt.run(imp);
     impiantiIds.add(imp.id);
   }
@@ -392,6 +417,7 @@ export async function importData(path: string): Promise<void> {
       continue;
     }
 
+    console.log(pr);
     insertPrezzoStmt.run({
       ...pr,
       selfService: Number(pr.selfService),
