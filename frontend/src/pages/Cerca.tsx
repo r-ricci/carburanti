@@ -24,6 +24,7 @@ import {
   type NominatimResult,
   addressToCoords,
   coordsToAddress,
+  railwayWakeUp,
 } from "../services/content.service";
 
 /// <reference path="../types/types.d.ts" />
@@ -126,6 +127,7 @@ const Cerca: React.FC = () => {
 
   useEffect(() => {
     getPosition();
+    railwayWakeUp();
   }, []);
 
   function Filtri() {

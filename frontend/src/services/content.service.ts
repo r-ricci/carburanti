@@ -79,9 +79,16 @@ async function coordsToAddress(
   }
 }
 
+async function railwayWakeUp(): Promise<void> {
+  try {
+    await CapacitorHttp.get({ url: apiUrl });
+  } catch {}
+}
+
 export {
   pricesEndpoint,
   type NominatimResult,
   addressToCoords,
   coordsToAddress,
+  railwayWakeUp,
 };
