@@ -8,6 +8,9 @@ const prezziUrl = "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv";
 const rowSeparator: string = "\n";
 const columnSeparator: string = "|";
 
+const unixNow = dateToUnix(new Date());
+const maxPriceAge = 20 * 24 * 60 * 60;
+
 type CsvRow = { [key: string]: string };
 class CsvNormalizationError extends Error {}
 
@@ -145,6 +148,10 @@ async function parseCsv<T>(
   }
 }
 
+function dateToUnix(d: Date) {
+  return Math.floor(d.getTime() / 1000);
+}
+
 function csvStripQuotes(s: string): string {
   if (s.length < 2) {
     return s;
@@ -264,13 +271,18 @@ function normalizePrezzo(row: CsvRow): Prezzo {
     throw new CsvNormalizationError(`invalid price: ${row.prezzo}`);
   }
 
+  const data = csvParseDate(row.dtComu as string);
+  if (unixNow - dateToUnix(data) > maxPriceAge) {
+    throw new Error(`price date is too old: ${data}`);
+  }
+
   return {
     idImpianto: csvNormIntNotNull(row.idImpianto as string),
     descCarburante: row.descCarburante as string,
     tipoCarburante: getTipoCarburante(row.descCarburante as string),
     prezzo: prezzo,
     selfService: csvNormBool(row.isSelf as string),
-    data: csvParseDate(row.dtComu as string),
+    data: data,
   };
 }
 
@@ -370,7 +382,7 @@ INSERT INTO prezzi (
         ...pr,
         prezzo: Math.round(pr.prezzo * 1000),
         selfService: Number(pr.selfService),
-        data: Math.round(pr.data.getTime() / 1000),
+        data: dateToUnix(pr.data),
       });
     },
   );
