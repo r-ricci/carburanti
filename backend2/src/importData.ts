@@ -314,7 +314,8 @@ CREATE TABLE impianti (
   comune TEXT NOT NULL,
   provincia TEXT NOT NULL,
   lat REAL,
-  lon REAL--,
+  lon REAL,
+  spatialite_point BLOB
   --UNIQUE (lat, lon)
 ) STRICT;
 
