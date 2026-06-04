@@ -184,14 +184,6 @@ function csvNormFloat(s: string): number | null {
   return n;
 }
 
-function csvNormFloatNotNull(s: string): number {
-  const n = csvNormFloat(s);
-  if (n === null) {
-    throw new CsvNormalizationError(`invalid float: ${s}`);
-  }
-  return n;
-}
-
 function csvNormBool(s: string): boolean {
   if (s === "0") {
     return false;
@@ -254,45 +246,28 @@ function normalizeImpianto(row: CsvRow): Impianto {
     throw new CsvNormalizationError(`invalid type: ${tipo}`);
   }
 
-  const lat = csvNormFloat(row.Latitudine as string);
-  if (lat !== null) {
-    if (lat < -90 || lat > 90 || !lat) {
-      throw new CsvNormalizationError(`invalid latitude: ${lat}`);
-    }
-  }
-
-  const lon = csvNormFloat(row.Longitudine as string);
-  if (lon !== null) {
-    if (lon <= -180 || lon > 180 || !lon) {
-      throw new CsvNormalizationError(`invalid longitude: ${lat}`);
-    }
-  }
-
-  if (!row.Bandiera) {
-    throw new CsvNormalizationError("emtpy flag");
-  }
-
   const ret: Impianto = {
     id: csvNormIntNotNull(row.idImpianto as string),
     gestore: row.Gestore as string,
-    bandiera: row.Bandiera,
+    bandiera: row.Bandiera as string,
     tipoImpianto: tipo,
     nomeImpianto: row["Nome Impianto"] as string,
     indirizzo: row.Indirizzo as string,
     comune: row.Comune as string,
     provincia: row.Provincia as string,
-    lat: lat,
-    lon: lon,
+    lat: csvNormFloat(row.Latitudine as string),
+    lon: csvNormFloat(row.Longitudine as string),
   };
 
   return ret;
 }
 
 function normalizePrezzo(row: CsvRow): Prezzo {
-  const prezzo: number = csvNormFloatNotNull(row.prezzo as string);
-  if (prezzo <= 0) {
-    throw new CsvNormalizationError(`invalid price: ${prezzo}`);
+  let prezzo = csvNormFloat(row.prezzo as string);
+  if (prezzo === null || prezzo <= 0) {
+    throw new CsvNormalizationError(`invalid price: ${row.prezzo}`);
   }
+  prezzo = Math.round(prezzo * 1000);
 
   return {
     idImpianto: csvNormIntNotNull(row.idImpianto as string),
@@ -339,8 +314,8 @@ CREATE TABLE impianti (
   comune TEXT NOT NULL,
   provincia TEXT NOT NULL,
   lat REAL,
-  lon REAL,
-  UNIQUE (lat, lon)
+  lon REAL--,
+  --UNIQUE (lat, lon)
 ) STRICT;
 
 CREATE TABLE prezzi (
