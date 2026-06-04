@@ -375,8 +375,18 @@ INSERT INTO prezzi (
     },
   );
 
-  // TODO: do various checks on db
-  // e. g.: stations with no prices
+  const childlessStations = db
+    .prepare(
+      "DELETE FROM impianti WHERE id NOT IN (SELECT idImpianto FROM prezzi);",
+    )
+    .run().changes;
+  if (childlessStations > 0) {
+    console.info(
+      `importData(): deleted ${childlessStations} stations without prices`,
+    );
+  }
+  // TODO: do more checks on db
+  // e. g.: duplicated coordinates
   //  select imp1.id,imp2.id from impianti as imp1, impianti as imp2 where imp1.id < imp2.id and imp1.lat = imp2.lat and imp1.lon = imp2.lon;
 
   console.info("importData(): populating spatialite points");
