@@ -394,6 +394,5 @@ UPDATE impianti SET spatialite_point = MakePoint(lat, lon, 4326);`);
   );
 
   db.exec("COMMIT TRANSACTION; VACUUM;");
-
   db.close();
 }
