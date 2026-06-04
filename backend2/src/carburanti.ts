@@ -17,7 +17,7 @@ export type Prezzo = {
   idImpianto: number;
   descCarburante: string;
   tipoCarburante: TipoCarburante;
-  prezzo: number; // millieuro, integer
+  prezzo: number;
   selfService: boolean;
   data: Date;
 };

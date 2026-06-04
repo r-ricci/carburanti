@@ -262,11 +262,10 @@ function normalizeImpianto(row: CsvRow): Impianto {
 }
 
 function normalizePrezzo(row: CsvRow): Prezzo {
-  let prezzo = csvNormFloat(row.prezzo as string);
+  const prezzo = csvNormFloat(row.prezzo as string);
   if (prezzo === null || prezzo <= 0) {
     throw new CsvNormalizationError(`invalid price: ${row.prezzo}`);
   }
-  prezzo = Math.round(prezzo * 1000);
 
   return {
     idImpianto: csvNormIntNotNull(row.idImpianto as string),
@@ -322,9 +321,9 @@ CREATE TABLE prezzi (
   idImpianto INTEGER REFERENCES impianti,
   descCarburante TEXT NOT NULL,
   tipoCarburante TEXT NOT NULL CHECK (tipoCarburante IN ('benzina', 'gasolio', 'hvo', 'metano', 'gpl')),
-  prezzo INTEGER NOT NULL,
+  prezzo INTEGER NOT NULL, --millieuro
   selfService INTEGER NOT NULL CHECK (selfService IN (0, 1)),
-  data INTEGER NOT NULL,
+  data INTEGER NOT NULL, --unix time, in seconds
   PRIMARY KEY (idImpianto, descCarburante, selfService)
 ) WITHOUT ROWID, STRICT;
 CREATE INDEX impiantoindex ON prezzi(idImpianto);`);
@@ -372,8 +371,9 @@ INSERT INTO prezzi (
     (pr) => {
       insertPrezzoStmt.run({
         ...pr,
+        prezzo: Math.round(pr.prezzo * 1000),
         selfService: Number(pr.selfService),
-        data: Number(pr.data),
+        data: Math.round(pr.data.getTime() / 1000),
       });
     },
   );
