@@ -400,6 +400,8 @@ INSERT INTO prezzi (
     );
   }
 
+  // TODO: fix sql
+  //    select count(distinct imp2.id) from impianti as imp1, impianti as imp2 where imp1.id < imp2.id and imp1.lat = imp2.lat and imp1.lon = imp2.lon;
   const duplicatedStations = db
     .prepare(
       `\
