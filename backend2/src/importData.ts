@@ -379,6 +379,10 @@ INSERT INTO prezzi (
     },
   );
 
+  // TODO: do various checks on db
+  // e. g.: stations with no prices
+  //  select imp1.id,imp2.id from impianti as imp1, impianti as imp2 where imp1.id < imp2.id and imp1.lat = imp2.lat and imp1.lon = imp2.lon;
+
   console.info("importData(): populating spatialite points");
   db.exec(`\
 SELECT InitSpatialMetadata();
