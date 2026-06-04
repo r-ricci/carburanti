@@ -192,6 +192,7 @@ function csvNormBool(s: string): boolean {
   throw new CsvNormalizationError(`invalid boolean: ${s}`);
 }
 
+// TODO: use external library? moment?
 /* BUG: `new Date()` usa sempre il fuso orario del computer, non è possibile specificarne uno diverso.
  *  il file csv non specifica il fuso orario, usa quello italiano in quella data (UTC+1 d'inverno, UTC+2 d'estate).
  *  per ottenere valori corretti, questo programma deve essere eseguito su un computer con fuso orario italiano */
