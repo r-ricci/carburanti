@@ -14,7 +14,7 @@ const db = openDb(dbPath);
 //       maybe write extraction times to db
 await importData(dbPath);
 
-server.get("/api/collections/prezzi/query", (req, res) => {
+server.get("/api/v1/prices", (req, res) => {
   res.status(501).end();
 });
 
