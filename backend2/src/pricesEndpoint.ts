@@ -132,6 +132,7 @@ function validateRequest(params: typeof express.request.query): QueryArgsType {
   return args;
 }
 
+// TODO only select actually required columns
 function buildQuery(args: QueryArgsType): string {
   let query = "SELECT prezzi.*, impianti.*";
 
@@ -182,6 +183,14 @@ export function pricesEndpoint(
     const args = validateRequest(req.query);
 
     const results = db.prepare(buildQuery(args)).iterate();
+    try {
+      for (const row of results) {
+      }
+    } finally {
+      if (results.return !== undefined) {
+        results.return();
+      }
+    }
 
     res.status(501).end();
   } catch (err: any) {
@@ -189,7 +198,7 @@ export function pricesEndpoint(
       res.status(400);
     } else {
       console.error(
-        `error while handling ${req.method} ${req.originalUrl}: ${err.message}`,
+        `error while handling ${req.method} ${req.originalUrl}: ${err.message}\n${err.stack}`,
       );
       res.status(500);
     }
