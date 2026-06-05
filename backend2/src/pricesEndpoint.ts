@@ -66,7 +66,7 @@ function validateRequest(params: typeof express.request.query): QueryArgsType {
         if (Number.isNaN(n) || n < 0) {
           throw new ErrBadReq(`raggio non valido: ${v}`);
         }
-        args[k] = n * 1000;
+        args[k] = n;
         break;
       }
 
@@ -122,7 +122,7 @@ SELECT
 
   if (args.lat !== null && args.lon !== null) {
     query +=
-      ", Distance((SELECT MakePoint(:lat, :lon, 4326)), impianti.spatialite_point) AS distanza";
+      ", Distance(MakePoint(:lat, :lon, 4326), impianti.spatialite_point)*100 AS distanza";
   }
 
   query += "\nFROM prezzi, impianti WHERE prezzi.idImpianto = impianti.id";
@@ -141,7 +141,7 @@ SELECT
 
   if (args.raggio !== null) {
     query +=
-      "\nAND PtDistWithin((SELECT MakePoint(:lat, :lon, 4326)), impianti.spatialite_point, :raggio, TRUE)";
+      "\nAND PtDistWithin(MakePoint(:lat, :lon, 4326), impianti.spatialite_point, :raggio * 1000, TRUE)";
   }
 
   if (args.maxAge !== null) {
