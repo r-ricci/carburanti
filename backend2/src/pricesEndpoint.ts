@@ -178,15 +178,16 @@ export function pricesEndpoint(
 
     const results = db.prepare(buildQuery(args)).iterate();
 
-    res.status(501);
-  } catch (err) {
+    res.status(501).end();
+  } catch (err: any) {
     if (err instanceof ErrBadReq) {
       res.status(400);
     } else {
-      console.error(err);
+      console.error(
+        `error while handling ${req.method} ${req.originalUrl}: ${err.message}`,
+      );
       res.status(500);
     }
-  } finally {
-    res.end();
+    res.json({ errore: err.message });
   }
 }
