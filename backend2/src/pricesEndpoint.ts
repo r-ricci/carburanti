@@ -1,5 +1,6 @@
-import sqlite from "node:sqlite";
 import * as express from "express";
+
+import sqlite from "node:sqlite";
 
 import type {
   Impianto,
