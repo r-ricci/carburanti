@@ -132,9 +132,11 @@ function validateRequest(params: typeof express.request.query): QueryArgsType {
   return args;
 }
 
-// TODO only select actually required columns
 function buildQuery(args: QueryArgsType): string {
-  let query = "SELECT prezzi.*, impianti.*";
+  let query = `\
+SELECT
+  descCarburante, tipoCarburante, prezzo, selfService, data,
+  gestore, bandiera, tipoImpianto, nomeImpianto, indirizzo, comune, provincia, lat, lon`;
 
   if (args.lat !== null && args.lon !== null) {
     query +=
@@ -185,6 +187,7 @@ export function pricesEndpoint(
     const results = db.prepare(buildQuery(args)).iterate();
     try {
       for (const row of results) {
+        console.log(row);
       }
     } finally {
       if (results.return !== undefined) {
