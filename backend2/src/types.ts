@@ -21,3 +21,13 @@ export type Prezzo = {
   selfService: boolean;
   data: number; // unix time in seconds, integer
 };
+
+export type QueryArgsType = {
+  tipoCarburante: TipoCarburante | null;
+  tipoImpianto: TipoImpianto | null;
+  selfService: 0 | 1 | null;
+  lat: number | null;
+  lon: number | null;
+  raggio: number | null;
+  maxAge: number | null;
+};

@@ -2,17 +2,7 @@ import * as express from "express";
 
 import sqlite from "node:sqlite";
 
-import type { TipoCarburante, TipoImpianto } from "./carburanti.js";
-
-type QueryArgsType = {
-  tipoCarburante: TipoCarburante | null;
-  tipoImpianto: TipoImpianto | null;
-  selfService: 0 | 1 | null;
-  lat: number | null;
-  lon: number | null;
-  raggio: number | null;
-  maxAge: number | null;
-};
+import type { QueryArgsType } from "./types.js";
 
 class ErrBadReq extends Error {}
 class ErrServErr extends Error {}

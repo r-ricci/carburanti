@@ -1,7 +1,7 @@
 import * as luxon from "luxon";
 
 import { openSpatialiteDb } from "./dbutils.js";
-import type { Impianto, Prezzo, TipoCarburante } from "./carburanti.js";
+import type { Impianto, Prezzo, TipoCarburante } from "./types.js";
 
 const impiantiUrl =
   "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv";
