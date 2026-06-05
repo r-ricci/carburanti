@@ -19,7 +19,7 @@ type QueryArgsType = {
 };
 
 type ResultType = Omit<Prezzo, "idImpianto"> & { impianto: Impianto } & {
-  distanza: number;
+  distanza: number | null;
 };
 
 class ErrBadReq extends Error {}
@@ -112,7 +112,41 @@ function validateRequest(params: typeof express.request.query): QueryArgsType {
     }
   }
 
+  if (
+    (args.lat !== null && args.lon === null) ||
+    (args.lat === null && args.lon !== null)
+  ) {
+    throw new ErrBadReq(
+      "tutte o nessuna tra lat e lon devono essere specificate",
+    );
+  }
+
+  if (args.raggio !== null) {
+    if (args.lat === null || args.lon === null) {
+      throw new ErrBadReq(
+        "se raggio è specifiato, devono esserlo anche lat e lon",
+      );
+    }
+  }
+
   return args;
+}
+
+function buildQuery(args: QueryArgsType): string {
+  let query = "SELECT prezzi.*, impianti.*";
+
+  if (args.lat !== null && args.lon !== null) {
+    query +=
+      ", Distance((SELECT MakePoint({:lat}, {:lon}, 4326)), impianti.spatialite_point) AS distanza";
+  }
+
+  query += "FROM prezzi, impianti WHERE prezzi.idImpianto = impianti.id";
+
+  if (args.tipoCarburante !== null) {
+    query += "";
+  }
+
+  return query + ";";
 }
 
 export function pricesEndpoint(
@@ -120,5 +154,18 @@ export function pricesEndpoint(
   req: express.Request,
   res: express.Response,
 ): void {
-  res.status(501).end();
+  try {
+    const args = validateRequest(req.query);
+
+    const query = buildQuery(args);
+  } catch (err) {
+    if (err instanceof ErrBadReq) {
+      res.status(400);
+    } else {
+      console.error(err);
+      res.status(500);
+    }
+  } finally {
+    res.end();
+  }
 }
