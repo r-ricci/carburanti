@@ -3,10 +3,7 @@
   "version": "0.1.0",
   "description": "",
   "main": "index.js",
-  "scripts": {
-    "build": "tsc",
-    "run": "pnpm run build && node ./dist/index.js"
-  },
+  "scripts": {},
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
