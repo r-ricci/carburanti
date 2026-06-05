@@ -8,36 +8,46 @@ import type {
   TipoImpianto,
 } from "./carburanti.js";
 
-const defaultMaxPriceAge = 20 * 24 * 60 * 60;
-
 type QueryArgsType = {
-  tipoCarburante: TipoCarburante;
-  tipoImpianto: TipoImpianto;
-  selfService: 0 | 1 | 2;
-  lat: number;
-  lon: number;
-  raggio: number;
-  dataMin: number;
+  tipoCarburante: TipoCarburante | null;
+  tipoImpianto: TipoImpianto | null;
+  selfService: 0 | 1 | null;
+  lat: number | null;
+  lon: number | null;
+  raggio: number | null;
+  maxAge: number | null;
 };
 
-type ResultType = Omit<Prezzo, "data" | "idImpianto"> & { data: string } & {
+type ResultType = Omit<Prezzo, "idImpianto"> & { impianto: Impianto } & {
   distanza: number;
-} & Omit<Impianto, "id">;
+};
 
 class ErrBadReq extends Error {}
+class ErrServErr extends Error {}
 
-function validateRequest(params: any): QueryArgsType {
+function validateRequest(params: typeof express.request.query): QueryArgsType {
   const args: QueryArgsType = {
-    tipoCarburante: "benzina",
-    tipoImpianto: "stradale",
-    selfService: 2,
-    lat: 42.6,
-    lon: 12.7,
-    raggio: 20 * 1000,
-    dataMin: 0,
+    tipoCarburante: null,
+    tipoImpianto: null,
+    selfService: null,
+    lat: null,
+    lon: null,
+    raggio: null,
+    maxAge: null,
   };
 
   for (const [k, v] of Object.entries(params ?? {})) {
+    if (typeof v !== "string") {
+      throw new ErrServErr(
+        `type of value of parameter ${k} not recognized: ${typeof v}`,
+      );
+    }
+
+    if (v === "" && Object.keys(args).includes(k)) {
+      args[k as keyof typeof args] = null;
+      continue;
+    }
+
     switch (k) {
       case "tipoCarburante":
         if (
@@ -60,42 +70,46 @@ function validateRequest(params: any): QueryArgsType {
         break;
 
       case "selfService":
-        if (v === "0" || v === "1" || v === "2") {
-          args[k] = Number(v) as 0 | 1 | 2;
+        if (v.toLowerCase() === "false") {
+          args[k] = 0;
+        } else if (v.toLowerCase() === "true") {
+          args[k] = 1;
         } else {
           throw new ErrBadReq(`selfService non valido: ${v}`);
         }
         break;
 
-      case "raggio":
-        args[k] = Number(v) * 1000;
-        if (Number.isNaN(args[k])) {
+      case "raggio": {
+        const n = Number(v);
+        if (Number.isNaN(n) || n < 0) {
           throw new ErrBadReq(`raggio non valido: ${v}`);
         }
+        args[k] = n;
         break;
+      }
 
       case "lat":
-      case "lon":
-        args[k] = Number(v);
-        if (Number.isNaN(args[k])) {
+      case "lon": {
+        const n = Number(v);
+        if (Number.isNaN(n)) {
           throw new ErrBadReq(`${k} non valida: ${v}`);
         }
+        args[k] = n;
         break;
+      }
 
-      case "dataMin":
-        args[k] = Number(v);
-        if (Number.isNaN(args[k]) || !Number.isInteger(args[k])) {
-          throw new ErrBadReq(`${k} non valida: ${v}`);
+      case "maxAge": {
+        const n = Number(v);
+        if (Number.isNaN(n) || !Number.isInteger(n) || n < 0) {
+          throw new ErrBadReq(`maxAge non valida: ${v}`);
         }
+        args[k] = n;
         break;
+      }
 
       default:
         throw new ErrBadReq(`parametro sconosciuto: ${k}`);
     }
-  }
-
-  if (args.dataMin === 0) {
-    args.dataMin = Math.floor(Date.now() * 1000) - defaultMaxPriceAge;
   }
 
   return args;
