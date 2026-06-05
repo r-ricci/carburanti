@@ -156,14 +156,19 @@ function buildQuery(args: QueryArgsType): string {
 
   if (args.raggio !== null) {
     query +=
-      "\nAND PtDistWithin((SELECT MakePoint(:lat, :lon, 4326)), impianti.spatialite_point, {:raggio}, TRUE)";
+      "\nAND PtDistWithin((SELECT MakePoint(:lat, :lon, 4326)), impianti.spatialite_point, :raggio, TRUE)";
   }
 
   if (args.maxAge !== null) {
     query += "\nAND prezzi.data > (unixepoch() - :maxAge)";
   }
 
-  query += "\nORDER BY prezzi.prezzo ASC, distanza ASC;";
+  query += "\nORDER BY prezzi.prezzo ASC";
+  if (args.lat !== null && args.lon !== null) {
+    query += ", distanza ASC";
+  }
+
+  query += ";";
 
   return query;
 }
