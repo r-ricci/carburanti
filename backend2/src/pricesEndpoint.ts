@@ -175,8 +175,7 @@ export function pricesEndpoint(
 ): void {
   try {
     const args = validateRequest(req.query);
-
-    const results = db.prepare(buildQuery(args)).iterate();
+    const results = db.prepare(buildQuery(args)).iterate(args);
     try {
       res.setHeader("Content-Type", "application/json");
       res.write('{"data":[');
