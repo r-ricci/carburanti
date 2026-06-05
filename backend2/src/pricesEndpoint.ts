@@ -66,7 +66,7 @@ function validateRequest(params: typeof express.request.query): QueryArgsType {
         if (Number.isNaN(n) || n < 0) {
           throw new ErrBadReq(`raggio non valido: ${v}`);
         }
-        args[k] = n;
+        args[k] = n * 1000;
         break;
       }
 
