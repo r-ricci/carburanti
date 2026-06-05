@@ -11,9 +11,6 @@ const rowSeparator: string = "\n";
 const columnSeparator: string = "|";
 const csvTimeZone = new luxon.IANAZone("Europe/Rome");
 
-const unixNow = luxon.DateTime.now().toUnixInteger();
-const maxPriceAge = 20 * 24 * 60 * 60;
-
 type CsvRow = { [key: string]: string };
 class CsvNormalizationError extends Error {}
 
@@ -257,18 +254,13 @@ function normalizePrezzo(row: CsvRow): Prezzo {
   }
   prezzo = Math.round(prezzo * 1000);
 
-  const data = csvParseDate(row.dtComu as string);
-  if (unixNow - data > maxPriceAge) {
-    throw new CsvNormalizationError(`price date is too old`);
-  }
-
   return {
     idImpianto: csvNormIntNotNull(row.idImpianto as string),
     descCarburante: row.descCarburante as string,
     tipoCarburante: getTipoCarburante(row.descCarburante as string),
     prezzo: prezzo,
     selfService: csvNormBool(row.isSelf as string),
-    data: data,
+    data: csvParseDate(row.dtComu as string),
   };
 }
 
