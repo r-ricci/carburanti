@@ -1,6 +1,6 @@
 import sqlite from "node:sqlite";
 
-export function openDb(
+export function openSpatialiteDb(
   path: string,
   options?: sqlite.DatabaseSyncOptions,
 ): sqlite.DatabaseSync {

@@ -1,6 +1,6 @@
 import * as luxon from "luxon";
 
-import { openDb } from "./dbutils.js";
+import { openSpatialiteDb } from "./dbutils.js";
 import type { Impianto, Prezzo, TipoCarburante } from "./carburanti.js";
 
 const impiantiUrl =
@@ -278,7 +278,7 @@ async function urlReader(
 }
 
 export async function importData(path: string): Promise<void> {
-  const db = openDb(path, { readOnly: false });
+  const db = openSpatialiteDb(path, { readOnly: false });
 
   console.log("importData(): started");
   const startTime: any = new Date();
