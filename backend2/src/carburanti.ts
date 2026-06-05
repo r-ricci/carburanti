@@ -21,16 +21,3 @@ export type Prezzo = {
   selfService: boolean;
   data: number; // unix time in seconds, integer
 };
-
-export type QueryArgsType = {
-  tipoCarburante: TipoCarburante;
-  tipoImpianto: TipoImpianto;
-  selfService: 0 | 1 | 2;
-  lat: number;
-  lon: number;
-  raggio: number;
-};
-
-export type ResultType = Omit<Prezzo, "data" | "idImpianto"> & {
-  data: string;
-} & { distanza: number } & Omit<Impianto, "id">;
