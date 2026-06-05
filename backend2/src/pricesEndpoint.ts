@@ -137,16 +137,35 @@ function buildQuery(args: QueryArgsType): string {
 
   if (args.lat !== null && args.lon !== null) {
     query +=
-      ", Distance((SELECT MakePoint({:lat}, {:lon}, 4326)), impianti.spatialite_point) AS distanza";
+      ", Distance((SELECT MakePoint(:lat, :lon, 4326)), impianti.spatialite_point) AS distanza";
   }
 
-  query += "FROM prezzi, impianti WHERE prezzi.idImpianto = impianti.id";
+  query += "\nFROM prezzi, impianti WHERE prezzi.idImpianto = impianti.id";
 
   if (args.tipoCarburante !== null) {
-    query += "";
+    query += "\nAND prezzi.tipoCarburante = :tipoCarburante";
   }
 
-  return query + ";";
+  if (args.tipoImpianto !== null) {
+    query += "\nAND impianti.tipoImpianto = :tipoImpianto";
+  }
+
+  if (args.selfService !== null) {
+    query += "\nAND prezzi.selfService = :selfService";
+  }
+
+  if (args.raggio !== null) {
+    query +=
+      "\nAND PtDistWithin((SELECT MakePoint(:lat, :lon, 4326)), impianti.spatialite_point, {:raggio}, TRUE)";
+  }
+
+  if (args.maxAge !== null) {
+    query += "\nAND prezzi.data > (unixepoch() - :maxAge)";
+  }
+
+  query += "\nORDER BY prezzi.prezzo ASC, distanza ASC;";
+
+  return query;
 }
 
 export function pricesEndpoint(
@@ -157,7 +176,9 @@ export function pricesEndpoint(
   try {
     const args = validateRequest(req.query);
 
-    const query = buildQuery(args);
+    const results = db.prepare(buildQuery(args)).iterate();
+
+    res.status(501);
   } catch (err) {
     if (err instanceof ErrBadReq) {
       res.status(400);
