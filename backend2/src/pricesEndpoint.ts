@@ -2,12 +2,7 @@ import * as express from "express";
 
 import sqlite from "node:sqlite";
 
-import type {
-  Impianto,
-  Prezzo,
-  TipoCarburante,
-  TipoImpianto,
-} from "./carburanti.js";
+import type { TipoCarburante, TipoImpianto } from "./carburanti.js";
 
 type QueryArgsType = {
   tipoCarburante: TipoCarburante | null;
@@ -17,10 +12,6 @@ type QueryArgsType = {
   lon: number | null;
   raggio: number | null;
   maxAge: number | null;
-};
-
-type ResultType = Omit<Prezzo, "idImpianto"> & { impianto: Impianto } & {
-  distanza: number | null;
 };
 
 class ErrBadReq extends Error {}
@@ -172,7 +163,7 @@ SELECT
     query += ", distanza ASC";
   }
 
-  query += ";";
+  query += "\nLIMIT 100;";
 
   return query;
 }
@@ -187,16 +178,26 @@ export function pricesEndpoint(
 
     const results = db.prepare(buildQuery(args)).iterate();
     try {
+      res.setHeader("Content-Type", "application/json");
+      res.write('{"data":[');
+      let comma = false;
       for (const row of results) {
-        console.log(row);
+        if (comma) {
+          res.write(",");
+        } else {
+          comma = true;
+        }
+        res.write(JSON.stringify(row));
       }
+      res.write("]}");
     } finally {
       if (results.return !== undefined) {
         results.return();
       }
     }
 
-    res.status(501).end();
+    res.end();
+    return;
   } catch (err: any) {
     if (err instanceof ErrBadReq) {
       res.status(400);
@@ -207,5 +208,6 @@ export function pricesEndpoint(
       res.status(500);
     }
     res.json({ errore: err.message });
+    return;
   }
 }
