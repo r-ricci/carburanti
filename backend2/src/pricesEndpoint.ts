@@ -176,10 +176,7 @@ export function pricesEndpoint(
   try {
     const args = validateRequest(req.query);
     const results = db
-      .prepare(buildQuery(args), {
-        allowBareNamedParameters: false,
-        allowUnknownNamedParameters: true,
-      })
+      .prepare(buildQuery(args), { allowUnknownNamedParameters: true })
       .iterate(args);
     try {
       res.setHeader("Content-Type", "application/json");
