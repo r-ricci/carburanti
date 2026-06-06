@@ -1,4 +1,5 @@
 import * as luxon from "luxon";
+import lodash from "lodash";
 
 import sqlite from "node:sqlite";
 
@@ -78,7 +79,7 @@ async function parseCsv<T>(
     for (let i = 0; i < header.length; i++) {
       // using header[i] as key is safe against protype pollution because
       // we already checked above the validity of the header
-      row[header[i] as string] = csvStripQuotes(fields[i] as string);
+      row[header[i] as string] = fields[i] as string;
     }
 
     try {
@@ -94,19 +95,17 @@ async function parseCsv<T>(
   return { date: extractionDate, rows: nrows };
 }
 
-function csvStripQuotes(s: string): string {
-  if (s.length < 2) {
-    return s;
+function normalizeSpaces(s: string): string {
+  return s.replaceAll(/\s+/g, " ").trim();
+}
+
+function normalizeHumanString(s: string): string {
+  const regTrimQuotesSpace = /^\s*(?<quotes>['"`]+)\s*(.*?)\s*\k<quotes>\s*$/;
+  const match = s.match(regTrimQuotesSpace);
+  if (match !== null) {
+    s = match[2] as string;
   }
-  for (const q of ['"', "'", "`"]) {
-    if (s.startsWith(q) && s.endsWith(q)) {
-      const ret = s.slice(1, -1);
-      if (!ret.includes(q)) {
-        return ret;
-      }
-    }
-  }
-  return s;
+  return normalizeSpaces(s);
 }
 
 function csvNormIntNotNull(s: string): number {
@@ -161,18 +160,35 @@ function getTipoCarburante(desc: string): TipoCarburante {
 function normalizeImpianto(row: CsvRow): Impianto {
   const tipo: string = (row["Tipo Impianto"] as string).toLowerCase();
   if (tipo !== "stradale" && tipo !== "autostradale") {
-    throw new CsvNormalizationError(`invalid type: ${tipo}`);
+    throw new CsvNormalizationError(`invalid type: ${row["Tipo Impianto"]}`);
   }
+
+  const prov = (row.Provincia as string).toUpperCase();
+  if (prov.length !== 2) {
+    throw new CsvNormalizationError(`invalid province: ${row.Provincia}`);
+  }
+
+  let addr = normalizeHumanString(row.Indirizzo as string);
+  addr = addr.replaceAll(
+    // strip italian zip code
+    // match five digits preceded by begin of string or space
+    // and succeeded by end of string or space
+    /(?<=(^|\s+))\d{5}(?=($|\s+))/g,
+    "",
+  );
+  addr = normalizeSpaces(addr);
 
   const ret: Impianto = {
     id: csvNormIntNotNull(row.idImpianto as string),
-    gestore: row.Gestore as string,
-    bandiera: row.Bandiera as string,
+    gestore: normalizeHumanString(row.Gestore as string),
+    bandiera: normalizeHumanString(row.Bandiera as string),
     tipoImpianto: tipo,
-    nomeImpianto: row["Nome Impianto"] as string,
-    indirizzo: row.Indirizzo as string,
-    comune: row.Comune as string,
-    provincia: row.Provincia as string,
+    nomeImpianto: normalizeHumanString(row["Nome Impianto"] as string),
+    indirizzo: addr,
+    comune: lodash.startCase(
+      normalizeHumanString(row.Comune as string).toLowerCase(),
+    ),
+    provincia: prov,
     lat: csvNormFloat(row.Latitudine as string),
     lon: csvNormFloat(row.Longitudine as string),
   };
@@ -187,10 +203,12 @@ function normalizePrezzo(row: CsvRow): Prezzo {
   }
   prezzo = Math.round(prezzo * 1000);
 
+  const desc = normalizeHumanString(row.descCarburante as string);
+
   return {
     idImpianto: csvNormIntNotNull(row.idImpianto as string),
-    descCarburante: row.descCarburante as string,
-    tipoCarburante: getTipoCarburante(row.descCarburante as string),
+    descCarburante: desc,
+    tipoCarburante: getTipoCarburante(desc),
     prezzo: prezzo,
     selfService: csvNormBool(row.isSelf as string),
     data: csvParseDate(row.dtComu as string),
