@@ -176,6 +176,42 @@ function getTipoCarburante(desc: string): TipoCarburante {
   throw new CsvNormalizationError(`unknown type of fuel: ${desc}`);
 }
 
+function normalizeAddress(s: string): string {
+  s = unquoteString(s);
+
+  // strip italian zip code
+  s = s.replaceAll(
+    // match five digits preceded by begin of string or space or [-,]
+    // and succeeded by end of string or space or [-,]
+    /(?<=(^|\s+|[-,]+\s*))\d{5}(?=($|\s+|\s*[-,]+))/g,
+    "",
+  );
+
+  // trim punctuation at beginning or end
+  s = s.replaceAll(/[-,.;:_\s]+/g, (match, offset, s) => {
+    // if beginning or end
+    if (offset === 0 || s.length - offset === match.length) {
+      return "";
+    }
+    return match;
+  });
+
+  // ensure punctuation is not preceded by space and is succeeded by one
+  s = s.replaceAll(/\s*([,.;:])(\S)?/g, (_, p1, p2) => {
+    if (p2) {
+      // the punctuation character is not followed by a space
+      return p1 + " " + p2;
+    }
+    return p1;
+  });
+
+  s = normalizeSpaces(s);
+
+  s = startCase(s);
+
+  return s;
+}
+
 function normalizeImpianto(row: CsvRow): Impianto {
   const tipo: string = (row["Tipo Impianto"] as string).toLowerCase();
   if (tipo !== "stradale" && tipo !== "autostradale") {
@@ -187,29 +223,13 @@ function normalizeImpianto(row: CsvRow): Impianto {
     throw new CsvNormalizationError(`invalid province: ${row.Provincia}`);
   }
 
-  let addr = unquoteString(row.Indirizzo as string);
-  addr = addr.replaceAll(
-    // strip italian zip code
-    // match five digits preceded by begin of string or space or [-,]
-    // and succeeded by end of string or space or [-,]
-    /(?<=(^|\s+|[-,]+\s*))\d{5}(?=($|\s+|\s*[-,]+))/g,
-    "",
-  );
-  addr = normalizeSpaces(addr);
-  addr = addr.replace(/^[-,.;:_\s]*/, "").replace(/[-,.;:_\s]*$/, "");
-  // TODO: finish
-  addr = addr.replace(/\s+[,.;:]/, () => {
-
-  })
-  addr = startCase(addr);
-
   const ret: Impianto = {
     id: csvNormIntNotNull(row.idImpianto as string),
     gestore: unquoteString(row.Gestore as string),
     bandiera: unquoteString(row.Bandiera as string),
     tipoImpianto: tipo,
     nomeImpianto: unquoteString(row["Nome Impianto"] as string),
-    indirizzo: addr,
+    indirizzo: normalizeAddress(row.Indirizzo as string),
     comune: startCase(unquoteString(row.Comune as string)),
     provincia: prov,
     lat: csvNormFloat(row.Latitudine as string),
