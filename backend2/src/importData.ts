@@ -207,6 +207,9 @@ function normalizeAddress(s: string): string {
 
   s = normalizeSpaces(s);
 
+  // "senza numero civico"
+  s = s.replaceAll(/(?:^|\s)(s[.\s]?n[.\s]?c[.\s]?)(?:$|\s)/gi, "snc");
+
   s = startCase(s);
 
   return s;
