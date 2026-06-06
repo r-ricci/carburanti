@@ -207,12 +207,14 @@ function normalizeAddress(s: string): string {
 
   s = normalizeSpaces(s);
 
+  s = startCase(s);
+
   // "senza numero civico"
-  s = s.replaceAll(/(?<=^|\s)(s[.\s]?n[.\s]?c[.\s]?)(?=$|\s)/gi, "snc");
+  s = s.replaceAll(/(?<=^|\s)(s[.\s]?n[.\s]?c[.\s]?)(?=$|\s)/gi, "s.n.c.");
 
   // road milestone
   s = s.replaceAll(
-    /(?<=^|\s)k[.\s]?m[.\s]?(\d+)([.,+\s](\d+))?(?=$|\s)/gi,
+    /(?<=^|\s)k[.\s]?m[.\s]?(\d+)([.,+\s]+(\d+))?(?=$|\s)/gi,
     (_m, p1, _p2, p3) => {
       if (p3) {
         return `km ${p1}.${p3}`;
@@ -220,8 +222,6 @@ function normalizeAddress(s: string): string {
       return `km ${p1}`;
     },
   );
-
-  s = startCase(s);
 
   return s;
 }
