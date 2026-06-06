@@ -5,6 +5,7 @@ import sqlite from "node:sqlite";
 import { openSpatialiteDb, lineIterator } from "./utils.js";
 import type { Impianto, Prezzo, TipoCarburante } from "./types.js";
 
+// https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti
 const impiantiUrl =
   "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv";
 const prezziUrl = "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv";
@@ -29,11 +30,12 @@ async function parseCsv<T>(
 ): Promise<ParseCsvResult> {
   const lines = new lineIterator(dataStream, rowSeparator);
 
+  // the csv files are extracted from the database at 08:00 am
   const extractionDate = luxon.DateTime.fromFormat(
     (await lines.next()).value,
     "'Estrazione del 'yyyy-MM-dd",
     { zone: csvTimeZone },
-  );
+  ).plus({ hours: 8 });
 
   const headerLine = await lines.next();
   if (headerLine.done) {
