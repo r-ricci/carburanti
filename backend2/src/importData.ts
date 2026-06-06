@@ -1,5 +1,4 @@
 import * as luxon from "luxon";
-import lodash from "lodash";
 
 import sqlite from "node:sqlite";
 
@@ -101,11 +100,31 @@ function normalizeSpaces(s: string): string {
 
 function normalizeHumanString(s: string): string {
   const regTrimQuotesSpace = /^\s*(?<quotes>['"`]+)\s*(.*?)\s*\k<quotes>\s*$/;
+
   const match = s.match(regTrimQuotesSpace);
   if (match !== null) {
     s = match[2] as string;
   }
+
   return normalizeSpaces(s);
+}
+
+function startCase(s: string): string {
+  let ret = "";
+
+  let prevWasLetter = false;
+  for (let c of s.toLowerCase()) {
+    const isLetter = c.match(/[a-z]/) !== null;
+
+    if (isLetter && !prevWasLetter) {
+      c = c.toUpperCase();
+    }
+
+    ret += c;
+    prevWasLetter = isLetter;
+  }
+
+  return ret;
 }
 
 function csvNormIntNotNull(s: string): number {
@@ -177,7 +196,7 @@ function normalizeImpianto(row: CsvRow): Impianto {
     "",
   );
   addr = normalizeSpaces(addr);
-  addr = lodash.startCase(addr.toLowerCase());
+  addr = startCase(addr);
 
   const ret: Impianto = {
     id: csvNormIntNotNull(row.idImpianto as string),
@@ -186,9 +205,7 @@ function normalizeImpianto(row: CsvRow): Impianto {
     tipoImpianto: tipo,
     nomeImpianto: normalizeHumanString(row["Nome Impianto"] as string),
     indirizzo: addr,
-    comune: lodash.startCase(
-      normalizeHumanString(row.Comune as string).toLowerCase(),
-    ),
+    comune: startCase(normalizeHumanString(row.Comune as string)),
     provincia: prov,
     lat: csvNormFloat(row.Latitudine as string),
     lon: csvNormFloat(row.Longitudine as string),
