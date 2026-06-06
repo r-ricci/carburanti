@@ -4,7 +4,9 @@ export function openSpatialiteDb(
   path: string,
   options?: sqlite.DatabaseSyncOptions,
 ): sqlite.DatabaseSync {
-  const fallbackOpts: sqlite.DatabaseSyncOptions = { readOnly: true };
+  const fallbackOpts: sqlite.DatabaseSyncOptions = {
+    readOnly: true,
+  };
   const forceOpts: sqlite.DatabaseSyncOptions = {
     allowExtension: true,
     defensive: true,

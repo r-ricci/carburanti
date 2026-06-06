@@ -1,5 +1,7 @@
 import * as luxon from "luxon";
 
+import sqlite from "node:sqlite";
+
 import { openSpatialiteDb, lineIterator } from "./utils.js";
 import type { Impianto, Prezzo, TipoCarburante } from "./types.js";
 
@@ -206,9 +208,7 @@ async function urlReader(
   return resp.body.getReader();
 }
 
-export async function importData(path: string): Promise<void> {
-  const db = openSpatialiteDb(path, { readOnly: false });
-
+async function doImport(db: sqlite.DatabaseSync): Promise<void> {
   console.log("importData(): started");
   const startTime: any = new Date();
 
@@ -229,7 +229,7 @@ CREATE TABLE impianti (
   provincia        TEXT NOT NULL,
   lat              REAL NOT NULL,
   lon              REAL NOT NULL,
-  spatialite_point BLOB
+  spatialitePoint BLOB
   --UNIQUE (lat, lon)
 ) STRICT;
 
@@ -331,9 +331,7 @@ SELECT COUNT(DISTINCT imp1.id) AS dups
   }
 
   console.info("importData(): populating spatialite points");
-  db.exec(
-    "SELECT InitSpatialMetadata(); UPDATE impianti SET spatialite_point = MakePoint(lat, lon, 4326);",
-  );
+  db.exec("UPDATE impianti SET spatialitePoint = MakePoint(lat, lon, 4326);");
 
   const endTime: any = new Date();
   console.info(
@@ -341,5 +339,13 @@ SELECT COUNT(DISTINCT imp1.id) AS dups
   );
 
   db.exec("COMMIT TRANSACTION; VACUUM;");
-  db.close();
+}
+
+export async function importData(path: string): Promise<void> {
+  const db = openSpatialiteDb(path, { readOnly: false });
+  try {
+    doImport(db);
+  } finally {
+    db.close();
+  }
 }

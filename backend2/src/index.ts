@@ -1,7 +1,7 @@
 import express from "express";
 
 import process from "node:process";
-import { statSync } from "node:fs";
+import fs from "node:fs";
 
 import { importData } from "./importData.js";
 import { openSpatialiteDb } from "./utils.js";
@@ -16,8 +16,31 @@ const hostname = process.argv[2] as string;
 const listenPort = Number(process.argv[3]);
 const dbPath = process.argv[4] as string;
 
-if (statSync(dbPath, { throwIfNoEntry: false }) === undefined) {
+async function initDb(path: string): Promise<void> {
+  const db = openSpatialiteDb(path, { readOnly: false });
+
+  try {
+    db.exec(`\
+BEGIN TRANSACTION;
+
+SELECT InitSpatialMetadata();
+
+--CREATE TABLE IF NOT EXISTS nominatimSearchCache (
+--);
+
+COMMIT TRANSACTION;`);
+  } catch (err) {
+    db.close();
+    fs.rmSync(path);
+    throw err;
+  }
+  db.close();
+
   await importData(dbPath);
+}
+
+if (fs.statSync(dbPath, { throwIfNoEntry: false }) === undefined) {
+  await initDb(dbPath);
 }
 
 const db = openSpatialiteDb(dbPath, { readOnly: true });
