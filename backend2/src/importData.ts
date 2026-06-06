@@ -177,6 +177,7 @@ function normalizeImpianto(row: CsvRow): Impianto {
     "",
   );
   addr = normalizeSpaces(addr);
+  addr = lodash.startCase(addr.toLowerCase());
 
   const ret: Impianto = {
     id: csvNormIntNotNull(row.idImpianto as string),
