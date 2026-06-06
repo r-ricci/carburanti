@@ -98,7 +98,7 @@ function normalizeSpaces(s: string): string {
   return s.replaceAll(/\s+/g, " ").trim();
 }
 
-function normalizeHumanString(s: string): string {
+function unquoteString(s: string): string {
   const regTrimQuotesSpace = /^\s*(?<quotes>['"`]+)\s*(.*?)\s*\k<quotes>\s*$/;
 
   const match = s.match(regTrimQuotesSpace);
@@ -187,7 +187,7 @@ function normalizeImpianto(row: CsvRow): Impianto {
     throw new CsvNormalizationError(`invalid province: ${row.Provincia}`);
   }
 
-  let addr = normalizeHumanString(row.Indirizzo as string);
+  let addr = unquoteString(row.Indirizzo as string);
   addr = addr.replaceAll(
     // strip italian zip code
     // match five digits preceded by begin of string or space
@@ -200,12 +200,12 @@ function normalizeImpianto(row: CsvRow): Impianto {
 
   const ret: Impianto = {
     id: csvNormIntNotNull(row.idImpianto as string),
-    gestore: normalizeHumanString(row.Gestore as string),
-    bandiera: normalizeHumanString(row.Bandiera as string),
+    gestore: unquoteString(row.Gestore as string),
+    bandiera: unquoteString(row.Bandiera as string),
     tipoImpianto: tipo,
-    nomeImpianto: normalizeHumanString(row["Nome Impianto"] as string),
+    nomeImpianto: unquoteString(row["Nome Impianto"] as string),
     indirizzo: addr,
-    comune: startCase(normalizeHumanString(row.Comune as string)),
+    comune: startCase(unquoteString(row.Comune as string)),
     provincia: prov,
     lat: csvNormFloat(row.Latitudine as string),
     lon: csvNormFloat(row.Longitudine as string),
@@ -221,7 +221,7 @@ function normalizePrezzo(row: CsvRow): Prezzo {
   }
   prezzo = Math.round(prezzo * 1000);
 
-  const desc = normalizeHumanString(row.descCarburante as string);
+  const desc = unquoteString(row.descCarburante as string);
 
   return {
     idImpianto: csvNormIntNotNull(row.idImpianto as string),
