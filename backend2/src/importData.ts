@@ -190,12 +190,13 @@ function normalizeImpianto(row: CsvRow): Impianto {
   let addr = unquoteString(row.Indirizzo as string);
   addr = addr.replaceAll(
     // strip italian zip code
-    // match five digits preceded by begin of string or space
-    // and succeeded by end of string or space
-    /(?<=(^|\s+))\d{5}(?=($|\s+))/g,
+    // match five digits preceded by begin of string or space or [-,]
+    // and succeeded by end of string or space or [-,]
+    /(?<=(^|\s+|[-,]+\s*))\d{5}(?=($|\s+|\s*[-,]+))/g,
     "",
   );
   addr = normalizeSpaces(addr);
+  addr = addr.replace(/^[-,.;:_\s]*/, "").replace(/[-,.;:_\s]*$/, "");
   addr = startCase(addr);
 
   const ret: Impianto = {
