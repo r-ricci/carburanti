@@ -197,6 +197,10 @@ function normalizeImpianto(row: CsvRow): Impianto {
   );
   addr = normalizeSpaces(addr);
   addr = addr.replace(/^[-,.;:_\s]*/, "").replace(/[-,.;:_\s]*$/, "");
+  // TODO: finish
+  addr = addr.replace(/\s+[,.;:]/, () => {
+
+  })
   addr = startCase(addr);
 
   const ret: Impianto = {
