@@ -76,7 +76,7 @@ async function parseCsv<T>(
 
     const row: CsvRow = {};
     for (let i = 0; i < header.length; i++) {
-      // using header[i] as key is safe because
+      // using header[i] as key is safe against protype pollution because
       // we already checked above the validity of the header
       row[header[i] as string] = csvStripQuotes(fields[i] as string);
     }
