@@ -1,6 +1,6 @@
 import * as luxon from "luxon";
 
-import { openSpatialiteDb } from "./dbutils.js";
+import { openSpatialiteDb, lineIterator } from "./utils.js";
 import type { Impianto, Prezzo, TipoCarburante } from "./types.js";
 
 const impiantiUrl =
@@ -13,77 +13,6 @@ const csvTimeZone = new luxon.IANAZone("Europe/Rome");
 
 type CsvRow = { [key: string]: string };
 class CsvNormalizationError extends Error {}
-
-class lineIterator {
-  reader: ReadableStreamDefaultReader<Uint8Array>;
-  delimiter: string;
-  private readerDone: boolean = false;
-  private lines: string[] = [];
-  private partial: string = "";
-  private decoder: TextDecoder;
-
-  constructor(reader: typeof this.reader, delimiter: typeof this.delimiter) {
-    this.reader = reader;
-    this.delimiter = delimiter;
-    this.decoder = new TextDecoder("utf-8", { fatal: true });
-  }
-
-  private async cleanup(): Promise<void> {
-    await this.reader.cancel();
-    await this.reader.closed;
-  }
-
-  async next(_?: any): Promise<IteratorResult<string>> {
-    for (;;) {
-      // if there's a line available, return it
-      if (this.lines.length > 0) {
-        return { done: false, value: this.lines.shift() as string };
-      }
-
-      // no line is available, try to read more data
-      if (!this.readerDone) {
-        const readResult = await this.reader.read();
-        if (readResult.done) {
-          this.readerDone = true;
-        }
-        this.partial += this.decoder.decode(readResult.value, {
-          stream: !this.readerDone,
-        });
-      } else {
-        // no line and no new data available, iteration stops
-        break;
-      }
-
-      this.lines = this.partial.split(this.delimiter);
-      this.partial = this.lines.pop() ?? "";
-
-      // it is not guaranteed that we have a line now
-      // (the new data might not contain the delimiter),
-      // so restart the loop to check if there's a line or get more data
-    }
-
-    // return the current partial as the last line,
-    // but only the first time. subsequent calls return ""
-
-    if (this.partial) {
-      await this.cleanup();
-      const ret = this.partial;
-      this.partial = "";
-      return { done: false, value: ret };
-    }
-
-    return { done: true, value: "" };
-  }
-
-  async return(_?: any): Promise<IteratorReturnResult<string>> {
-    await this.cleanup();
-    return { done: true, value: "" };
-  }
-
-  [Symbol.asyncIterator]() {
-    return this;
-  }
-}
 
 type ParseCsvResult = {
   date: luxon.DateTime;
@@ -397,7 +326,7 @@ SELECT COUNT(DISTINCT imp1.id) AS dups
     .get()?.dups as number;
   if (duplicatedCoords > 0) {
     console.warn(
-      `importData(): found ${duplicatedCoords} stations with non-unique coordinates (either duplicates or using the generic city's coordinates);`,
+      `importData(): found ${duplicatedCoords} stations with non-unique coordinates (duplicates or heavy vehicle variants or using the generic city's coordinates);`,
     );
   }
 

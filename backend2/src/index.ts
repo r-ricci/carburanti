@@ -4,7 +4,7 @@ import process from "node:process";
 import { statSync } from "node:fs";
 
 import { importData } from "./importData.js";
-import { openSpatialiteDb } from "./dbutils.js";
+import { openSpatialiteDb } from "./utils.js";
 import { pricesEndpoint } from "./pricesEndpoint.js";
 
 // process.argv[0] is the node executable, not this script
