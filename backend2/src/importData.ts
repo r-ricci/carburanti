@@ -210,16 +210,27 @@ function normalizeAddress(s: string): string {
   s = startCase(s);
 
   // "senza numero civico"
-  s = s.replaceAll(/(?<=^|\s)(s[.\s]+?n[.\s]+?c[.\s]+?)(?=$|\s)/gi, "s.n.c.");
+  s = s.replaceAll(
+    /(?<=^|\s)(s([.\s]+)?n([.\s]+)?c([.\s]+)?)(?=$|\s)/gi,
+    "s.n.c.",
+  );
 
   // road milestone
   s = s.replaceAll(
-    /(?<=^|\s)k[.\s]+?m[.\s]+?(\d+)([.,+\s]+(\d+))?(?=$|\s)/gi,
-    (_m, p1, _p2, p3) => {
-      if (p3) {
-        return `km ${p1}.${p3}`;
+    /(?<=^|\s)k(?:[.\s]+)?m(?:[.\s]+)?(\d+)(?:[.,+\s]+(\d+))?(?=$|\s)/gi,
+    (_m, p1, p2) => {
+      if (p2) {
+        return `km ${p1}.${p2}`;
       }
       return `km ${p1}`;
+    },
+  );
+
+  // strada {statale, regionale, provinciale}
+  s = s.replaceAll(
+    /(?<=^|\s)s(?:[.\s]+)?([srp])(?:[.\s]+)?(?=$|\s|\d)/gi,
+    (_, p1) => {
+      return `s${p1}`.toUpperCase();
     },
   );
 
