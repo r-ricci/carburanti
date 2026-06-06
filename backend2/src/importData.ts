@@ -344,7 +344,7 @@ SELECT COUNT(DISTINCT imp1.id) AS dups
 export async function importData(path: string): Promise<void> {
   const db = openSpatialiteDb(path, { readOnly: false });
   try {
-    doImport(db);
+    await doImport(db);
   } finally {
     db.close();
   }
