@@ -200,7 +200,7 @@ function normalizeAddress(s: string): string {
   s = s.replaceAll(/\s*([,.;:])(\S)?/g, (_, p1, p2) => {
     if (p2) {
       // the punctuation character is not followed by a space
-      return p1 + " " + p2;
+      return `${p1} ${p2}`;
     }
     return p1;
   });
@@ -208,7 +208,18 @@ function normalizeAddress(s: string): string {
   s = normalizeSpaces(s);
 
   // "senza numero civico"
-  s = s.replaceAll(/(?:^|\s)(s[.\s]?n[.\s]?c[.\s]?)(?:$|\s)/gi, "snc");
+  s = s.replaceAll(/(?<=^|\s)(s[.\s]?n[.\s]?c[.\s]?)(?=$|\s)/gi, "snc");
+
+  // road milestone
+  s = s.replaceAll(
+    /(?<=^|\s)k[.\s]?m[.\s]?(\d+)([.,+\s](\d+))?(?=$|\s)/gi,
+    (_m, p1, _p2, p3) => {
+      if (p3) {
+        return `km ${p1}.${p3}`;
+      }
+      return `km ${p1}`;
+    },
+  );
 
   s = startCase(s);
 
