@@ -1,5 +1,5 @@
 import express from "express";
-//import toad, { ToadScheduler } from "toad-scheduler";
+//import toad from "toad-scheduler";
 
 import process from "node:process";
 import fs from "node:fs";
@@ -53,7 +53,7 @@ if (fs.statSync(dbPath, { throwIfNoEntry: false }) === undefined) {
 // TODO: in the task function below, check if it's time to run actual function
 //       and add comment explaining why check runs so often
 // TODO: test
-new ToadScheduler().addSimpleIntervalJob(
+new toad.ToadScheduler().addSimpleIntervalJob(
   new toad.SimpleIntervalJob(
     { minutes: 5 },
     new toad.AsyncTask(
