@@ -227,12 +227,9 @@ function normalizeAddress(s: string): string {
   );
 
   // strada {statale, regionale, provinciale}
-  s = s.replaceAll(
-    /(?<=^|\s)s(?:[.\s]+)?([srp])(?:[.\s]+)?(?=$|\s|\d)/gi,
-    (_, p1) => {
-      return `s${p1}`.toUpperCase();
-    },
-  );
+  s = s.replaceAll(/(?<=^|\s)s(?:[.\s]+)?([srp])\.?(?=$|\s|\d)/gi, (_, p1) => {
+    return `s${p1}`.toUpperCase();
+  });
 
   return s;
 }
