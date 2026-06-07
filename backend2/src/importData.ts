@@ -304,7 +304,7 @@ DROP TABLE IF EXISTS prezzi;
 DROP TABLE IF EXISTS impianti;
 
 CREATE TABLE impianti (
-  id INTEGER PRIMARY KEY,
+  id               INTEGER PRIMARY KEY,
   gestore          TEXT NOT NULL,
   bandiera         TEXT NOT NULL,
   tipoImpianto     TEXT NOT NULL CHECK (tipoImpianto IN ('stradale', 'autostradale')),
@@ -314,7 +314,7 @@ CREATE TABLE impianti (
   provincia        TEXT NOT NULL,
   lat              REAL NOT NULL,
   lon              REAL NOT NULL,
-  spatialitePoint BLOB
+  spatialitePoint  BLOB NOT NULL GENERATED ALWAYS AS (MakePoint(lat, lon, 4326)) STORED
   --UNIQUE (lat, lon)
 ) STRICT;
 
@@ -414,9 +414,6 @@ SELECT COUNT(DISTINCT imp1.id) AS dups
       `importData(): found ${duplicatedCoords} stations with non-unique coordinates (duplicates or heavy vehicle variants or using the generic city's coordinates);`,
     );
   }
-
-  console.info("importData(): populating spatialite points");
-  db.exec("UPDATE impianti SET spatialitePoint = MakePoint(lat, lon, 4326);");
 
   const endTime: any = new Date();
   console.info(

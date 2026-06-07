@@ -23,10 +23,15 @@ async function initDb(path: string): Promise<void> {
     db.exec(`\
 BEGIN TRANSACTION;
 
-SELECT InitSpatialMetadata();
+CREATE TABLE IF NOT EXISTS metadata (
+  key   TEXT PRIMARY KEY CHECK (key IN ('lastUpdate')),
+  value ANY NOT NULL
+) WITHOUT ROWID, STRICT;
 
 --CREATE TABLE IF NOT EXISTS nominatimSearchCache (
 --);
+
+SELECT InitSpatialMetadata();
 
 COMMIT TRANSACTION;`);
   } catch (err) {
