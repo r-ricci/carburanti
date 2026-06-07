@@ -4,6 +4,8 @@ import sqlite from "node:sqlite";
 
 import type { QueryArgsType } from "./types.js";
 
+const resultsLimit = 100;
+
 class ErrBadReq extends Error {}
 class ErrServErr extends Error {}
 
@@ -153,7 +155,7 @@ SELECT
     query += ", distanza ASC";
   }
 
-  query += "\nLIMIT 100;";
+  query += `\nLIMIT ${resultsLimit};`;
 
   return query;
 }
@@ -165,29 +167,19 @@ export function pricesEndpoint(
 ): void {
   try {
     const args = validateRequest(req.query);
-    const results = db
-      .prepare(buildQuery(args), { allowUnknownNamedParameters: true })
-      .iterate(args);
-    try {
-      res.setHeader("Content-Type", "application/json");
-      res.write('{"data":[');
-      let comma = false;
-      for (const row of results) {
-        if (comma) {
-          res.write(",");
-        } else {
-          comma = true;
-        }
-        res.write(JSON.stringify(row));
-      }
-      res.write("]}");
-    } finally {
-      if (results.return !== undefined) {
-        results.return();
-      }
-    }
-
-    res.end();
+    res.json({
+      metadata: {
+        lastUpdated: (
+          db
+            .prepare("SELECT value FROM metadata WHERE key = 'lastUpdate';")
+            .get() as any
+        ).value,
+        limit: resultsLimit,
+      },
+      data: db
+        .prepare(buildQuery(args), { allowUnknownNamedParameters: true })
+        .all(args),
+    });
     return;
   } catch (err: any) {
     if (err instanceof ErrBadReq) {
@@ -198,7 +190,7 @@ export function pricesEndpoint(
       );
       res.status(500);
     }
-    res.json({ errore: err.message });
+    res.json({ error: err.message });
     return;
   }
 }

@@ -401,15 +401,17 @@ INSERT INTO prezzi (
     );
   }
 
-  const duplicatedCoords = db
-    .prepare(
-      `\
+  const duplicatedCoords = (
+    db
+      .prepare(
+        `\
 SELECT COUNT(DISTINCT imp1.id) AS dups
   FROM impianti AS imp1, impianti AS imp2
   WHERE imp1.id < imp2.id
   AND (imp1.lat, imp1.lon) = (imp2.lat, imp2.lon);`,
-    )
-    .get()?.dups as number;
+      )
+      .get() as any
+  ).dups;
   if (duplicatedCoords > 0) {
     console.warn(
       `importData(): found ${duplicatedCoords} stations with non-unique coordinates (duplicates or heavy vehicle variants or using the generic city's coordinates);`,
