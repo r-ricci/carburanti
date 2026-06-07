@@ -113,7 +113,7 @@ function startCase(s: string): string {
   let ret = "";
 
   let prevWasLetter = false;
-  for (let c of s.toLowerCase()) {
+  for (const c of s.toLowerCase()) {
     const isLetter = c.match(/[a-z]/) !== null;
     ret += isLetter && !prevWasLetter ? c.toUpperCase() : c;
     prevWasLetter = isLetter;
