@@ -217,7 +217,7 @@ function normalizeAddress(s: string): string {
 
   // road milestone
   s = s.replaceAll(
-    /(?<=^|\s)k(?:[.\s]+)?m(?:[.\s]+)?(\d+)(?:[.,+\s]+(\d+))?(?=$|\s)/gi,
+    /(?<=^|\s)k(?:[.\s]+)?m(?:[.\s]+)?(\d+)(?:[.,+\s]+(\d+))?(?=$|[\s,.])/gi,
     (_m, p1, p2) => {
       if (p2) {
         return `km ${p1}.${p2}`;
@@ -227,7 +227,7 @@ function normalizeAddress(s: string): string {
   );
 
   // strada {statale, regionale, provinciale}
-  s = s.replaceAll(/(?<=^|\s)s(?:[.\s]+)?([srp])\.?(?=$|\s|\d)/gi, (_, p1) => {
+  s = s.replaceAll(/(?<=^|\s)s(?:[.\s]+)?([srp])\.?(?=$|[\s\d])/gi, (_, p1) => {
     return `s${p1}`.toUpperCase();
   });
 
