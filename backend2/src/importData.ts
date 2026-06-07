@@ -388,6 +388,9 @@ INSERT INTO prezzi (
       `importData(): csv files extraction time mismatch: ${impiantiInfo.date} != ${prezziInfo.date}`,
     );
   }
+  db.prepare("INSERT OR REPLACE INTO metadata VALUES ('lastUpdate', ?);").run(
+    prezziInfo.date.toUnixInteger(),
+  );
 
   const childlessStations = db
     .prepare(
