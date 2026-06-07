@@ -112,11 +112,16 @@ function unquoteString(s: string): string {
 function startCase(s: string): string {
   let ret = "";
 
-  let prevWasSpace = true;
+  let prevWasLetter = false;
   for (let c of s.toLowerCase()) {
-    const isSpace = c.match(/\s/) !== null;
-    ret += prevWasSpace ? c.toUpperCase() : c;
-    prevWasSpace = isSpace;
+    const isLetter = c.match(/[a-z]/) !== null;
+
+    if (isLetter && !prevWasLetter) {
+      c = c.toUpperCase();
+    }
+
+    ret += c;
+    prevWasLetter = isLetter;
   }
 
   return ret;
