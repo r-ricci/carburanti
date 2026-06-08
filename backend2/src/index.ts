@@ -24,7 +24,7 @@ async function initDb(path: string): Promise<void> {
 BEGIN TRANSACTION;
 
 CREATE TABLE IF NOT EXISTS metadata (
-  key   TEXT PRIMARY KEY CHECK (key IN ('lastUpdate')),
+  key   TEXT PRIMARY KEY CHECK (key IN ('extractionTime')),
   value ANY NOT NULL
 ) WITHOUT ROWID, STRICT;
 

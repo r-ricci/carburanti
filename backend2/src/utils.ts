@@ -28,6 +28,27 @@ export function openSpatialiteDb(
   return db;
 }
 
+export function writeMetadata(
+  db: sqlite.DatabaseSync,
+  key: string,
+  value: any,
+): void {
+  db.prepare("INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?);").run(
+    key,
+    value,
+  );
+}
+
+export function readMetadata(db: sqlite.DatabaseSync, key: string): any {
+  const result = db
+    .prepare("SELECT value FROM metadata WHERE key = ?;")
+    .get(key);
+  if (result == undefined) {
+    return undefined;
+  }
+  return result.value;
+}
+
 export function sleep(ms: number) {
   return new Promise((resolve) => {
     setTimeout(resolve, ms);

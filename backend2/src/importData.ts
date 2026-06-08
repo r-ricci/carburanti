@@ -2,7 +2,7 @@ import * as luxon from "luxon";
 
 import sqlite from "node:sqlite";
 
-import { openSpatialiteDb, lineIterator } from "./utils.js";
+import { openSpatialiteDb, lineIterator, writeMetadata } from "./utils.js";
 import type { Impianto, Prezzo, TipoCarburante } from "./types.js";
 
 // https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti
@@ -386,9 +386,7 @@ INSERT INTO prezzi (
       `importData(): csv files extraction time mismatch: ${impiantiInfo.date} != ${prezziInfo.date}`,
     );
   }
-  db.prepare("INSERT OR REPLACE INTO metadata VALUES ('lastUpdate', ?);").run(
-    prezziInfo.date.toUnixInteger(),
-  );
+  writeMetadata(db, "extractionTime", prezziInfo.date.toUnixInteger());
 
   const childlessStations = db
     .prepare(

@@ -3,6 +3,7 @@ import * as express from "express";
 import sqlite from "node:sqlite";
 
 import type { QueryArgsType } from "./types.js";
+import { readMetadata } from "./utils.js";
 
 const resultsLimit = 100;
 
@@ -169,11 +170,7 @@ export function pricesEndpoint(
     const args = validateRequest(req.query);
     res.json({
       metadata: {
-        lastUpdated: (
-          db
-            .prepare("SELECT value FROM metadata WHERE key = 'lastUpdate';")
-            .get() as any
-        ).value,
+        extractionTime: readMetadata(db, "extractionTime"),
         limit: resultsLimit,
       },
       data: db
