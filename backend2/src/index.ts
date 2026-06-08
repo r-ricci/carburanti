@@ -1,5 +1,4 @@
 import express from "express";
-//import toad from "toad-scheduler";
 
 import process from "node:process";
 import fs from "node:fs";
@@ -49,36 +48,14 @@ if (fs.statSync(dbPath, { throwIfNoEntry: false }) === undefined) {
   await initDb(dbPath);
 }
 
-/*
-// TODO: in the task function below, check if it's time to run actual function
-//       and add comment explaining why check runs so often
-// TODO: test
-new toad.ToadScheduler().addSimpleIntervalJob(
-  new toad.SimpleIntervalJob(
-    { minutes: 5 },
-    new toad.AsyncTask(
-      "importData",
-      async () => {
-        await importData(dbPath);
-      },
-      (err: Error) => {
-        console.error(`importData() failed: ${err.message}`);
-      },
-    ),
-  ),
-);
-*/
-
 const db = openSpatialiteDb(dbPath, { readOnly: true });
 
-const server = express();
+const app = express();
 
-// TODO (maybe): cleanup (close server and scheduler) when terminating program
-
-server.get("/api/v1/prices", (req, res) => {
+app.get("/api/v1/prices", (req, res) => {
   return pricesEndpoint(db, req, res);
 });
 
-server.listen(listenPort, hostname, () => {
+app.listen(listenPort, hostname, () => {
   console.info("server started");
 });
