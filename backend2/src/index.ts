@@ -34,12 +34,13 @@ CREATE TABLE IF NOT EXISTS metadata (
 SELECT InitSpatialMetadata();
 
 COMMIT TRANSACTION;`);
+
+    db.close();
   } catch (err) {
     db.close();
     fs.rmSync(path);
     throw err;
   }
-  db.close();
 
   await importData(dbPath);
 }
