@@ -18,9 +18,16 @@ type CsvRow = { [key: string]: string };
 class CsvNormalizationError extends Error {}
 
 type ParseCsvResult = {
-  date: luxon.DateTime;
+  time: luxon.DateTime;
   rows: number;
 };
+
+function parseExtractionTime(s: string): luxon.DateTime {
+  // the csv files are extracted from the database at 08:00 am
+  return luxon.DateTime.fromFormat(s, "'Estrazione del 'yyyy-MM-dd", {
+    zone: csvTimeZone,
+  }).plus({ hours: 8 });
+}
 
 async function parseCsv<T>(
   dataStream: ReadableStreamDefaultReader,
@@ -30,12 +37,7 @@ async function parseCsv<T>(
 ): Promise<ParseCsvResult> {
   const lines = new lineIterator(dataStream, rowSeparator);
 
-  // the csv files are extracted from the database at 08:00 am
-  const extractionDate = luxon.DateTime.fromFormat(
-    (await lines.next()).value,
-    "'Estrazione del 'yyyy-MM-dd",
-    { zone: csvTimeZone },
-  ).plus({ hours: 8 });
+  const extractionTime = parseExtractionTime((await lines.next()).value);
 
   const headerLine = await lines.next();
   if (headerLine.done) {
@@ -91,7 +93,7 @@ async function parseCsv<T>(
     nrows++;
   }
 
-  return { date: extractionDate, rows: nrows };
+  return { time: extractionTime, rows: nrows };
 }
 
 function normalizeSpaces(s: string): string {
@@ -362,7 +364,7 @@ INSERT INTO prezzi (
     },
   );
   console.info(
-    `importData(): imported ${impiantiInfo.rows} stations updated to ${impiantiInfo.date}`,
+    `importData(): imported ${impiantiInfo.rows} stations updated to ${impiantiInfo.time}`,
   );
 
   console.info("importData(): importing prices");
@@ -378,15 +380,15 @@ INSERT INTO prezzi (
     },
   );
   console.info(
-    `importData(): imported ${prezziInfo.rows} prices updated to ${prezziInfo.date}`,
+    `importData(): imported ${prezziInfo.rows} prices updated to ${prezziInfo.time}`,
   );
 
-  if (!impiantiInfo.date.equals(prezziInfo.date)) {
+  if (!impiantiInfo.time.equals(prezziInfo.time)) {
     throw new Error(
-      `importData(): csv files extraction time mismatch: ${impiantiInfo.date} != ${prezziInfo.date}`,
+      `importData(): csv files extraction time mismatch: ${impiantiInfo.time} != ${prezziInfo.time}`,
     );
   }
-  writeMetadata(db, "extractionTime", prezziInfo.date.toUnixInteger());
+  writeMetadata(db, "extractionTime", prezziInfo.time.toUnixInteger());
 
   const childlessStations = db
     .prepare(
@@ -431,4 +433,11 @@ export async function importData(path: string): Promise<void> {
   } finally {
     db.close();
   }
+}
+
+export async function probeExtractionTime(): Promise<luxon.DateTime> {
+  const lines = new lineIterator(await urlReader(prezziUrl), rowSeparator);
+  const firstLine = (await lines.next()).value;
+  lines.return();
+  return parseExtractionTime(firstLine);
 }

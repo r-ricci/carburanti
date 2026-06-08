@@ -4,7 +4,7 @@ import toad from "toad-scheduler";
 import process from "node:process";
 import fs from "node:fs";
 
-import { importData } from "./importData.js";
+import { importData, probeExtractionTime } from "./importData.js";
 import { openSpatialiteDb, readMetadata } from "./utils.js";
 import { pricesEndpoint } from "./pricesEndpoint.js";
 
@@ -43,8 +43,6 @@ COMMIT TRANSACTION;`);
     fs.rmSync(path);
     throw err;
   }
-
-  await importData(dbPath);
 }
 
 if (fs.statSync(dbPath, { throwIfNoEntry: false }) === undefined) {
@@ -64,8 +62,8 @@ const dataImportTask = new toad.AsyncTask("data import check", async () => {
   const currentExtraction = readMetadata(db, "extractionTime") as number;
   const now = Math.floor(new Date().getTime() / 1000);
 
-  if (now - currentExtraction > 24 * 3600) {
-    //probe
+  if (now - currentExtraction < 24 * 3600) {
+    return;
   }
 });
 const dataImportJob = new toad.SimpleIntervalJob(
