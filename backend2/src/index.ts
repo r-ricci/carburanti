@@ -56,15 +56,26 @@ const scheduler = new toad.ToadScheduler();
 // every hour, check whether data is older than 24 hours.
 // if it is, probe for new extraction time.
 // if it's newer than current, re-import
-// TODO: job error reporting
-// TODO: maybe use cron-like scheduler package
 const dataImportTask = new toad.AsyncTask("data import check", async () => {
-  const currentExtraction = readMetadata(db, "extractionTime") as number;
-  const now = Math.floor(new Date().getTime() / 1000);
+  const currentExtraction = readMetadata(db, "extractionTime") as
+    | number
+    | undefined;
 
-  if (now - currentExtraction < 24 * 3600) {
-    return;
+  if (currentExtraction !== undefined) {
+    const now = Math.floor(new Date().getTime() / 1000);
+
+    if (now - currentExtraction < 24 * 3600) {
+      return;
+    }
+
+    const newExtraction = (await probeExtractionTime()).toUnixInteger();
+
+    if (newExtraction <= currentExtraction) {
+      return;
+    }
   }
+
+  await importData(dbPath);
 });
 const dataImportJob = new toad.SimpleIntervalJob(
   { hours: 1, runImmediately: true },

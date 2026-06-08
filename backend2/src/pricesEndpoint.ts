@@ -167,10 +167,16 @@ export function pricesEndpoint(
   res: express.Response,
 ): void {
   try {
+    const extractionTime = readMetadata(db, "extractionTime");
+    if (extractionTime === undefined) {
+      throw new ErrServErr("cannot read extractionTime from database");
+    }
+
     const args = validateRequest(req.query);
+
     res.json({
       metadata: {
-        extractionTime: readMetadata(db, "extractionTime"),
+        extractionTime: extractionTime,
         limit: resultsLimit,
       },
       data: db

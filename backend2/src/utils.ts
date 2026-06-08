@@ -31,7 +31,7 @@ export function openSpatialiteDb(
 export function writeMetadata(
   db: sqlite.DatabaseSync,
   key: string,
-  value: any,
+  value: sqlite.SQLInputValue,
 ): void {
   db.prepare("INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?);").run(
     key,
@@ -39,10 +39,14 @@ export function writeMetadata(
   );
 }
 
-export function readMetadata(db: sqlite.DatabaseSync, key: string): any {
-  return (
-    db.prepare("SELECT value FROM metadata WHERE key = ?;").get(key) as any
-  ).value;
+export function readMetadata(
+  db: sqlite.DatabaseSync,
+  key: string,
+): sqlite.SQLOutputValue | undefined {
+  const result = db
+    .prepare("SELECT value FROM metadata WHERE key = ?;")
+    .get(key);
+  return result === undefined ? undefined : result.value;
 }
 
 export function sleep(ms: number) {
