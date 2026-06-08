@@ -40,13 +40,9 @@ export function writeMetadata(
 }
 
 export function readMetadata(db: sqlite.DatabaseSync, key: string): any {
-  const result = db
-    .prepare("SELECT value FROM metadata WHERE key = ?;")
-    .get(key);
-  if (result == undefined) {
-    return undefined;
-  }
-  return result.value;
+  return (
+    db.prepare("SELECT value FROM metadata WHERE key = ?;").get(key) as any
+  ).value;
 }
 
 export function sleep(ms: number) {
