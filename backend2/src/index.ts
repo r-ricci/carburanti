@@ -100,8 +100,8 @@ app.listen(listenPort, hostname, (err?: Error) => {
  * https://docs.railway.com/deployments/serverless
  */
 if (externalHostname !== undefined) {
-  const pingTask = new toad.Task("self ping", () => {
-    fetch(externalHostname, { method: "HEAD" });
+  const pingTask = new toad.AsyncTask("self ping", async () => {
+    await fetch(`https://${externalHostname}/`, { method: "HEAD" });
   });
   const pingJob = new toad.SimpleIntervalJob(
     { minutes: 5, runImmediately: true },
