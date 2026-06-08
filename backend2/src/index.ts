@@ -5,7 +5,7 @@ import process from "node:process";
 import fs from "node:fs";
 
 import { importData } from "./importData.js";
-import { openSpatialiteDb } from "./utils.js";
+import { openSpatialiteDb, readMetadata } from "./utils.js";
 import { pricesEndpoint } from "./pricesEndpoint.js";
 
 // process.argv[0] is the node executable, not this script
@@ -53,12 +53,31 @@ if (fs.statSync(dbPath, { throwIfNoEntry: false }) === undefined) {
 
 const db = openSpatialiteDb(dbPath, { readOnly: true });
 
-const app = express();
+const scheduler = new toad.ToadScheduler();
 
+// every hour, check whether data is older than 24 hours.
+// if it is, probe for new extraction time.
+// if it's newer than current, re-import
+// TODO: job error reporting
+// TODO: maybe use cron-like scheduler package
+const dataImportTask = new toad.AsyncTask("data import check", async () => {
+  const currentExtraction = readMetadata(db, "extractionTime") as number;
+  const now = Math.floor(new Date().getTime() / 1000);
+
+  if (now - currentExtraction > 24 * 3600) {
+    //probe
+  }
+});
+const dataImportJob = new toad.SimpleIntervalJob(
+  { hours: 1, runImmediately: true },
+  dataImportTask,
+);
+scheduler.addSimpleIntervalJob(dataImportJob);
+
+const app = express();
 app.get("/api/v1/prices", (req, res) => {
   return pricesEndpoint(db, req, res);
 });
-
 app.listen(listenPort, hostname, (err?: Error) => {
   if (err !== undefined) {
     console.error(err.message);
@@ -72,13 +91,12 @@ app.listen(listenPort, hostname, (err?: Error) => {
  * https://docs.railway.com/deployments/serverless
  */
 if (externalHostname !== undefined) {
-  const scheduler = new toad.ToadScheduler();
-  const task = new toad.Task("self ping", () => {
+  const pingTask = new toad.Task("self ping", () => {
     fetch(externalHostname, { method: "HEAD" });
   });
-  const job = new toad.SimpleIntervalJob(
+  const pingJob = new toad.SimpleIntervalJob(
     { minutes: 5, runImmediately: true },
-    task,
+    pingTask,
   );
-  scheduler.addSimpleIntervalJob(job);
+  scheduler.addSimpleIntervalJob(pingJob);
 }
