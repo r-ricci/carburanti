@@ -1,4 +1,5 @@
 import express from "express";
+import toad from "toad-scheduler";
 
 import process from "node:process";
 import fs from "node:fs";
@@ -8,13 +9,14 @@ import { openSpatialiteDb } from "./utils.js";
 import { pricesEndpoint } from "./pricesEndpoint.js";
 
 // process.argv[0] is the node executable, not this script
-if (process.argv.length != 5) {
-  console.error("required arguments: hostname port db_path");
+if (process.argv.length < 5 || process.argv.length > 6) {
+  console.error("arguments: listen_hostname port db_path [external_hostname]");
   process.exit(1);
 }
 const hostname = process.argv[2] as string;
 const listenPort = Number(process.argv[3]);
 const dbPath = process.argv[4] as string;
+const externalHostname: string | undefined = process.argv[5];
 
 async function initDb(path: string): Promise<void> {
   const db = openSpatialiteDb(path, { readOnly: false });
@@ -57,6 +59,26 @@ app.get("/api/v1/prices", (req, res) => {
   return pricesEndpoint(db, req, res);
 });
 
-app.listen(listenPort, hostname, () => {
+app.listen(listenPort, hostname, (err?: Error) => {
+  if (err !== undefined) {
+    console.error(err.message);
+    throw err;
+  }
   console.info("server started");
 });
+
+/*
+ * prevent railway from putting the service into sleep
+ * https://docs.railway.com/deployments/serverless
+ */
+if (externalHostname !== undefined) {
+  const scheduler = new toad.ToadScheduler();
+  const task = new toad.Task("self ping", () => {
+    fetch(externalHostname, { method: "HEAD" });
+  });
+  const job = new toad.SimpleIntervalJob(
+    { minutes: 5, runImmediately: true },
+    task,
+  );
+  scheduler.addSimpleIntervalJob(job);
+}

@@ -266,6 +266,9 @@ importers:
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
+      toad-scheduler:
+        specifier: ^4.0.1
+        version: 4.0.1
     devDependencies:
       "@eslint/js":
         specifier: ^10.0.1
@@ -669,6 +672,13 @@ packages:
         integrity: sha512-yki5XnKuf750l50uGTllt6kKILY4nQ1eNIQatoXEByZ5dWgnKqbnqmTrBE5B4N7lrMJKQ2ytWMiTO2o0v6Ew/w==,
       }
     engines: { node: ">= 0.6" }
+
+  croner@10.0.1:
+    resolution:
+      {
+        integrity: sha512-ixNtAJndqh173VQ4KodSdJEI6nuioBWI0V1ITNKhZZsO0pEMoDxz539T4FTTbSZ/xIOSuDnzxLVRqBVSvPNE2g==,
+      }
+    engines: { node: ">=18.0" }
 
   cross-spawn@7.0.6:
     resolution:
@@ -1366,6 +1376,12 @@ packages:
       }
     engines: { node: ">=12.0.0" }
 
+  toad-scheduler@4.0.1:
+    resolution:
+      {
+        integrity: sha512-utMUvxJmzqmuQzkqFyJdspuDvoVsO5SgQUvEtyZcrVvSwHLOttD+m6SjJZ2u6LoKw5k7zh4vihqjvENbHLfdNA==,
+      }
+
   toidentifier@1.0.1:
     resolution:
       {
@@ -1718,6 +1734,8 @@ snapshots:
   cookie-signature@1.2.2: {}
 
   cookie@0.7.2: {}
+
+  croner@10.0.1: {}
 
   cross-spawn@7.0.6:
     dependencies:
@@ -2144,6 +2162,10 @@ snapshots:
     dependencies:
       fdir: 6.5.0(picomatch@4.0.4)
       picomatch: 4.0.4
+
+  toad-scheduler@4.0.1:
+    dependencies:
+      croner: 10.0.1
 
   toidentifier@1.0.1: {}
 
