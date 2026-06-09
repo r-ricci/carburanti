@@ -1,6 +1,6 @@
 import { CapacitorHttp, HttpParams } from "@capacitor/core";
 
-const apiUrl: string = "http://127.0.0.1:8080";
+const apiUrl: string = "http://localhost:8080";
 //const apiUrl: string = "https://carburanti-production.up.railway.app";
 
 async function pricesEndpoint(params: HttpParams): Promise<any> {
