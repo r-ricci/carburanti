@@ -8,6 +8,8 @@ import {
   IonCardContent,
 } from "@ionic/react";
 
+import { ResultType } from "../types/types";
+
 export default function DisplayPrezzi({
   prezzi,
 }: {

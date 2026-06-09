@@ -27,7 +27,7 @@ import {
   railwayWakeUp,
 } from "../services/content.service";
 
-import { QueryArgsType } from "../types/types";
+import { QueryArgsType, ResultType } from "../types/types";
 
 import DisplayPrezzi from "../components/DisplayPrezzi";
 
