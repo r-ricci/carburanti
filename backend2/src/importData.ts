@@ -2,7 +2,12 @@ import * as luxon from "luxon";
 
 import sqlite from "node:sqlite";
 
-import { openSpatialiteDb, lineIterator, writeMetadata } from "./utils.js";
+import {
+  openSpatialiteDb,
+  lineIterator,
+  writeMetadata,
+  readMetadata,
+} from "./utils.js";
 import type { Impianto, Prezzo, TipoCarburante } from "./types.js";
 
 // https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti
@@ -435,9 +440,34 @@ export async function importData(path: string): Promise<void> {
   }
 }
 
-export async function probeExtractionTime(): Promise<luxon.DateTime> {
-  const lines = new lineIterator(await urlReader(prezziUrl), rowSeparator);
-  const firstLine = (await lines.next()).value;
-  lines.return();
-  return parseExtractionTime(firstLine);
+// every hour, check whether data is older than 24 hours.
+// if it is, probe for new extraction time.
+// if it's newer than current, re-import
+export async function importIfOutdated(
+  db: sqlite.DatabaseSync,
+  dbPath: string,
+) {
+  const currentExtraction = readMetadata(db, "extractionTime") as
+    | number
+    | undefined;
+
+  if (currentExtraction !== undefined) {
+    const now = Math.floor(new Date().getTime() / 1000);
+
+    if (now - currentExtraction < 24 * 3600) {
+      return;
+    }
+
+    const lineIter = new lineIterator(await urlReader(prezziUrl), rowSeparator);
+    const newExtraction = parseExtractionTime(
+      (await lineIter.next()).value,
+    ).toUnixInteger();
+    lineIter.return();
+
+    if (newExtraction <= currentExtraction) {
+      return;
+    }
+  }
+
+  await importData(dbPath);
 }

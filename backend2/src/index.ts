@@ -2,10 +2,10 @@ import express from "express";
 import toad from "toad-scheduler";
 
 import process from "node:process";
-import fs from "node:fs";
 
-import { importData, probeExtractionTime } from "./importData.js";
-import { openSpatialiteDb, readMetadata } from "./utils.js";
+import { openSpatialiteDb } from "./utils.js";
+import { createDbIfNotExists } from "./createdb.js";
+import { importIfOutdated } from "./importData.js";
 import { pricesEndpoint } from "./pricesEndpoint.js";
 
 // process.argv[0] is the node executable, not this script
@@ -18,67 +18,17 @@ const listenPort = Number(process.argv[3]);
 const dbPath = process.argv[4] as string;
 const externalHostname: string | undefined = process.argv[5];
 
-async function initDb(path: string): Promise<void> {
-  const db = openSpatialiteDb(path, { readOnly: false });
-
-  try {
-    db.exec(`\
-BEGIN TRANSACTION;
-
-CREATE TABLE IF NOT EXISTS metadata (
-  key   TEXT PRIMARY KEY CHECK (key IN ('extractionTime')),
-  value ANY NOT NULL
-) WITHOUT ROWID, STRICT;
-
---CREATE TABLE IF NOT EXISTS nominatimSearchCache (
---);
-
-SELECT InitSpatialMetadata();
-
-COMMIT TRANSACTION;`);
-
-    db.close();
-  } catch (err) {
-    db.close();
-    fs.rmSync(path);
-    throw err;
-  }
-}
-
-if (fs.statSync(dbPath, { throwIfNoEntry: false }) === undefined) {
-  await initDb(dbPath);
-}
+createDbIfNotExists(dbPath);
 
 const db = openSpatialiteDb(dbPath, { readOnly: true });
 
 const scheduler = new toad.ToadScheduler();
 
-// every hour, check whether data is older than 24 hours.
-// if it is, probe for new extraction time.
-// if it's newer than current, re-import
 const dataImportTask = new toad.AsyncTask("data import check", async () => {
-  const currentExtraction = readMetadata(db, "extractionTime") as
-    | number
-    | undefined;
-
-  if (currentExtraction !== undefined) {
-    const now = Math.floor(new Date().getTime() / 1000);
-
-    if (now - currentExtraction < 24 * 3600) {
-      return;
-    }
-
-    const newExtraction = (await probeExtractionTime()).toUnixInteger();
-
-    if (newExtraction <= currentExtraction) {
-      return;
-    }
-  }
-
-  await importData(dbPath);
+  await importIfOutdated(db, dbPath);
 });
 const dataImportJob = new toad.SimpleIntervalJob(
-  { hours: 1, runImmediately: true },
+  { hours: 1, runImmediately: false },
   dataImportTask,
 );
 scheduler.addSimpleIntervalJob(dataImportJob);
@@ -95,10 +45,8 @@ app.listen(listenPort, hostname, (err?: Error) => {
   console.info("server started");
 });
 
-/*
- * prevent railway from putting the service into sleep
- * https://docs.railway.com/deployments/serverless
- */
+// prevent railway from putting the service into sleep
+// https://docs.railway.com/deployments/serverless
 if (externalHostname !== undefined) {
   const pingTask = new toad.AsyncTask("self ping", async () => {
     await fetch(`https://${externalHostname}/`, { method: "HEAD" });
