@@ -19,8 +19,8 @@ const dbPath = process.argv[4] as string;
 const externalHostname: string | undefined = process.argv[5];
 
 createDbIfNotExists(dbPath);
-
 const db = openSpatialiteDb(dbPath, { readOnly: true });
+await importIfOutdated(db, dbPath);
 
 const scheduler = new toad.ToadScheduler();
 
