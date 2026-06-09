@@ -1,14 +1,14 @@
 import { CapacitorHttp, HttpParams } from "@capacitor/core";
 
-//const apiUrl: string = "http://127.0.0.1:8080";
-const apiUrl: string = "https://carburanti-production.up.railway.app";
+const apiUrl: string = "http://127.0.0.1:8080";
+//const apiUrl: string = "https://carburanti-production.up.railway.app";
 
 async function pricesEndpoint(params: HttpParams): Promise<any> {
   params = params ?? {};
 
   try {
     const response = await CapacitorHttp.get({
-      url: apiUrl + "/api/collections/prezzi/query",
+      url: apiUrl + "/api/v1/prices",
       params: params,
     });
     return response.data;

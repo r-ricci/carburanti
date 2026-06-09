@@ -27,7 +27,7 @@ import {
   railwayWakeUp,
 } from "../services/content.service";
 
-/// <reference path="../types/types.d.ts" />
+import { QueryArgsType } from "../types/types";
 
 import DisplayPrezzi from "../components/DisplayPrezzi";
 
@@ -39,12 +39,13 @@ if (env.PROD) {
 
 const Cerca: React.FC = () => {
   const [apiArgs, setApiArgs] = useState<QueryArgsType>({
-    tipoImpianto: "stradale",
-    tipoCarburante: "benzina",
-    raggio: 20,
-    selfService: 2,
-    lat: 0,
-    lon: 0,
+    tipoImpianto: null,
+    tipoCarburante: null,
+    raggio: null,
+    selfService: null,
+    lat: null,
+    lon: null,
+    maxAge: null,
   });
 
   const [results, setResults] = useState<ResultType[] | null>(null);
@@ -80,7 +81,7 @@ const Cerca: React.FC = () => {
       stringArgs[k] = String(v);
     }
     console.log("querying prices");
-    const p: ResultType[] = (await pricesEndpoint(stringArgs)).prezzi;
+    const p: ResultType[] = (await pricesEndpoint(stringArgs)).data;
     console.log("queried prices");
     p.sort((a, b) => a.prezzo - b.prezzo);
     if (p) {

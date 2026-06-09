@@ -31,3 +31,11 @@ export type QueryArgsType = {
   raggio: number | null;
   maxAge: number | null;
 };
+
+export type ResultType = Omit<Prezzo, "idImpianto"> &
+  Omit<Impianto, "id"> & { distanza: number };
+
+export type ResultMetadataType = {
+  extractionTime: number;
+  limit: number;
+};
