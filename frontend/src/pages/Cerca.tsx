@@ -132,9 +132,7 @@ const Cerca: React.FC = () => {
 
   function Filtri() {
     const [tmpRaggio, setTmpRaggio] = useState(apiArgs.raggio as number);
-    const [tmpMaxAge, setTmpMaxAge] = useState(
-      (apiArgs.maxAge as number) / (24 * 3600),
-    );
+    const [tmpMaxAge, setTmpMaxAge] = useState(apiArgs.maxAge as number);
 
     return (
       <>
@@ -230,7 +228,7 @@ const Cerca: React.FC = () => {
             <IonGrid>
               <IonRange
                 min={0}
-                max={60}
+                max={60 * 24 * 3600}
                 value={tmpMaxAge}
                 onIonInput={(e) => {
                   setTmpMaxAge(Number(e.detail.value));
@@ -239,9 +237,7 @@ const Cerca: React.FC = () => {
                   setApiArgs({ ...apiArgs, maxAge: Number(e.detail.value) });
                 }}
               >
-                <div slot="label">
-                  Escludi prezzi più vecchi di: {tmpMaxAge} giorni
-                </div>
+                <div slot="label">{tmpMaxAge / (24 * 3600)} giorni</div>
               </IonRange>
             </IonGrid>
           </IonItem>
