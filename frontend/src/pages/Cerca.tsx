@@ -80,6 +80,9 @@ const Cerca: React.FC = () => {
     for (const [k, v] of Object.entries(apiArgs)) {
       stringArgs[k] = String(v);
     }
+    if (apiArgs.selfService === null) {
+      stringArgs.selfService = "";
+    }
     console.log("querying prices");
     setResults(await pricesEndpoint(stringArgs));
     console.log("queried prices");

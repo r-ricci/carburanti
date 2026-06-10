@@ -6,6 +6,7 @@ import {
   IonNote,
   IonCard,
   IonCardContent,
+  IonTitle,
 } from "@ionic/react";
 
 import * as luxon from "luxon";
@@ -23,9 +24,9 @@ export default function DisplayPrezzi({
   }
 
   const metadata = results.metadata;
-  const time: string =
-    luxon.DateTime.fromSeconds(metadata.extractionTime).toLocal().toSQL() ??
-    "???";
+  const time: string = luxon.DateTime.fromSeconds(metadata.extractionTime)
+    .toLocal()
+    .toFormat("y-LL-dd HH:mm");
 
   const data = results.data;
   data.sort((a, b) => a.prezzo - b.prezzo);
@@ -33,7 +34,9 @@ export default function DisplayPrezzi({
   if (data.length > 0) {
     content = (
       <>
-        <IonText>Prezzi aggiornati al ${time}</IonText>
+        <h2 className="ion-margin ion-text-center">
+          Prezzi aggiornati al {time}
+        </h2>
         <IonList>
           {data.map((pr, i) => {
             const unit = pr.tipoCarburante === "metano" ? "kg" : "l";
@@ -43,13 +46,12 @@ export default function DisplayPrezzi({
                   <div className="ion-display-flex">
                     <IonText>
                       <strong>
-                        {pr.prezzo} €/{unit}
+                        {pr.prezzo / 1000} €/{unit}
                       </strong>
                     </IonText>
                     <hr />
                     <IonText>
-                      {pr.bandiera},{" "}
-                      {Number((pr.distanza * 100).toPrecision(2))} km
+                      {pr.bandiera}, {Number(pr.distanza.toPrecision(2))} km
                     </IonText>
                   </div>
                   <IonNote>{`${pr.descCarburante} (${pr.selfService ? "Self" : "Servito"})`}</IonNote>
