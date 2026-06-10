@@ -42,5 +42,5 @@ export type ResultDataType = Omit<Prezzo, "idImpianto"> &
 
 export type ResultType = {
   metadata: ResultMetadataType;
-  data: ResultDataType;
-}
+  data: ResultDataType[];
+};
