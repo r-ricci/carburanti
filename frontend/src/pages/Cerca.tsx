@@ -159,24 +159,6 @@ const Cerca: React.FC = () => {
 
           <IonItem>
             <IonGrid>
-              <IonRange
-                min={0}
-                max={50}
-                value={tmpRaggio}
-                onIonInput={(e) => {
-                  setTmpRaggio(Number(e.detail.value));
-                }}
-                onIonChange={(e) => {
-                  setApiArgs({ ...apiArgs, raggio: Number(e.detail.value) });
-                }}
-              >
-                <div slot="label">Distanza: {tmpRaggio} km</div>
-              </IonRange>
-            </IonGrid>
-          </IonItem>
-
-          <IonItem>
-            <IonGrid>
               <IonRadioGroup
                 value={apiArgs.tipoCarburante}
                 onIonChange={(e) => {
@@ -226,6 +208,27 @@ const Cerca: React.FC = () => {
 
           <IonItem>
             <IonGrid>
+              <IonText>Distanza massima: {tmpRaggio} km</IonText>
+              <IonRange
+                min={0}
+                max={50}
+                value={tmpRaggio}
+                onIonInput={(e) => {
+                  setTmpRaggio(Number(e.detail.value));
+                }}
+                onIonChange={(e) => {
+                  setApiArgs({ ...apiArgs, raggio: Number(e.detail.value) });
+                }}
+              ></IonRange>
+            </IonGrid>
+          </IonItem>
+
+          <IonItem>
+            <IonGrid>
+              <IonText>
+                Escludi prezzi più vecchi di:{" "}
+                {(tmpMaxAge / (24 * 3600)).toFixed(1)} giorni
+              </IonText>
               <IonRange
                 min={0}
                 max={60 * 24 * 3600}
@@ -236,9 +239,7 @@ const Cerca: React.FC = () => {
                 onIonChange={(e) => {
                   setApiArgs({ ...apiArgs, maxAge: Number(e.detail.value) });
                 }}
-              >
-                <div slot="label">{tmpMaxAge / (24 * 3600)} giorni</div>
-              </IonRange>
+              ></IonRange>
             </IonGrid>
           </IonItem>
         </IonList>
