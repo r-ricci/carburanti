@@ -39,16 +39,16 @@ if (env.PROD) {
 
 const Cerca: React.FC = () => {
   const [apiArgs, setApiArgs] = useState<QueryArgsType>({
-    tipoImpianto: null,
-    tipoCarburante: null,
-    raggio: null,
+    tipoImpianto: "stradale",
+    tipoCarburante: "benzina",
+    raggio: 10,
     selfService: null,
     lat: null,
     lon: null,
-    maxAge: null,
+    maxAge: 7 * 24 * 3600,
   });
 
-  const [results, setResults] = useState<ResultType[] | null>(null);
+  const [results, setResults] = useState<ResultType | null>(null);
 
   const [currentLocation, setCurrentLocation] = useState<
     NominatimResult | undefined
@@ -81,12 +81,8 @@ const Cerca: React.FC = () => {
       stringArgs[k] = String(v);
     }
     console.log("querying prices");
-    const p: ResultType[] = (await pricesEndpoint(stringArgs)).data;
+    setResults(await pricesEndpoint(stringArgs));
     console.log("queried prices");
-    p.sort((a, b) => a.prezzo - b.prezzo);
-    if (p) {
-      setResults(p);
-    }
   }
 
   async function getPosition() {
@@ -111,7 +107,10 @@ const Cerca: React.FC = () => {
 
     try {
       console.log("getting name of place");
-      const address = await coordsToAddress(apiArgs.lat, apiArgs.lon);
+      const address = await coordsToAddress(
+        apiArgs.lat as number,
+        apiArgs.lon as number,
+      );
       console.log("got name of place");
       if (address !== null) {
         setCurrentLocation(address);
@@ -120,8 +119,8 @@ const Cerca: React.FC = () => {
       console.error(err.toString());
       setCurrentLocation({
         name: `${apiArgs.lat}, ${apiArgs.lon}`,
-        lat: apiArgs.lat,
-        lon: apiArgs.lon,
+        lat: apiArgs.lat as number,
+        lon: apiArgs.lon as number,
       });
     }
   }
@@ -132,7 +131,8 @@ const Cerca: React.FC = () => {
   }, []);
 
   function Filtri() {
-    const [tmpRaggio, setTmpRaggio] = useState(apiArgs.raggio);
+    const [tmpRaggio, setTmpRaggio] = useState(apiArgs.raggio as number);
+    const [tmpMaxAge, setTmpMaxAge] = useState(apiArgs.maxAge as number);
 
     return (
       <>
@@ -197,16 +197,15 @@ const Cerca: React.FC = () => {
               <IonRadioGroup
                 value={String(apiArgs.selfService)}
                 onIonChange={(e) => {
-                  let v = Number(e.detail.value);
-                  if (v !== 0 && v !== 1) {
-                    v = 2;
-                  }
-                  setApiArgs({ ...apiArgs, selfService: v as 0 | 1 | 2 });
+                  setApiArgs({
+                    ...apiArgs,
+                    selfService: e.detail.value === "" ? null : e.detail.value,
+                  });
                 }}
               >
-                <IonRadio value="0">Solo servito</IonRadio>
-                <IonRadio value="1">Solo self</IonRadio>
-                <IonRadio value="2">Self e servito</IonRadio>
+                <IonRadio value="false">Solo servito</IonRadio>
+                <IonRadio value="true">Solo self</IonRadio>
+                <IonRadio value="">Self e servito</IonRadio>
               </IonRadioGroup>
             </IonGrid>
           </IonItem>
@@ -222,6 +221,26 @@ const Cerca: React.FC = () => {
                 <IonRadio value="stradale">Stradale</IonRadio>
                 <IonRadio value="autostradale">Autostradale</IonRadio>
               </IonRadioGroup>
+            </IonGrid>
+          </IonItem>
+
+          <IonItem>
+            <IonGrid>
+              <IonRange
+                min={0}
+                max={60}
+                value={tmpMaxAge}
+                onIonInput={(e) => {
+                  setTmpMaxAge(Number(e.detail.value) * 24 * 3600);
+                }}
+                onIonChange={(e) => {
+                  setApiArgs({ ...apiArgs, maxAge: Number(e.detail.value) });
+                }}
+              >
+                <div slot="label">
+                  Escludi prezzi più vecchi di: {tmpMaxAge} giorni
+                </div>
+              </IonRange>
             </IonGrid>
           </IonItem>
         </IonList>
@@ -266,7 +285,7 @@ const Cerca: React.FC = () => {
               Nuova ricerca
             </IonButton>
 
-            <DisplayPrezzi prezzi={results} />
+            <DisplayPrezzi results={results} />
           </>
         )}
       </IonContent>
