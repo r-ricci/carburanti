@@ -132,7 +132,9 @@ const Cerca: React.FC = () => {
 
   function Filtri() {
     const [tmpRaggio, setTmpRaggio] = useState(apiArgs.raggio as number);
-    const [tmpMaxAge, setTmpMaxAge] = useState(apiArgs.maxAge as number);
+    const [tmpMaxAge, setTmpMaxAge] = useState(
+      (apiArgs.maxAge as number) / (24 * 3600),
+    );
 
     return (
       <>
@@ -195,7 +197,7 @@ const Cerca: React.FC = () => {
           <IonItem>
             <IonGrid>
               <IonRadioGroup
-                value={String(apiArgs.selfService)}
+                value={String(apiArgs.selfService ?? "")}
                 onIonChange={(e) => {
                   setApiArgs({
                     ...apiArgs,
@@ -231,7 +233,7 @@ const Cerca: React.FC = () => {
                 max={60}
                 value={tmpMaxAge}
                 onIonInput={(e) => {
-                  setTmpMaxAge(Number(e.detail.value) * 24 * 3600);
+                  setTmpMaxAge(Number(e.detail.value));
                 }}
                 onIonChange={(e) => {
                   setApiArgs({ ...apiArgs, maxAge: Number(e.detail.value) });
