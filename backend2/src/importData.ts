@@ -1,6 +1,6 @@
 import * as luxon from "luxon";
 
-import sqlite from "better-sqlite3";
+import sqlite from "node:sqlite";
 
 import {
   openSpatialiteDb,
@@ -298,7 +298,7 @@ async function urlReader(
   return resp.body.getReader();
 }
 
-async function doImport(db: sqlite.Database): Promise<void> {
+async function doImport(db: sqlite.DatabaseSync): Promise<void> {
   console.log("importData(): started");
   const startTime: any = new Date();
 
@@ -406,16 +406,17 @@ INSERT INTO prezzi (
     );
   }
 
-  const duplicatedCoords = db
-    .prepare(
-      `\
+  const duplicatedCoords = (
+    db
+      .prepare(
+        `\
 SELECT COUNT(DISTINCT imp1.id) AS dups
   FROM impianti AS imp1, impianti AS imp2
   WHERE imp1.id < imp2.id
   AND (imp1.lat, imp1.lon) = (imp2.lat, imp2.lon);`,
-    )
-    .pluck(true)
-    .get() as number;
+      )
+      .get() as any
+  ).dups;
   if (duplicatedCoords > 0) {
     console.warn(
       `importData(): found ${duplicatedCoords} stations with non-unique coordinates (duplicates or heavy vehicle variants or using the generic city's coordinates);`,
@@ -431,7 +432,7 @@ SELECT COUNT(DISTINCT imp1.id) AS dups
 }
 
 export async function importData(path: string): Promise<void> {
-  const db = openSpatialiteDb(path, { readonly: false });
+  const db = openSpatialiteDb(path, { readOnly: false });
   try {
     await doImport(db);
   } finally {
@@ -442,7 +443,10 @@ export async function importData(path: string): Promise<void> {
 // every hour, check whether data is older than 24 hours.
 // if it is, probe for new extraction time.
 // if it's newer than current, re-import
-export async function importIfOutdated(db: sqlite.Database, dbPath: string) {
+export async function importIfOutdated(
+  db: sqlite.DatabaseSync,
+  dbPath: string,
+) {
   const currentExtraction = readMetadata(db, "extractionTime") as
     | number
     | undefined;
