@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { openSpatialiteDb } from "./utils.js";
 
 function initDb(path: string): void {
-  const db = openSpatialiteDb(path, { readOnly: false });
+  const db = openSpatialiteDb(path, { readonly: false });
 
   try {
     db.exec(`\

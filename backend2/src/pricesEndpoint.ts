@@ -1,6 +1,6 @@
 import * as express from "express";
 
-import sqlite from "node:sqlite";
+import sqlite from "better-sqlite3";
 
 import type { QueryArgsType } from "./types.js";
 import { readMetadata } from "./utils.js";
@@ -162,7 +162,7 @@ SELECT
 }
 
 export function pricesEndpoint(
-  db: sqlite.DatabaseSync,
+  db: sqlite.Database,
   req: express.Request,
   res: express.Response,
 ): void {
@@ -179,9 +179,7 @@ export function pricesEndpoint(
         extractionTime: extractionTime,
         limit: resultsLimit,
       },
-      data: db
-        .prepare(buildQuery(args), { allowUnknownNamedParameters: true })
-        .all(args),
+      data: db.prepare(buildQuery(args)).all(args),
     });
     return;
   } catch (err: any) {
