@@ -1,29 +1,23 @@
-import sqlite from "node:sqlite";
+import sqlite from "better-sqlite3";
 
 export function openSpatialiteDb(
   path: string,
-  options?: sqlite.DatabaseSyncOptions,
-): sqlite.DatabaseSync {
-  const fallbackOpts: sqlite.DatabaseSyncOptions = {
-    readOnly: true,
-    allowUnknownNamedParameters: false,
-  };
-  const forceOpts: sqlite.DatabaseSyncOptions = {
-    allowExtension: true,
-    defensive: true,
-    enableForeignKeyConstraints: true,
+  options?: sqlite.Options,
+): sqlite.Database {
+  const fallbackOpts: typeof options = {
+    readonly: true,
   };
 
-  const db = new sqlite.DatabaseSync(path, {
+  const db = new sqlite(path, {
     ...fallbackOpts,
     ...(options ?? {}),
-    ...forceOpts,
   });
-  db.exec(
-    "PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA ignore_check_constraints=OFF;",
-  );
+
+  db.pragma("journal_mode = WAL");
+  db.pragma("foreign_keys = ON");
+  db.pragma("ignore_check_constraints = OFF");
+
   db.loadExtension("mod_spatialite");
-  db.enableLoadExtension(false);
 
   return db;
 }
