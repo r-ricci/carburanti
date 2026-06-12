@@ -2,7 +2,7 @@ import * as express from "express";
 
 import sqlite from "node:sqlite";
 
-import type { QueryArgsType } from "./types.js";
+import type { QueryArgsType, ResultDataType, ResultType } from "./types.js";
 import { readMetadata } from "./utils.js";
 
 const resultsLimit = 100;
@@ -163,37 +163,32 @@ SELECT
 
 export function pricesEndpoint(
   db: sqlite.DatabaseSync,
-  req: express.Request,
-  res: express.Response,
-): void {
+  query: Record<string, any>,
+): [number, string, Error | null] {
   try {
     const extractionTime = readMetadata(db, "extractionTime");
     if (extractionTime === undefined) {
       throw new ErrServErr("cannot read extractionTime from database");
     }
 
-    const args = validateRequest(req.query);
+    const args = validateRequest(query);
 
-    res.json({
+    const result: ResultType = {
       metadata: {
-        extractionTime: extractionTime,
+        extractionTime: extractionTime as number,
         limit: resultsLimit,
       },
       data: db
         .prepare(buildQuery(args), { allowUnknownNamedParameters: true })
-        .all(args),
-    });
-    return;
+        .all(args) as unknown as ResultDataType[],
+    };
+
+    return [200, JSON.stringify(result), null];
   } catch (err: any) {
+    const ret = JSON.stringify({ error: err.message });
     if (err instanceof ErrBadReq) {
-      res.status(400);
-    } else {
-      console.error(
-        `error while handling ${req.method} ${req.originalUrl}: ${err.message}\n${err.stack}`,
-      );
-      res.status(500);
+      return [400, ret, err];
     }
-    res.json({ error: err.message });
-    return;
+    return [500, ret, null];
   }
 }

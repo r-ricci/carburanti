@@ -269,6 +269,9 @@ importers:
       toad-scheduler:
         specifier: ^4.0.1
         version: 4.0.1
+      wise-workers:
+        specifier: ^1.1.1
+        version: 1.1.1
     devDependencies:
       "@eslint/js":
         specifier: ^10.0.1
@@ -1230,6 +1233,12 @@ packages:
         integrity: sha512-qRcuIdP69NPm4qbACK+aDogI5CBDMi1jKe0ry5rSQJz8JVLsC7jV8XpiJjGRLLol3N+R5ihGYcrPLTno6pAdBA==,
       }
 
+  physical-cpu-count@2.0.0:
+    resolution:
+      {
+        integrity: sha512-rxJOljMuWtYlvREBmd6TZYanfcPhNUKtGDZBjBBS8WG1dpN2iwPsRJZgQqN/OtJuiQckdRFOfzogqJClTrsi7g==,
+      }
+
   picomatch@4.0.4:
     resolution:
       {
@@ -1463,6 +1472,12 @@ packages:
       }
     engines: { node: ">= 8" }
     hasBin: true
+
+  wise-workers@1.1.1:
+    resolution:
+      {
+        integrity: sha512-Bigm2hUJ8MR1Y+cV4wSjrFpn0M5K/0Ak7yjYZzo0f9sUR0LFiKW7eB/FmjAd+S741EgtCq6s6DEEKoMQbL/T7A==,
+      }
 
   word-wrap@1.2.5:
     resolution:
@@ -2057,6 +2072,8 @@ snapshots:
 
   path-to-regexp@8.4.2: {}
 
+  physical-cpu-count@2.0.0: {}
+
   picomatch@4.0.4: {}
 
   prelude-ls@1.2.1: {}
@@ -2209,6 +2226,10 @@ snapshots:
   which@2.0.2:
     dependencies:
       isexe: 2.0.0
+
+  wise-workers@1.1.1:
+    dependencies:
+      physical-cpu-count: 2.0.0
 
   word-wrap@1.2.5: {}
 

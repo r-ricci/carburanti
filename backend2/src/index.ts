@@ -1,12 +1,13 @@
 import express from "express";
 import toad from "toad-scheduler";
+import ThreadPool from "wise-workers";
 
 import process from "node:process";
+import os from "node:os";
 
 import { openSpatialiteDb } from "./utils.js";
 import { createDbIfNotExists } from "./createdb.js";
 import { importIfOutdated } from "./importData.js";
-import { pricesEndpoint } from "./pricesEndpoint.js";
 
 // process.argv[0] is the node executable, not this script
 if (process.argv.length < 5 || process.argv.length > 6) {
@@ -33,9 +34,26 @@ const dataImportJob = new toad.SimpleIntervalJob(
 );
 scheduler.addSimpleIntervalJob(dataImportJob);
 
+const nThreads = os.availableParallelism();
+const pool = new ThreadPool({
+  minThreads: nThreads,
+  maxThreads: nThreads,
+  filename: import.meta.dirname + "/worker.js",
+});
+
 const app = express();
-app.get("/api/v1/prices", (req, res) => {
-  return pricesEndpoint(db, req, res);
+app.get("/api/v1/prices", async (req, res) => {
+  const [code, body, err] = await pool.call("workerPricesEndpoint", dbPath, {
+    ...req.query,
+  });
+
+  if (code >= 500 && code <= 599 && err !== null) {
+    console.error(
+      `error while handling ${req.method} ${req.originalUrl}: ${err.message}\n${err.stack}`,
+    );
+  }
+
+  res.status(code).send(body);
 });
 app.listen(listenPort, hostname, (err?: Error) => {
   if (err !== undefined) {
