@@ -144,7 +144,7 @@ SELECT
 
   if (args.raggio !== null) {
     query +=
-      "\nAND PtDistWithin(MakePoint(:lat, :lon, 4326), impianti.spatialitePoint, :raggio, FALSE)";
+      "\nAND DistanceWithin(MakePoint(:lat, :lon, 4326), impianti.spatialitePoint, :raggio)";
   }
 
   if (args.maxAge !== null) {
