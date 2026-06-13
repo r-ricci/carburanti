@@ -189,6 +189,6 @@ export function pricesEndpoint(
     if (err instanceof ErrBadReq) {
       return [400, ret, err];
     }
-    return [500, ret, null];
+    return [500, ret, err];
   }
 }
