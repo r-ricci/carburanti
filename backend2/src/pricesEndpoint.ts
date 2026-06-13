@@ -125,7 +125,7 @@ SELECT
 
   if (args.lat !== null && args.lon !== null) {
     query +=
-      ", Distance(MakePoint(:lat, :lon, 4326), impianti.spatialitePoint, FALSE)*100 AS distanza";
+      ", Distance(MakePoint(:lat, :lon, 4326), impianti.spatialitePoint, FALSE)/1000 AS distanza";
   }
 
   query += "\nFROM prezzi, impianti WHERE prezzi.idImpianto = impianti.id";
