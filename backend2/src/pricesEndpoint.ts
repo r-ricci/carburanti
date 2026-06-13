@@ -125,7 +125,7 @@ SELECT
 
   if (args.lat !== null && args.lon !== null) {
     query +=
-      ", Distance(MakePoint(:lat, :lon, 4326), impianti.spatialitePoint)*100 AS distanza";
+      ", Distance(MakePoint(:lat, :lon, 4326), impianti.spatialitePoint, FALSE)*100 AS distanza";
   }
 
   query += "\nFROM prezzi, impianti WHERE prezzi.idImpianto = impianti.id";
@@ -144,7 +144,7 @@ SELECT
 
   if (args.raggio !== null) {
     query +=
-      "\nAND PtDistWithin(MakePoint(:lat, :lon, 4326), impianti.spatialitePoint, :raggio * 1000, TRUE)";
+      "\nAND PtDistWithin(MakePoint(:lat, :lon, 4326), impianti.spatialitePoint, :raggio * 1000, FALSE)";
   }
 
   if (args.maxAge !== null) {
