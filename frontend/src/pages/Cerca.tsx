@@ -62,7 +62,7 @@ const Cerca: React.FC = () => {
     const addresses = await addressToCoords(s);
     console.log("resolved address");
     if (addresses.length > 0) {
-      const addr = addresses[0] as NominatimResult;
+      const addr = addresses[0]!;
       setApiArgs({
         ...apiArgs,
         lat: addr.lat,
@@ -110,10 +110,7 @@ const Cerca: React.FC = () => {
 
     try {
       console.log("getting name of place");
-      const address = await coordsToAddress(
-        apiArgs.lat as number,
-        apiArgs.lon as number,
-      );
+      const address = await coordsToAddress(apiArgs.lat!, apiArgs.lon!);
       console.log("got name of place");
       if (address !== null) {
         setCurrentLocation(address);
@@ -122,8 +119,8 @@ const Cerca: React.FC = () => {
       console.error(err.toString());
       setCurrentLocation({
         name: `${apiArgs.lat}, ${apiArgs.lon}`,
-        lat: apiArgs.lat as number,
-        lon: apiArgs.lon as number,
+        lat: apiArgs.lat!,
+        lon: apiArgs.lon!,
       });
     }
   }
@@ -134,8 +131,8 @@ const Cerca: React.FC = () => {
   }, []);
 
   function Filtri() {
-    const [tmpRaggio, setTmpRaggio] = useState(apiArgs.raggio as number);
-    const [tmpMaxAge, setTmpMaxAge] = useState(apiArgs.maxAge as number);
+    const [tmpRaggio, setTmpRaggio] = useState(apiArgs.raggio!);
+    const [tmpMaxAge, setTmpMaxAge] = useState(apiArgs.maxAge!);
 
     return (
       <>
