@@ -78,7 +78,7 @@ export class lineIterator {
     for (;;) {
       // if there's a line available, return it
       if (this.lines.length > 0) {
-        return { done: false, value: this.lines.shift() as string };
+        return { done: false, value: this.lines.shift()! };
       }
 
       // no line is available, try to read more data

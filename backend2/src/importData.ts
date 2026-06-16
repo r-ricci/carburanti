@@ -85,7 +85,7 @@ async function parseCsv<T>(
     for (let i = 0; i < header.length; i++) {
       // using header[i] as key is safe against protype pollution because
       // we already checked above the validity of the header
-      row[header[i] as string] = fields[i] as string;
+      row[header[i]!] = fields[i]!;
     }
 
     try {
@@ -110,7 +110,7 @@ function unquoteString(s: string): string {
 
   const match = s.match(regTrimQuotesSpace);
   if (match !== null) {
-    s = match[2] as string;
+    s = match[2]!;
   }
 
   return normalizeSpaces(s);
@@ -240,48 +240,48 @@ function normalizeAddress(s: string): string {
 }
 
 function normalizeImpianto(row: CsvRow): Impianto {
-  const tipo: string = (row["Tipo Impianto"] as string).toLowerCase();
+  const tipo: string = row["Tipo Impianto"]!.toLowerCase();
   if (tipo !== "stradale" && tipo !== "autostradale") {
     throw new CsvNormalizationError(`invalid type: ${row["Tipo Impianto"]}`);
   }
 
-  const prov = (row.Provincia as string).toUpperCase();
+  const prov = row.Provincia!.toUpperCase();
   if (prov.length !== 2) {
     throw new CsvNormalizationError(`invalid province: ${row.Provincia}`);
   }
 
   const ret: Impianto = {
-    id: csvNormIntNotNull(row.idImpianto as string),
-    gestore: unquoteString(row.Gestore as string),
-    bandiera: unquoteString(row.Bandiera as string),
+    id: csvNormIntNotNull(row.idImpianto!),
+    gestore: unquoteString(row.Gestore!),
+    bandiera: unquoteString(row.Bandiera!),
     tipoImpianto: tipo,
-    nomeImpianto: unquoteString(row["Nome Impianto"] as string),
-    indirizzo: normalizeAddress(row.Indirizzo as string),
-    comune: startCase(unquoteString(row.Comune as string)),
+    nomeImpianto: unquoteString(row["Nome Impianto"]!),
+    indirizzo: normalizeAddress(row.Indirizzo!),
+    comune: startCase(unquoteString(row.Comune!)),
     provincia: prov,
-    lat: csvNormFloat(row.Latitudine as string),
-    lon: csvNormFloat(row.Longitudine as string),
+    lat: csvNormFloat(row.Latitudine!),
+    lon: csvNormFloat(row.Longitudine!),
   };
 
   return ret;
 }
 
 function normalizePrezzo(row: CsvRow): Prezzo {
-  let prezzo = csvNormFloat(row.prezzo as string);
+  let prezzo = csvNormFloat(row.prezzo!);
   if (prezzo <= 0) {
     throw new CsvNormalizationError(`invalid price: ${row.prezzo}`);
   }
   prezzo = Math.round(prezzo * 1000);
 
-  const desc = unquoteString(row.descCarburante as string);
+  const desc = unquoteString(row.descCarburante!);
 
   return {
-    idImpianto: csvNormIntNotNull(row.idImpianto as string),
+    idImpianto: csvNormIntNotNull(row.idImpianto!),
     descCarburante: desc,
     tipoCarburante: getTipoCarburante(desc),
     prezzo: prezzo,
-    selfService: csvNormBool(row.isSelf as string),
-    data: csvParseDate(row.dtComu as string),
+    selfService: csvNormBool(row.isSelf!),
+    data: csvParseDate(row.dtComu!),
   };
 }
 
@@ -406,17 +406,15 @@ INSERT INTO prezzi (
     );
   }
 
-  const duplicatedCoords = (
-    db
-      .prepare(
-        `\
+  const duplicatedCoords = db
+    .prepare(
+      `\
 SELECT COUNT(DISTINCT imp1.id) AS dups
   FROM impianti AS imp1, impianti AS imp2
   WHERE imp1.id < imp2.id
   AND (imp1.lat, imp1.lon) = (imp2.lat, imp2.lon);`,
-      )
-      .get() as any
-  ).dups;
+    )
+    .get()!.dups as number;
   if (duplicatedCoords > 0) {
     console.warn(
       `importData(): found ${duplicatedCoords} stations with non-unique coordinates (duplicates or heavy vehicle variants or using the generic city's coordinates);`,
