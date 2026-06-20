@@ -1,6 +1,6 @@
 import express from "express";
 import toad from "toad-scheduler";
-import ThreadPool from "wise-workers";
+import { Piscina } from "piscina";
 
 import process from "node:process";
 import os from "node:os";
@@ -35,7 +35,7 @@ const dataImportJob = new toad.SimpleIntervalJob(
 scheduler.addSimpleIntervalJob(dataImportJob);
 
 const nThreads = os.availableParallelism();
-const pool = new ThreadPool({
+const pool = new Piscina({
   minThreads: nThreads,
   maxThreads: nThreads,
   filename: import.meta.dirname + "/worker.js",
@@ -43,9 +43,15 @@ const pool = new ThreadPool({
 
 const app = express();
 app.get("/api/v1/prices", async (req, res) => {
-  const [code, body, err] = await pool.call("workerPricesEndpoint", dbPath, {
-    ...req.query,
-  });
+  const [code, body, err] = await pool.run(
+    {
+      dbPath: dbPath,
+      query: {
+        ...req.query,
+      },
+    },
+    { name: "workerPricesEndpoint" },
+  );
 
   if (code >= 500 && code <= 599 && err !== null) {
     console.error(

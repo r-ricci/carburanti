@@ -266,12 +266,12 @@ importers:
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
+      piscina:
+        specifier: ^5.2.0
+        version: 5.2.0
       toad-scheduler:
         specifier: ^4.0.1
         version: 4.0.1
-      wise-workers:
-        specifier: ^1.1.1
-        version: 1.1.1
     devDependencies:
       "@eslint/js":
         specifier: ^10.0.1
@@ -396,6 +396,173 @@ packages:
         integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==,
       }
     engines: { node: ">=18.18" }
+
+  "@napi-rs/nice-android-arm-eabi@1.1.1":
+    resolution:
+      {
+        integrity: sha512-kjirL3N6TnRPv5iuHw36wnucNqXAO46dzK9oPb0wj076R5Xm8PfUVA9nAFB5ZNMmfJQJVKACAPd/Z2KYMppthw==,
+      }
+    engines: { node: ">= 10" }
+    cpu: [arm]
+    os: [android]
+
+  "@napi-rs/nice-android-arm64@1.1.1":
+    resolution:
+      {
+        integrity: sha512-blG0i7dXgbInN5urONoUCNf+DUEAavRffrO7fZSeoRMJc5qD+BJeNcpr54msPF6qfDD6kzs9AQJogZvT2KD5nw==,
+      }
+    engines: { node: ">= 10" }
+    cpu: [arm64]
+    os: [android]
+
+  "@napi-rs/nice-darwin-arm64@1.1.1":
+    resolution:
+      {
+        integrity: sha512-s/E7w45NaLqTGuOjC2p96pct4jRfo61xb9bU1unM/MJ/RFkKlJyJDx7OJI/O0ll/hrfpqKopuAFDV8yo0hfT7A==,
+      }
+    engines: { node: ">= 10" }
+    cpu: [arm64]
+    os: [darwin]
+
+  "@napi-rs/nice-darwin-x64@1.1.1":
+    resolution:
+      {
+        integrity: sha512-dGoEBnVpsdcC+oHHmW1LRK5eiyzLwdgNQq3BmZIav+9/5WTZwBYX7r5ZkQC07Nxd3KHOCkgbHSh4wPkH1N1LiQ==,
+      }
+    engines: { node: ">= 10" }
+    cpu: [x64]
+    os: [darwin]
+
+  "@napi-rs/nice-freebsd-x64@1.1.1":
+    resolution:
+      {
+        integrity: sha512-kHv4kEHAylMYmlNwcQcDtXjklYp4FCf0b05E+0h6nDHsZ+F0bDe04U/tXNOqrx5CmIAth4vwfkjjUmp4c4JktQ==,
+      }
+    engines: { node: ">= 10" }
+    cpu: [x64]
+    os: [freebsd]
+
+  "@napi-rs/nice-linux-arm-gnueabihf@1.1.1":
+    resolution:
+      {
+        integrity: sha512-E1t7K0efyKXZDoZg1LzCOLxgolxV58HCkaEkEvIYQx12ht2pa8hoBo+4OB3qh7e+QiBlp1SRf+voWUZFxyhyqg==,
+      }
+    engines: { node: ">= 10" }
+    cpu: [arm]
+    os: [linux]
+
+  "@napi-rs/nice-linux-arm64-gnu@1.1.1":
+    resolution:
+      {
+        integrity: sha512-CIKLA12DTIZlmTaaKhQP88R3Xao+gyJxNWEn04wZwC2wmRapNnxCUZkVwggInMJvtVElA+D4ZzOU5sX4jV+SmQ==,
+      }
+    engines: { node: ">= 10" }
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  "@napi-rs/nice-linux-arm64-musl@1.1.1":
+    resolution:
+      {
+        integrity: sha512-+2Rzdb3nTIYZ0YJF43qf2twhqOCkiSrHx2Pg6DJaCPYhhaxbLcdlV8hCRMHghQ+EtZQWGNcS2xF4KxBhSGeutg==,
+      }
+    engines: { node: ">= 10" }
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  "@napi-rs/nice-linux-ppc64-gnu@1.1.1":
+    resolution:
+      {
+        integrity: sha512-4FS8oc0GeHpwvv4tKciKkw3Y4jKsL7FRhaOeiPei0X9T4Jd619wHNe4xCLmN2EMgZoeGg+Q7GY7BsvwKpL22Tg==,
+      }
+    engines: { node: ">= 10" }
+    cpu: [ppc64]
+    os: [linux]
+    libc: [glibc]
+
+  "@napi-rs/nice-linux-riscv64-gnu@1.1.1":
+    resolution:
+      {
+        integrity: sha512-HU0nw9uD4FO/oGCCk409tCi5IzIZpH2agE6nN4fqpwVlCn5BOq0MS1dXGjXaG17JaAvrlpV5ZeyZwSon10XOXw==,
+      }
+    engines: { node: ">= 10" }
+    cpu: [riscv64]
+    os: [linux]
+    libc: [glibc]
+
+  "@napi-rs/nice-linux-s390x-gnu@1.1.1":
+    resolution:
+      {
+        integrity: sha512-2YqKJWWl24EwrX0DzCQgPLKQBxYDdBxOHot1KWEq7aY2uYeX+Uvtv4I8xFVVygJDgf6/92h9N3Y43WPx8+PAgQ==,
+      }
+    engines: { node: ">= 10" }
+    cpu: [s390x]
+    os: [linux]
+    libc: [glibc]
+
+  "@napi-rs/nice-linux-x64-gnu@1.1.1":
+    resolution:
+      {
+        integrity: sha512-/gaNz3R92t+dcrfCw/96pDopcmec7oCcAQ3l/M+Zxr82KT4DljD37CpgrnXV+pJC263JkW572pdbP3hP+KjcIg==,
+      }
+    engines: { node: ">= 10" }
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  "@napi-rs/nice-linux-x64-musl@1.1.1":
+    resolution:
+      {
+        integrity: sha512-xScCGnyj/oppsNPMnevsBe3pvNaoK7FGvMjT35riz9YdhB2WtTG47ZlbxtOLpjeO9SqqQ2J2igCmz6IJOD5JYw==,
+      }
+    engines: { node: ">= 10" }
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  "@napi-rs/nice-openharmony-arm64@1.1.1":
+    resolution:
+      {
+        integrity: sha512-6uJPRVwVCLDeoOaNyeiW0gp2kFIM4r7PL2MczdZQHkFi9gVlgm+Vn+V6nTWRcu856mJ2WjYJiumEajfSm7arPQ==,
+      }
+    engines: { node: ">= 10" }
+    cpu: [arm64]
+    os: [openharmony]
+
+  "@napi-rs/nice-win32-arm64-msvc@1.1.1":
+    resolution:
+      {
+        integrity: sha512-uoTb4eAvM5B2aj/z8j+Nv8OttPf2m+HVx3UjA5jcFxASvNhQriyCQF1OB1lHL43ZhW+VwZlgvjmP5qF3+59atA==,
+      }
+    engines: { node: ">= 10" }
+    cpu: [arm64]
+    os: [win32]
+
+  "@napi-rs/nice-win32-ia32-msvc@1.1.1":
+    resolution:
+      {
+        integrity: sha512-CNQqlQT9MwuCsg1Vd/oKXiuH+TcsSPJmlAFc5frFyX/KkOh0UpBLEj7aoY656d5UKZQMQFP7vJNa1DNUNORvug==,
+      }
+    engines: { node: ">= 10" }
+    cpu: [ia32]
+    os: [win32]
+
+  "@napi-rs/nice-win32-x64-msvc@1.1.1":
+    resolution:
+      {
+        integrity: sha512-vB+4G/jBQCAh0jelMTY3+kgFy00Hlx2f2/1zjMoH821IbplbWZOkLiTYXQkygNTzQJTq5cvwBDgn2ppHD+bglQ==,
+      }
+    engines: { node: ">= 10" }
+    cpu: [x64]
+    os: [win32]
+
+  "@napi-rs/nice@1.1.1":
+    resolution:
+      {
+        integrity: sha512-xJIPs+bYuc9ASBl+cvGsKbGrJmS6fAKaSZCnT0lhahT5rhA2VVy9/EcIgd2JhtEuFOJNx7UHNn/qiTPTY4nrQw==,
+      }
+    engines: { node: ">= 10" }
 
   "@types/body-parser@1.19.6":
     resolution:
@@ -1233,18 +1400,19 @@ packages:
         integrity: sha512-qRcuIdP69NPm4qbACK+aDogI5CBDMi1jKe0ry5rSQJz8JVLsC7jV8XpiJjGRLLol3N+R5ihGYcrPLTno6pAdBA==,
       }
 
-  physical-cpu-count@2.0.0:
-    resolution:
-      {
-        integrity: sha512-rxJOljMuWtYlvREBmd6TZYanfcPhNUKtGDZBjBBS8WG1dpN2iwPsRJZgQqN/OtJuiQckdRFOfzogqJClTrsi7g==,
-      }
-
   picomatch@4.0.4:
     resolution:
       {
         integrity: sha512-QP88BAKvMam/3NxH6vj2o21R6MjxZUAd6nlwAS/pnGvN9IVLocLHxGYIzFhg6fUQ+5th6P4dv4eW9jX3DSIj7A==,
       }
     engines: { node: ">=12" }
+
+  piscina@5.2.0:
+    resolution:
+      {
+        integrity: sha512-DszUCKeVN/5G5QKo6jAVHL8fmKnkJvQ0ACiVgY7YGCq3TUB2oznAOayvZPIAdEThvhczkXR+qm3IHsNXpFCYfA==,
+      }
+    engines: { node: ">=20.x" }
 
   prelude-ls@1.2.1:
     resolution:
@@ -1473,12 +1641,6 @@ packages:
     engines: { node: ">= 8" }
     hasBin: true
 
-  wise-workers@1.1.1:
-    resolution:
-      {
-        integrity: sha512-Bigm2hUJ8MR1Y+cV4wSjrFpn0M5K/0Ak7yjYZzo0f9sUR0LFiKW7eB/FmjAd+S741EgtCq6s6DEEKoMQbL/T7A==,
-      }
-
   word-wrap@1.2.5:
     resolution:
       {
@@ -1549,6 +1711,78 @@ snapshots:
   "@humanwhocodes/module-importer@1.0.1": {}
 
   "@humanwhocodes/retry@0.4.3": {}
+
+  "@napi-rs/nice-android-arm-eabi@1.1.1":
+    optional: true
+
+  "@napi-rs/nice-android-arm64@1.1.1":
+    optional: true
+
+  "@napi-rs/nice-darwin-arm64@1.1.1":
+    optional: true
+
+  "@napi-rs/nice-darwin-x64@1.1.1":
+    optional: true
+
+  "@napi-rs/nice-freebsd-x64@1.1.1":
+    optional: true
+
+  "@napi-rs/nice-linux-arm-gnueabihf@1.1.1":
+    optional: true
+
+  "@napi-rs/nice-linux-arm64-gnu@1.1.1":
+    optional: true
+
+  "@napi-rs/nice-linux-arm64-musl@1.1.1":
+    optional: true
+
+  "@napi-rs/nice-linux-ppc64-gnu@1.1.1":
+    optional: true
+
+  "@napi-rs/nice-linux-riscv64-gnu@1.1.1":
+    optional: true
+
+  "@napi-rs/nice-linux-s390x-gnu@1.1.1":
+    optional: true
+
+  "@napi-rs/nice-linux-x64-gnu@1.1.1":
+    optional: true
+
+  "@napi-rs/nice-linux-x64-musl@1.1.1":
+    optional: true
+
+  "@napi-rs/nice-openharmony-arm64@1.1.1":
+    optional: true
+
+  "@napi-rs/nice-win32-arm64-msvc@1.1.1":
+    optional: true
+
+  "@napi-rs/nice-win32-ia32-msvc@1.1.1":
+    optional: true
+
+  "@napi-rs/nice-win32-x64-msvc@1.1.1":
+    optional: true
+
+  "@napi-rs/nice@1.1.1":
+    optionalDependencies:
+      "@napi-rs/nice-android-arm-eabi": 1.1.1
+      "@napi-rs/nice-android-arm64": 1.1.1
+      "@napi-rs/nice-darwin-arm64": 1.1.1
+      "@napi-rs/nice-darwin-x64": 1.1.1
+      "@napi-rs/nice-freebsd-x64": 1.1.1
+      "@napi-rs/nice-linux-arm-gnueabihf": 1.1.1
+      "@napi-rs/nice-linux-arm64-gnu": 1.1.1
+      "@napi-rs/nice-linux-arm64-musl": 1.1.1
+      "@napi-rs/nice-linux-ppc64-gnu": 1.1.1
+      "@napi-rs/nice-linux-riscv64-gnu": 1.1.1
+      "@napi-rs/nice-linux-s390x-gnu": 1.1.1
+      "@napi-rs/nice-linux-x64-gnu": 1.1.1
+      "@napi-rs/nice-linux-x64-musl": 1.1.1
+      "@napi-rs/nice-openharmony-arm64": 1.1.1
+      "@napi-rs/nice-win32-arm64-msvc": 1.1.1
+      "@napi-rs/nice-win32-ia32-msvc": 1.1.1
+      "@napi-rs/nice-win32-x64-msvc": 1.1.1
+    optional: true
 
   "@types/body-parser@1.19.6":
     dependencies:
@@ -2072,9 +2306,11 @@ snapshots:
 
   path-to-regexp@8.4.2: {}
 
-  physical-cpu-count@2.0.0: {}
-
   picomatch@4.0.4: {}
+
+  piscina@5.2.0:
+    optionalDependencies:
+      "@napi-rs/nice": 1.1.1
 
   prelude-ls@1.2.1: {}
 
@@ -2226,10 +2462,6 @@ snapshots:
   which@2.0.2:
     dependencies:
       isexe: 2.0.0
-
-  wise-workers@1.1.1:
-    dependencies:
-      physical-cpu-count: 2.0.0
 
   word-wrap@1.2.5: {}
 
