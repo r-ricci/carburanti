@@ -74,7 +74,7 @@ export class lineIterator {
     await this.reader.closed;
   }
 
-  async next(_?: any): Promise<IteratorResult<string>> {
+  async next(_?: unknown): Promise<IteratorResult<string>> {
     for (;;) {
       // if there's a line available, return it
       if (this.lines.length > 0) {
@@ -116,7 +116,7 @@ export class lineIterator {
     return { done: true, value: "" };
   }
 
-  async return(_?: any): Promise<IteratorReturnResult<string>> {
+  async return(_?: unknown): Promise<IteratorReturnResult<string>> {
     await this.cleanup();
     return { done: true, value: "" };
   }

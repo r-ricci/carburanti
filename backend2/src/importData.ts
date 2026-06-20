@@ -300,7 +300,6 @@ async function urlReader(
 
 async function doImport(db: sqlite.DatabaseSync): Promise<void> {
   console.log("importData(): started");
-  const startTime: any = new Date();
 
   db.exec("BEGIN TRANSACTION;");
 
@@ -421,10 +420,7 @@ SELECT COUNT(DISTINCT imp1.id) AS dups
     );
   }
 
-  const endTime: any = new Date();
-  console.info(
-    `importData(): succeeded in ${(endTime - startTime) / 1000} seconds`,
-  );
+  console.info("importData(): succeeded");
 
   db.exec("COMMIT TRANSACTION; VACUUM;");
 }

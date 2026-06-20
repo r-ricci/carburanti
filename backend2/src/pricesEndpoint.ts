@@ -1,5 +1,3 @@
-import * as express from "express";
-
 import sqlite from "node:sqlite";
 
 import type { QueryArgsType, ResultDataType, ResultType } from "./types.js";
@@ -10,7 +8,7 @@ const resultsLimit = 100;
 class ErrBadReq extends Error {}
 class ErrServErr extends Error {}
 
-function validateRequest(params: typeof express.request.query): QueryArgsType {
+function validateRequest(params: Record<string, unknown>): QueryArgsType {
   const args: QueryArgsType = {
     tipoCarburante: null,
     tipoImpianto: null,
@@ -163,7 +161,7 @@ SELECT
 
 export function pricesEndpoint(
   db: sqlite.DatabaseSync,
-  query: Record<string, any>,
+  query: Record<string, unknown>,
 ): [number, string, Error | null] {
   try {
     const extractionTime = readMetadata(db, "extractionTime");

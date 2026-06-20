@@ -7,7 +7,7 @@ import { workerData as dbPath } from "piscina";
 
 let db: sqlite.DatabaseSync;
 
-export type WorkerInput = Record<string, any>;
+export type WorkerInput = Record<string, unknown>;
 export type WorkerOutput = [number, string, Error | null];
 
 export default function workerPricesEndpoint(query: WorkerInput): WorkerOutput {
