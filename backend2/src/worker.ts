@@ -5,11 +5,12 @@ import { pricesEndpoint } from "./pricesEndpoint.js";
 
 import { workerData as dbPath } from "piscina";
 
-let db: sqlite.DatabaseSync | undefined = undefined;
+let db: sqlite.DatabaseSync;
 
-export default function workerPricesEndpoint(
-  query: Record<string, any>,
-): [number, string, Error | null] {
+export type WorkerInput = Record<string, any>;
+export type WorkerOutput = [number, string, Error | null];
+
+export default function workerPricesEndpoint(query: WorkerInput): WorkerOutput {
   if (db === undefined) {
     if (typeof dbPath !== "string") {
       throw new Error(

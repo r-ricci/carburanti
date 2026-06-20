@@ -7,7 +7,7 @@ import process from "node:process";
 import { openSpatialiteDb } from "./utils.js";
 import { createDbIfNotExists } from "./createdb.js";
 import { importIfOutdated } from "./importData.js";
-import { filename as workerFile } from "./worker.js";
+import * as apiWorker from "./worker.js";
 
 // process.argv[0] is the node executable, not this script
 if (process.argv.length < 5 || process.argv.length > 6) {
@@ -34,7 +34,10 @@ const dataImportJob = new toad.SimpleIntervalJob(
 );
 scheduler.addSimpleIntervalJob(dataImportJob);
 
-const pool = new Piscina({ filename: workerFile, workerData: dbPath });
+const pool = new Piscina<apiWorker.WorkerInput, apiWorker.WorkerOutput>({
+  filename: apiWorker.filename,
+  workerData: dbPath,
+});
 
 const app = express();
 app.get("/api/v1/prices", async (req, res) => {
