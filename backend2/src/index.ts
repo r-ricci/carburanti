@@ -3,11 +3,11 @@ import toad from "toad-scheduler";
 import { Piscina } from "piscina";
 
 import process from "node:process";
-import os from "node:os";
 
 import { openSpatialiteDb } from "./utils.js";
 import { createDbIfNotExists } from "./createdb.js";
 import { importIfOutdated } from "./importData.js";
+import { filename as workerFile } from "./worker.js";
 
 // process.argv[0] is the node executable, not this script
 if (process.argv.length < 5 || process.argv.length > 6) {
@@ -34,24 +34,11 @@ const dataImportJob = new toad.SimpleIntervalJob(
 );
 scheduler.addSimpleIntervalJob(dataImportJob);
 
-const nThreads = os.availableParallelism();
-const pool = new Piscina({
-  minThreads: nThreads,
-  maxThreads: nThreads,
-  filename: import.meta.dirname + "/worker.js",
-});
+const pool = new Piscina({ filename: workerFile, workerData: dbPath });
 
 const app = express();
 app.get("/api/v1/prices", async (req, res) => {
-  const [code, body, err] = await pool.run(
-    {
-      dbPath: dbPath,
-      query: {
-        ...req.query,
-      },
-    },
-    { name: "workerPricesEndpoint" },
-  );
+  const [code, body, err] = await pool.run({ ...req.query });
 
   if (code >= 500 && code <= 599 && err !== null) {
     console.error(
