@@ -1,94 +1,104 @@
-import { CapacitorHttp, HttpParams } from "@capacitor/core";
+import { CapacitorHttp, HttpOptions, HttpParams } from "@capacitor/core";
+import { ResultType } from "../types/types";
 
 const apiUrl: string = "http://localhost:8080";
 //const apiUrl: string = "https://carburanti-production.up.railway.app";
 
-async function pricesEndpoint(params: HttpParams): Promise<any> {
-  params = params ?? {};
+async function getRequest(url: string, params?: HttpParams): Promise<unknown> {
+  const reqArgs: HttpOptions = {
+    url: url,
+  };
+
+  if (params !== undefined) {
+    reqArgs.params = params;
+  }
 
   try {
-    const response = await CapacitorHttp.get({
-      url: apiUrl + "/api/v1/prices",
-      params: params,
-    });
-    return response.data;
-  } catch (error) {
-    console.error(`Request failed: ${error}`);
-    throw error;
+    const resp = await CapacitorHttp.get(reqArgs);
+
+    if (resp.status < 200 || resp.status >= 300) {
+      throw new Error(`the server returned status ${resp.status}`);
+    }
+
+    return resp.data;
+  } catch (err: any) {
+    console.error(`failed request to ${url}: ${err.message}`);
+    throw err;
   }
 }
 
-type NominatimResult = { name: string; lat: number; lon: number };
+function validatePricesResult(data: unknown): ResultType {}
+
+export async function pricesEndpoint(params: HttpParams): Promise<ResultType> {
+  const data = await getRequest(apiUrl + "/api/v1/prices", params);
+  return validatePricesResult(data);
+}
+
+export type NominatimResult = { name: string; lat: number; lon: number };
+
+function validateNominatimResult(data: unknown): NominatimResult {
+  /*
+      name: String(addr.display_name),
+      lat: Number(addr.lat),
+      lon: Number(addr.lon),
+  */
+}
 
 // https://nominatim.org/release-docs/develop/api/Search/
-async function addressToCoords(q: string): Promise<NominatimResult[]> {
-  try {
-    const response = await CapacitorHttp.get({
-      url: "https://nominatim.openstreetmap.org/search",
-      params: {
-        q: q,
-        format: "jsonv2",
-        countrycodes: "it",
-        layer: "address",
-      },
-    });
-    const results: NominatimResult[] = [];
-    try {
-      for (const addr of response.data) {
-        results.push({
-          name: String(addr.display_name),
-          lat: Number(addr.lat),
-          lon: Number(addr.lon),
-        });
+export async function addressToCoords(
+  q: string,
+): Promise<NominatimResult[] | null> {
+  const data = await getRequest("https://nominatim.openstreetmap.org/search", {
+    q: q,
+    format: "jsonv2",
+    countrycodes: "it",
+    layer: "address",
+  });
+
+  const results: NominatimResult[] = [];
+
+  if (Array.isArray(data)) {
+    for (const v of data) {
+      let res: NominatimResult;
+      try {
+        res = validateNominatimResult(v);
+      } catch (err: any) {
+        continue;
       }
-    } catch (err) {}
-    return results;
-  } catch (error) {
-    console.error(`Request failed: ${error}`);
-    throw error;
+      results.push(res);
+    }
   }
+
+  if (results.length === 0) {
+    console.warn("failed to get coordinates from address");
+    return null;
+  }
+
+  return results;
 }
 
 // https://nominatim.org/release-docs/develop/api/Reverse/
-async function coordsToAddress(
+export async function coordsToAddress(
   lat: number,
   lon: number,
 ): Promise<NominatimResult | null> {
+  const data = await getRequest("https://nominatim.openstreetmap.org/reverse", {
+    lat: String(lat),
+    lon: String(lon),
+    format: "jsonv2",
+    layer: "address",
+  });
+
   try {
-    const response = await CapacitorHttp.get({
-      url: "https://nominatim.openstreetmap.org/reverse",
-      params: {
-        lat: lat.toString(),
-        lon: lon.toString(),
-        format: "jsonv2",
-        layer: "address",
-      },
-    });
-    try {
-      return {
-        name: String(response.data.display_name),
-        lat: Number(response.data.lat),
-        lon: Number(response.data.lon),
-      };
-    } catch (err) {
-      return null;
-    }
-  } catch (error) {
-    console.error(`Request failed: ${error}`);
-    throw error;
+    return validateNominatimResult(data);
+  } catch (err: any) {
+    console.warn("failed to get address from coordinates");
+    return null;
   }
 }
 
-async function railwayWakeUp(): Promise<void> {
+export async function railwayWakeUp(): Promise<void> {
   try {
-    await CapacitorHttp.get({ url: apiUrl });
+    await getRequest(apiUrl);
   } catch {}
 }
-
-export {
-  pricesEndpoint,
-  type NominatimResult,
-  addressToCoords,
-  coordsToAddress,
-  railwayWakeUp,
-};
