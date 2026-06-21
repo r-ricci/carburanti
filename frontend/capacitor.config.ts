@@ -4,10 +4,6 @@ const config: CapacitorConfig = {
   appId: "io.ionic.starter",
   appName: "carburanti",
   webDir: "dist",
-  plugins: {
-    CapacitorHttp: {
-      enabled: true,
-    },
   },
 };
 
