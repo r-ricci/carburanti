@@ -1,4 +1,4 @@
-import { ResultType } from "../types/types";
+import { PricesResult, PricesResultData } from "../types/types";
 
 //const backendBaseUrl = "https://carburanti-production.up.railway.app";
 const backendBaseUrl = "http://localhost:8080";
@@ -24,7 +24,7 @@ async function readJson(resp: Response): Promise<unknown> {
   // throws if there's a download error
   const body = await resp.text();
 
-  let data;
+  let data: unknown;
   try {
     // only throws on parse errors, not on download errors
     data = JSON.parse(body);
@@ -36,11 +36,16 @@ async function readJson(resp: Response): Promise<unknown> {
   if (!resp.ok) {
     err = `${resp.status} ${resp.statusText}`;
   }
-  if (typeof data.error === "string") {
+  if (
+    typeof data === "object" &&
+    data !== null &&
+    "error" in data &&
+    typeof data.error === "string"
+  ) {
     if (!resp.ok) {
       err += ": ";
     }
-    err += "${data.error}";
+    err += `${data.error}`;
   }
   if (err !== "") {
     throw new Error(err);
@@ -49,26 +54,195 @@ async function readJson(resp: Response): Promise<unknown> {
   return data;
 }
 
-function validatePrices(data: unknown): ResultType {
+// TODO: maybe use zod to validate
+
+function validatePrice(data: unknown): PricesResultData {
+  if (typeof data !== "object" || data === null) {
+    throw new Error("price is not a non-null object");
+  }
+
+  if (!("gestore" in data) || typeof data.gestore !== "string") {
+    throw new Error("missing or invalid property gestore");
+  }
+  if (!("bandiera" in data) || typeof data.bandiera !== "string") {
+    throw new Error("missing or invalid property bandiera");
+  }
+  if (
+    !("tipoImpianto" in data) ||
+    (data.tipoImpianto !== "stradale" && data.tipoImpianto !== "autostradale")
+  ) {
+    throw new Error("missing or invalid property tipoImpianto");
+  }
+  if (!("nomeImpianto" in data) || typeof data.nomeImpianto !== "string") {
+    throw new Error("missing or invalid property nomeImpianto");
+  }
+  if (!("indirizzo" in data) || typeof data.indirizzo !== "string") {
+    throw new Error("missing or invalid property indirizzo");
+  }
+  if (!("comune" in data) || typeof data.comune !== "string") {
+    throw new Error("missing or invalid property comune");
+  }
+  if (!("provincia" in data) || typeof data.provincia !== "string") {
+    throw new Error("missing or invalid property provincia");
+  }
+  if (
+    !("lat" in data) ||
+    typeof data.lat !== "number" ||
+    !Number.isFinite(data.lat)
+  ) {
+    throw new Error("missing or invalid property lat");
+  }
+  if (
+    !("lon" in data) ||
+    typeof data.lon !== "number" ||
+    !Number.isFinite(data.lon)
+  ) {
+    throw new Error("missing or invalid property lon");
+  }
+  if (!("descCarburante" in data) || typeof data.descCarburante !== "string") {
+    throw new Error("missing or invalid property descCarburante");
+  }
+  if (
+    !("tipoCarburante" in data) ||
+    (data.tipoCarburante !== "benzina" &&
+      data.tipoCarburante !== "gasolio" &&
+      data.tipoCarburante !== "hvo" &&
+      data.tipoCarburante !== "metano" &&
+      data.tipoCarburante !== "gpl")
+  ) {
+    throw new Error("missing or invalid property tipoCarburante");
+  }
+  if (
+    !("prezzo" in data) ||
+    typeof data.prezzo !== "number" ||
+    (!Number.isInteger(data.prezzo) && data.prezzo < 0)
+  ) {
+    throw new Error("missing or invalid property prezzo");
+  }
+  if (!("selfService" in data) || typeof data.selfService !== "boolean") {
+    throw new Error("missing or invalid property selfService");
+  }
+  if (
+    !("data" in data) ||
+    typeof data.data !== "number" ||
+    !Number.isInteger(data.data)
+  ) {
+    throw new Error("missing or invalid property prezzo");
+  }
+  if (
+    !("distanza" in data) ||
+    typeof data.distanza !== "number" ||
+    !Number.isFinite(data.distanza) ||
+    data.distanza < 0
+  ) {
+    throw new Error("missing or invalid property lat");
+  }
+
+  return {
+    bandiera: data.bandiera,
+    comune: data.comune,
+    data: data.data,
+    descCarburante: data.descCarburante,
+    distanza: data.distanza,
+    gestore: data.gestore,
+    indirizzo: data.indirizzo,
+    lat: data.lat,
+    lon: data.lon,
+    nomeImpianto: data.nomeImpianto,
+    prezzo: data.prezzo,
+    provincia: data.provincia,
+    selfService: data.selfService,
+    tipoCarburante: data.tipoCarburante,
+    tipoImpianto: data.tipoImpianto,
+  };
+}
+
+function validatePricesResult(data: unknown): PricesResult {
+  if (typeof data !== "object" || data === null) {
+    throw new Error("data is not a non-null object");
+  }
+
+  if (
+    !("metadata" in data) ||
+    typeof data.metadata !== "object" ||
+    data.metadata === null
+  ) {
+    throw new Error("missing or invalid property metadata");
+  }
+  const meta = data.metadata;
+  if (
+    !("extractionTime" in meta) ||
+    typeof meta.extractionTime !== "number" ||
+    !Number.isInteger(meta.extractionTime)
+  ) {
+    throw new Error("missing or invalid property extractionTime");
+  }
+  if (
+    !("limit" in meta) ||
+    typeof meta.limit !== "number" ||
+    !Number.isInteger(meta.limit)
+  ) {
+    throw new Error("missing or invalid property limit");
+  }
+
+  if (!("prices" in data) || !Array.isArray(data.prices)) {
+    throw new Error("property prices is missing or is not an array");
+  }
+  const prices: PricesResultData[] = [];
+  for (const v of data.prices) {
+    prices.push(validatePrice(v));
+  }
+
+  return {
+    metadata: {
+      extractionTime: meta.extractionTime,
+      limit: meta.limit,
+    },
+    prices: prices,
+  };
 }
 
 export async function pricesEndpoint(
   params: Record<string, string>,
-): Promise<ResultType> {
+): Promise<PricesResult> {
   const resp = await getRequest(backendBaseUrl, "/api/v1/prices", params);
   const data = await readJson(resp);
 
-  return validatePrices(data);
+  return validatePricesResult(data);
 }
 
 export type NominatimPlace = { name: string; lat: number; lon: number };
 
 function validateNominatimPlace(data: unknown): NominatimPlace {
-  /*
-      name: String(addr.display_name),
-      lat: Number(addr.lat),
-      lon: Number(addr.lon),
-  */
+  if (typeof data !== "object" || data === null) {
+    throw new Error("data is not a non-null object");
+  }
+
+  if (!("name" in data) || typeof data.name !== "string") {
+    throw new Error("missing or invalid property name");
+  }
+
+  if (
+    !("lat" in data) ||
+    typeof data.lat !== "number" ||
+    !Number.isFinite(data.lat)
+  ) {
+    throw new Error("missing or invalid property lat");
+  }
+
+  if (
+    !("lon" in data) ||
+    typeof data.lon !== "number" ||
+    !Number.isFinite(data.lon)
+  ) {
+    throw new Error("missing or invalid property lon");
+  }
+
+  return {
+    name: data.name,
+    lat: data.lat,
+    lon: data.lon,
+  };
 }
 
 function validateNominatimSearch(data: unknown): NominatimPlace[] {
@@ -89,9 +263,7 @@ function validateNominatimSearch(data: unknown): NominatimPlace[] {
 }
 
 // https://nominatim.org/release-docs/develop/api/Search/
-export async function addressToCoords(
-  q: string,
-): Promise<NominatimResult[]> {
+export async function addressToCoords(q: string): Promise<NominatimPlace[]> {
   const resp = await getRequest(nominatimBaseUrl, "/search", {
     q: q,
     format: "jsonv2",
