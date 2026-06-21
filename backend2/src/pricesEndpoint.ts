@@ -168,21 +168,23 @@ export function pricesEndpoint(
   query: Record<string, unknown>,
 ): [number, string, Error | null] {
   try {
-    const extractionTime = readMetadata(db, "extractionTime");
+    const extractionTime = readMetadata(db, "extractionTime") as number;
     if (extractionTime === undefined) {
       throw new ErrServErr("cannot read extractionTime from database");
     }
 
     const args = validateRequest(query);
 
+    const prices = db
+      .prepare(buildQuery(args), { allowUnknownNamedParameters: true })
+      .all(args);
+
     const result: PricesResult = {
       metadata: {
-        extractionTime: extractionTime as number,
+        extractionTime: extractionTime,
         limit: resultsLimit,
       },
-      prices: db
-        .prepare(buildQuery(args), { allowUnknownNamedParameters: true })
-        .all(args) as unknown as PricesResultData[],
+      prices: prices as unknown as PricesResultData[],
     };
 
     return [200, JSON.stringify(result), null];
