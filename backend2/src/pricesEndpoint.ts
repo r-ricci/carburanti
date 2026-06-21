@@ -180,7 +180,7 @@ export function pricesEndpoint(
         extractionTime: extractionTime as number,
         limit: resultsLimit,
       },
-      data: db
+      prices: db
         .prepare(buildQuery(args), { allowUnknownNamedParameters: true })
         .all(args) as unknown as PricesResultData[],
     };
