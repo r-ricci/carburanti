@@ -1,7 +1,7 @@
 import { PricesResult, PricesResultData } from "../types/types";
 
-//const backendBaseUrl = "https://carburanti-production.up.railway.app";
-const backendBaseUrl = "http://localhost:8080";
+const backendBaseUrl = "https://carburanti-production.up.railway.app";
+//const backendBaseUrl = "http://localhost:8080";
 
 const nominatimBaseUrl = "https://nominatim.openstreetmap.org";
 
