@@ -21,13 +21,13 @@ import { Geolocation } from "@capacitor/geolocation";
 
 import {
   pricesEndpoint,
-  type NominatimResult,
+  type NominatimPlace,
   addressToCoords,
   coordsToAddress,
   railwayWakeUp,
 } from "../services/content.service";
 
-import { QueryArgsType, ResultType } from "../types/types";
+import { PricesQueryArgs, PricesResult } from "../types/types";
 
 import DisplayPrezzi from "../components/DisplayPrezzi";
 
@@ -38,7 +38,7 @@ if (env.PROD) {
 }
 
 const Cerca: React.FC = () => {
-  const [apiArgs, setApiArgs] = useState<QueryArgsType>({
+  const [apiArgs, setApiArgs] = useState<PricesQueryArgs>({
     tipoImpianto: "stradale",
     tipoCarburante: "benzina",
     raggio: 10,
@@ -48,10 +48,10 @@ const Cerca: React.FC = () => {
     maxAge: 7 * 24 * 3600,
   });
 
-  const [results, setResults] = useState<ResultType | null>(null);
+  const [results, setResults] = useState<PricesResult | null>(null);
 
   const [currentLocation, setCurrentLocation] = useState<
-    NominatimResult | undefined
+    NominatimPlace | undefined
   >(undefined);
 
   async function resolveAddress(s: string) {

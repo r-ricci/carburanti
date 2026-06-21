@@ -6,17 +6,16 @@ import {
   IonNote,
   IonCard,
   IonCardContent,
-  IonTitle,
 } from "@ionic/react";
 
 import * as luxon from "luxon";
 
-import { ResultType } from "../types/types";
+import { PricesResult } from "../types/types";
 
 export default function DisplayPrezzi({
   results,
 }: {
-  results: ResultType | null;
+  results: PricesResult | null;
 }) {
   let content = <></>;
   if (results === null) {
@@ -28,7 +27,7 @@ export default function DisplayPrezzi({
     .toLocal()
     .toFormat("y-LL-dd HH:mm");
 
-  const data = results.data;
+  const data = results.prices;
   data.sort((a, b) => a.prezzo - b.prezzo);
 
   if (data.length > 0) {
