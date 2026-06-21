@@ -215,15 +215,15 @@ export async function pricesEndpoint(
   return validatePricesResult(data);
 }
 
-export type NominatimPlace = { name: string; lat: number; lon: number };
+export type NominatimPlace = { display_name: string; lat: number; lon: number };
 
 function validateNominatimPlace(data: unknown): NominatimPlace {
   if (typeof data !== "object" || data === null) {
     throw new Error("data is not a non-null object");
   }
 
-  if (!("name" in data) || typeof data.name !== "string") {
-    throw new Error("missing or invalid property name");
+  if (!("display_name" in data) || typeof data.display_name !== "string") {
+    throw new Error("missing or invalid property display_name");
   }
 
   if (!("lat" in data) || typeof data.lat !== "string") {
@@ -243,7 +243,7 @@ function validateNominatimPlace(data: unknown): NominatimPlace {
   }
 
   return {
-    name: data.name,
+    display_name: data.display_name,
     lat: lat,
     lon: lon,
   };

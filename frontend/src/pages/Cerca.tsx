@@ -118,7 +118,7 @@ const Cerca: React.FC = () => {
     } catch (err: any) {
       console.error(err.toString());
       setCurrentLocation({
-        name: `${apiArgs.lat}, ${apiArgs.lon}`,
+        display_name: `${apiArgs.lat}, ${apiArgs.lon}`,
         lat: apiArgs.lat!,
         lon: apiArgs.lon!,
       });
@@ -152,7 +152,9 @@ const Cerca: React.FC = () => {
               />
               <IonText>
                 Luogo corrente:{" "}
-                {currentLocation ? currentLocation.name : "non impostato"}
+                {currentLocation
+                  ? currentLocation.display_name
+                  : "non impostato"}
               </IonText>
             </IonGrid>
           </IonItem>
