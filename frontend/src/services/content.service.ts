@@ -222,26 +222,26 @@ function validateNominatimPlace(data: unknown): NominatimPlace {
     throw new Error("missing or invalid property name");
   }
 
-  if (
-    !("lat" in data) ||
-    typeof data.lat !== "number" ||
-    !Number.isFinite(data.lat)
-  ) {
+  if (!("lat" in data) || typeof data.lat !== "string") {
     throw new Error("missing or invalid property lat");
   }
+  const lat = Number(data.lat);
+  if (!Number.isFinite(lat)) {
+    throw new Error("invalid property lat");
+  }
 
-  if (
-    !("lon" in data) ||
-    typeof data.lon !== "number" ||
-    !Number.isFinite(data.lon)
-  ) {
+  if (!("lon" in data) || typeof data.lon !== "string") {
     throw new Error("missing or invalid property lon");
+  }
+  const lon = Number(data.lon);
+  if (!Number.isFinite(lon)) {
+    throw new Error("invalid property lon");
   }
 
   return {
     name: data.name,
-    lat: data.lat,
-    lon: data.lon,
+    lat: lat,
+    lon: lon,
   };
 }
 
