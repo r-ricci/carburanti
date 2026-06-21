@@ -22,7 +22,7 @@ export type Prezzo = {
   data: number; // unix time in seconds, integer
 };
 
-export type QueryArgsType = {
+export type PricesQueryArgs = {
   tipoCarburante: TipoCarburante | null;
   tipoImpianto: TipoImpianto | null;
   selfService: 0 | 1 | null;
@@ -32,15 +32,15 @@ export type QueryArgsType = {
   maxAge: number | null;
 };
 
-export type ResultMetadataType = {
+export type PricesResultMetadata = {
   extractionTime: number;
   limit: number;
 };
 
-export type ResultDataType = Omit<Prezzo, "idImpianto"> &
+export type PricesResultData = Omit<Prezzo, "idImpianto"> &
   Omit<Impianto, "id"> & { distanza: number };
 
-export type ResultType = {
-  metadata: ResultMetadataType;
-  data: ResultDataType[];
+export type PricesResult = {
+  metadata: PricesResultMetadata;
+  data: PricesResultData[];
 };

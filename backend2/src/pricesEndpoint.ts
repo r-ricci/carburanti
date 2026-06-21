@@ -1,6 +1,10 @@
 import sqlite from "node:sqlite";
 
-import type { QueryArgsType, ResultDataType, ResultType } from "./types.js";
+import type {
+  PricesQueryArgs,
+  PricesResultData,
+  PricesResult,
+} from "./types.js";
 import { readMetadata } from "./utils.js";
 
 const resultsLimit = 100;
@@ -8,8 +12,8 @@ const resultsLimit = 100;
 class ErrBadReq extends Error {}
 class ErrServErr extends Error {}
 
-function validateRequest(params: Record<string, unknown>): QueryArgsType {
-  const args: QueryArgsType = {
+function validateRequest(params: Record<string, unknown>): PricesQueryArgs {
+  const args: PricesQueryArgs = {
     tipoCarburante: null,
     tipoImpianto: null,
     selfService: null,
@@ -115,7 +119,7 @@ function validateRequest(params: Record<string, unknown>): QueryArgsType {
   return args;
 }
 
-function buildQuery(args: QueryArgsType): string {
+function buildQuery(args: PricesQueryArgs): string {
   let query = `\
 SELECT
   descCarburante, tipoCarburante, prezzo, selfService, data,
@@ -171,14 +175,14 @@ export function pricesEndpoint(
 
     const args = validateRequest(query);
 
-    const result: ResultType = {
+    const result: PricesResult = {
       metadata: {
         extractionTime: extractionTime as number,
         limit: resultsLimit,
       },
       data: db
         .prepare(buildQuery(args), { allowUnknownNamedParameters: true })
-        .all(args) as unknown as ResultDataType[],
+        .all(args) as unknown as PricesResultData[],
     };
 
     return [200, JSON.stringify(result), null];
