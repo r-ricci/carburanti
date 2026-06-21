@@ -119,9 +119,13 @@ function validatePrice(data: unknown): PricesResultData {
   ) {
     throw new Error("missing or invalid property prezzo");
   }
-  if (!("selfService" in data) || typeof data.selfService !== "boolean") {
+  if (
+    !("selfService" in data) ||
+    (data.selfService !== 0 && data.selfService !== 1)
+  ) {
     throw new Error("missing or invalid property selfService");
   }
+  const selfService = Boolean(data.selfService);
   if (
     !("data" in data) ||
     typeof data.data !== "number" ||
@@ -151,7 +155,7 @@ function validatePrice(data: unknown): PricesResultData {
     nomeImpianto: data.nomeImpianto,
     prezzo: data.prezzo,
     provincia: data.provincia,
-    selfService: data.selfService,
+    selfService: selfService,
     tipoCarburante: data.tipoCarburante,
     tipoImpianto: data.tipoImpianto,
   };

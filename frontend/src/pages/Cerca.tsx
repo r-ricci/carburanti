@@ -41,7 +41,7 @@ const Cerca: React.FC = () => {
   const [apiArgs, setApiArgs] = useState<PricesQueryArgs>({
     tipoImpianto: "stradale",
     tipoCarburante: "benzina",
-    raggio: 10,
+    raggio: 10000,
     selfService: null,
     lat: null,
     lon: null,
@@ -208,10 +208,12 @@ const Cerca: React.FC = () => {
 
           <IonItem>
             <IonGrid>
-              <IonText>Distanza massima: {tmpRaggio} km</IonText>
+              <IonText>
+                Distanza massima: {(tmpRaggio / 1000).toFixed(1)} km
+              </IonText>
               <IonRange
                 min={0}
-                max={50}
+                max={50000}
                 value={tmpRaggio}
                 onIonInput={(e) => {
                   setTmpRaggio(Number(e.detail.value));
