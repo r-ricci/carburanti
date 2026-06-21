@@ -20,20 +20,50 @@ async function getRequest(
   return fetch(url, { method: "GET" });
 }
 
-function validatePricesResult(data: unknown): ResultType {}
+async function readJson(resp: Response): Promise<unknown> {
+  // throws if there's a download error
+  const body = await resp.text();
 
-function validatePricesError(data: unknown): ?{};
+  let data;
+  try {
+    // only throws on parse errors, not on download errors
+    data = JSON.parse(body);
+  } catch {
+    data = {};
+  }
+
+  let err = "";
+  if (!resp.ok) {
+    err = `${resp.status} ${resp.statusText}`;
+  }
+  if (typeof data.error === "string") {
+    if (!resp.ok) {
+      err += ": ";
+    }
+    err += "${data.error}";
+  }
+  if (err !== "") {
+    throw new Error(err);
+  }
+
+  return data;
+}
+
+function validatePrices(data: unknown): ResultType {
+}
 
 export async function pricesEndpoint(
   params: Record<string, string>,
 ): Promise<ResultType> {
   const resp = await getRequest(backendBaseUrl, "/api/v1/prices", params);
-  return validatePricesResult(resp.body);
+  const data = await readJson(resp);
+
+  return validatePrices(data);
 }
 
-export type NominatimResult = { name: string; lat: number; lon: number };
+export type NominatimPlace = { name: string; lat: number; lon: number };
 
-function validateNominatimResult(data: unknown): NominatimResult {
+function validateNominatimPlace(data: unknown): NominatimPlace {
   /*
       name: String(addr.display_name),
       lat: Number(addr.lat),
@@ -41,63 +71,56 @@ function validateNominatimResult(data: unknown): NominatimResult {
   */
 }
 
-function validateNominatimError(data: unknown): ?{};
+function validateNominatimSearch(data: unknown): NominatimPlace[] {
+  if (!Array.isArray(data)) {
+    throw new Error("data is not an array");
+  }
+
+  const ret: NominatimPlace[] = [];
+  for (const v of data) {
+    ret.push(validateNominatimPlace(v));
+  }
+
+  if (ret.length === 0) {
+    throw new Error("no place found");
+  }
+
+  return ret;
+}
 
 // https://nominatim.org/release-docs/develop/api/Search/
 export async function addressToCoords(
   q: string,
-): Promise<NominatimResult[] | null> {
+): Promise<NominatimResult[]> {
   const resp = await getRequest(nominatimBaseUrl, "/search", {
     q: q,
     format: "jsonv2",
     countrycodes: "it",
     layer: "address",
   });
+  const data = await readJson(resp);
 
-  const results: NominatimResult[] = [];
-
-  if (Array.isArray(resp.body)) {
-    for (const v of resp.body) {
-      let res: NominatimResult;
-      try {
-        res = validateNominatimResult(v);
-      } catch (err: any) {
-        continue;
-      }
-      results.push(res);
-    }
-  }
-
-  if (results.length === 0) {
-    console.warn("failed to get coordinates from address");
-    return null;
-  }
-
-  return results;
+  return validateNominatimSearch(data);
 }
 
 // https://nominatim.org/release-docs/develop/api/Reverse/
 export async function coordsToAddress(
   lat: number,
   lon: number,
-): Promise<NominatimResult | null> {
+): Promise<NominatimPlace> {
   const resp = await getRequest(nominatimBaseUrl, "/reverse", {
     lat: String(lat),
     lon: String(lon),
     format: "jsonv2",
     layer: "address",
   });
+  const data = readJson(resp);
 
-  try {
-    return validateNominatimResult(resp.body);
-  } catch (err: any) {
-    console.warn("failed to get address from coordinates");
-    return null;
-  }
+  return validateNominatimPlace(data);
 }
 
 export async function railwayWakeUp(): Promise<void> {
   try {
-    await getRequest(backendBaseUrl);
+    await (await getRequest(backendBaseUrl)).bytes();
   } catch {}
 }
