@@ -127,7 +127,7 @@ function validatePrice(data: unknown): PricesResultData {
     typeof data.data !== "number" ||
     !Number.isInteger(data.data)
   ) {
-    throw new Error("missing or invalid property prezzo");
+    throw new Error("missing or invalid property data");
   }
   if (
     !("distanza" in data) ||
@@ -135,7 +135,7 @@ function validatePrice(data: unknown): PricesResultData {
     !Number.isFinite(data.distanza) ||
     data.distanza < 0
   ) {
-    throw new Error("missing or invalid property lat");
+    throw new Error("missing or invalid property distanza");
   }
 
   return {
