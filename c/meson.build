@@ -7,6 +7,7 @@ project(
 )
 
 dependencies = [
+  dependency('libmicrohttpd')
 ]
 
 exe = executable(
