@@ -49,7 +49,9 @@ app.get("/api/v1/prices", async (req, res) => {
     );
   }
 
-  res.status(code).send(body);
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.status(code);
+  res.send(body);
 });
 app.listen(listenPort, hostname, (err?: Error) => {
   if (err !== undefined) {
