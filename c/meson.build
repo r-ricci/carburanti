@@ -7,7 +7,7 @@ project(
 )
 
 dependencies = [
-  dependency('libmicrohttpd')
+  dependency('kcgi')
 ]
 
 exe = executable(
