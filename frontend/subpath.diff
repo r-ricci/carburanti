@@ -1,5 +1,5 @@
 diff --git a/frontend/capacitor.config.ts b/frontend/capacitor.config.ts
-index 3eb0d39..38e61d7 100644
+index c6f05d7..0b66917 100644
 --- a/frontend/capacitor.config.ts
 +++ b/frontend/capacitor.config.ts
 @@ -3,7 +3,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
@@ -8,9 +8,9 @@ index 3eb0d39..38e61d7 100644
    appName: "carburanti",
 -  webDir: "dist",
 +  webDir: "dist/carburanti",
-   },
  };
  
+ export default config;
 diff --git a/frontend/src/App.tsx b/frontend/src/App.tsx
 index c6beb91..2e49369 100644
 --- a/frontend/src/App.tsx
