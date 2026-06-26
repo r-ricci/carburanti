@@ -1,1 +1,1 @@
-../../../backend2/src/types.ts
+../../../backend/src/types.ts
