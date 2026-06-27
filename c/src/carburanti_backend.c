@@ -29,17 +29,21 @@ int main(void) {
 
   /* Set up our FastCGI context. */
 
-  if (khttp_fcgi_init(&fcgi, NULL, 0, NULL, 0, 0) != KCGI_OK) return 0;
+  if (khttp_fcgi_init(&fcgi, NULL, 0, NULL, 0, 0) != KCGI_OK) {
+      return 0;
+  }
 
   for (;;) {
     /* Set up the current HTTP context. */
 
     er = khttp_fcgi_parse(fcgi, &r);
-    if (er == KCGI_EXIT)
+    if (er == KCGI_EXIT) {
       fprintf(stderr, "khttp_fcgi_parse: terminate\n");
-    else if (er != KCGI_OK)
+      break;
+    } else if (er != KCGI_OK) {
       fprintf(stderr, "khttp_fcgi_parse: error: %d\n", er);
-    if (er != KCGI_OK) break;
+      break;
+    }
 
     /*
      * Accept only GET and OPTIONS.  Start with CORS handling, which
@@ -47,9 +51,10 @@ int main(void) {
      * handling, which is probably not what you want.
      */
 
-    if (r.reqmap[KREQU_ORIGIN] != NULL)
+    if (r.reqmap[KREQU_ORIGIN] != NULL) {
       khttp_head(&r, kresps[KRESP_ACCESS_CONTROL_ALLOW_ORIGIN], "%s",
                  r.reqmap[KREQU_ORIGIN]->val);
+    }
     if (r.method == KMETHOD_OPTIONS) {
       khttp_head(&r, kresps[KRESP_ALLOW], "OPTIONS, GET");
       khttp_head(&r, kresps[KRESP_STATUS], "%s", khttps[KHTTP_204]);
