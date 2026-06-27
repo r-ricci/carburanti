@@ -18,7 +18,7 @@ if buildtype == 'debug' or buildtype == 'debugoptimized'
 endif
 
 if buildtype == 'debugoptimized' or buildtype == 'release'
-  override_options(['optimization=3')
+  override_options(['optimization=3'])
 endif
 
 dependencies = [
