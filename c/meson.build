@@ -6,16 +6,20 @@ project(
   default_options : [
     'warning_level=3',
     'c_std=c17',
-    'optimization=g',
-    'b_sanitize=address,undefined',
     'b_pie=true',
+    'c_args=-fstack-protector-all,-fstack-clash-protection,-D_FORTIFY_SOURCE=2'
   ],
 )
 
-# TODO: build options depending on build type (then update notes)
-# https://mesonbuild.com/Builtin-options.html#details-for-buildtype
-# https://github.com/mesonbuild/meson/discussions/14217
-# list of options in notes, + maybe more
+buildtype = get_option('buildtype')
+
+if buildtype == 'debug' or buildtype == 'debugoptimized'
+  override_options(['optimization=g', 'b_sanitize=address,undefined'])
+endif
+
+if buildtype == 'debugoptimized' or buildtype == 'release'
+  override_options(['optimization=3')
+endif
 
 dependencies = [
   dependency('kcgi'),
