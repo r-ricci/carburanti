@@ -7,18 +7,20 @@ project(
     'warning_level=3',
     'c_std=c17',
     'b_pie=true',
-    'c_args=-fstack-protector-all,-fstack-clash-protection,-D_FORTIFY_SOURCE=2'
+    'c_args=-fstack-protector-all -fstack-clash-protection -D_FORTIFY_SOURCE=2'
   ],
 )
 
+opts = []
 buildtype = get_option('buildtype')
 
 if buildtype == 'debug' or buildtype == 'debugoptimized'
-  override_options(['optimization=g', 'b_sanitize=address,undefined'])
+  opts += 'optimization=g'
+  opts += 'b_sanitize=address,undefined'
 endif
 
 if buildtype == 'debugoptimized' or buildtype == 'release'
-  override_options(['optimization=3'])
+  opts += 'optimization=3'
 endif
 
 dependencies = [
@@ -30,6 +32,7 @@ exe = executable(
   'src/carburanti_backend.c',
   dependencies : dependencies,
   install : true,
+  override_options : opts,
 )
 
 test('basic', exe)
