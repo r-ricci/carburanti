@@ -1,74 +1,51 @@
-/*
- * Copyright (c) Kristaps Dzonsons <kristaps@bsd.lv>
- *
- * Permission to use, copy, modify, and distribute this software for any
- * purpose with or without fee is hereby granted, provided that the above
- * copyright notice and this permission notice appear in all copies.
- *
- * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
- * WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
- * MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
- * ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
- * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
- * ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
- * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
- */
-#include <getopt.h>
-#include <stdarg.h>
-#include <stdint.h>
-#include <stdio.h>
 #include <string.h>
 #include <sys/types.h>
+#include <stdarg.h>
+#include <stdint.h>
+#include <err.h>
 
 #include <kcgi.h>
 
+void handle_request(struct kreq *req) {
+    int i;
+
+    if (req->method != KMETHOD_GET) {
+        // error 405
+    }
+
+    for (i = 0; i < req->fieldsz; i++) {
+    }
+}
+
 int main(void) {
-  struct kreq r;
-  struct kfcgi* fcgi;
-  enum kcgi_err er;
+    struct kfcgi *fcgi;
+    enum kcgi_err err;
+    struct kreq req;
 
-  /* Set up our FastCGI context. */
-
-  if (khttp_fcgi_init(&fcgi, NULL, 0, NULL, 0, 0) != KCGI_OK) {
-      return 0;
-  }
-
-  for (;;) {
-    /* Set up the current HTTP context. */
-
-    er = khttp_fcgi_parse(fcgi, &r);
-    if (er == KCGI_EXIT) {
-      fprintf(stderr, "khttp_fcgi_parse: terminate\n");
-      break;
-    } else if (er != KCGI_OK) {
-      fprintf(stderr, "khttp_fcgi_parse: error: %d\n", er);
-      break;
+    err = khttp_fcgi_initx(&fcgi, NULL, 0, NULL, 0, NULL, 0, NULL, 0, 0, NULL, NULL, 0, NULL);
+    if (err != KCGI_OK) {
+        errx(1, "failed to initialize fcgi context: %s", kcgi_strerror(err));
     }
 
-    /*
-     * Accept only GET and OPTIONS.  Start with CORS handling, which
-     * we'll allow to any origin.  XXX: this ignores errors in
-     * handling, which is probably not what you want.
-     */
+    for (;;) {
+        err = khttp_fcgi_parse(fcgi, &req);
+        if (err == KCGI_EXIT) {
+            break;
+        }
+        if (err != KCGI_OK) {
+            // TODO: report error
+            continue;
+        }
 
-    if (r.reqmap[KREQU_ORIGIN] != NULL) {
-      khttp_head(&r, kresps[KRESP_ACCESS_CONTROL_ALLOW_ORIGIN], "%s",
-                 r.reqmap[KREQU_ORIGIN]->val);
-    }
-    if (r.method == KMETHOD_OPTIONS) {
-      khttp_head(&r, kresps[KRESP_ALLOW], "OPTIONS, GET");
-      khttp_head(&r, kresps[KRESP_STATUS], "%s", khttps[KHTTP_204]);
-      khttp_body(&r);
-    } else if (r.method == KMETHOD_GET) {
-      /* Inherit the MIME type. */
-      khttp_head(&r, kresps[KRESP_CONTENT_TYPE], "%s", kmimetypes[r.mime]);
-      khttp_body(&r);
-      khttp_puts(&r, "Hello, world!\n");
+        handle_request(&req);
+
+        khttp_free(&req);
     }
 
-    khttp_free(&r);
-  }
+    err = khttp_fcgi_free(fcgi);
+    if (err != KCGI_OK) {
+        errx(1, "failed to finalize fcgi context: %s", kcgi_strerror(err));
+    }
 
-  khttp_fcgi_free(fcgi);
-  return 0;
+    return 0;
 }
