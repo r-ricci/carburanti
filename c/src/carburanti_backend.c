@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <string.h>
 #include <sys/types.h>
 #include <stdarg.h>
@@ -22,7 +23,8 @@ int main(void) {
     enum kcgi_err err;
     struct kreq req;
 
-    err = khttp_fcgi_initx(&fcgi, NULL, 0, NULL, 0, NULL, 0, NULL, 0, 0, NULL, NULL, 0, NULL);
+    //err = khttp_fcgi_initx(&fcgi, NULL, 0, NULL, 0, NULL, 0, NULL, 0, 0, NULL, NULL, 0, NULL);
+    err = khttp_fcgi_init(&fcgi, NULL, 0, NULL, 0, 0);
     if (err != KCGI_OK) {
         errx(1, "failed to initialize fcgi context: %s", kcgi_strerror(err));
     }
@@ -30,10 +32,11 @@ int main(void) {
     for (;;) {
         err = khttp_fcgi_parse(fcgi, &req);
         if (err == KCGI_EXIT) {
+            warnx("exiting: %s", kcgi_strerror(err));
             break;
         }
         if (err != KCGI_OK) {
-            // TODO: report error
+            warnx("failed to parse request: %s", kcgi_strerror(err));
             continue;
         }
 
