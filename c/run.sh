@@ -4,8 +4,8 @@ set -e
 
 export CC=clang
 
-[ -e ./build ] || meson setup --buildtype=debug ./build
-meson compile -C ./build
+[ -e ./build ] || meson setup --buildtype=debug ./builddir
+meson compile -C ./builddir
 
 #valgrind --trace-children=yes --track-fds=yes --track-origins=yes --quiet carburanti_backend
 
