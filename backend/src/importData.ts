@@ -442,8 +442,7 @@ export async function importIfOutdated(
   dbPath: string,
 ) {
   const currentExtraction = readMetadata(db, "extractionTime") as
-    | number
-    | undefined;
+    number | undefined;
 
   if (currentExtraction !== undefined) {
     const now = Math.floor(new Date().getTime() / 1000);
