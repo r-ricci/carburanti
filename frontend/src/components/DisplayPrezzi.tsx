@@ -32,7 +32,6 @@ function openMap(
   let url = `https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${dest}`;
 
   if (src.query !== null) {
-    console.log("hello");
     url += `&origin=${encodeURIComponent(src.query)}`;
   } else if (src.lat !== null && src.lon !== null) {
     url += `&origin=${encodeURIComponent(`${src.lat},${src.lon}`)}`;
