@@ -54,6 +54,8 @@ const Cerca: React.FC = () => {
     NominatimPlace | undefined
   >(undefined);
 
+  const [placeQuery, setPlaceQuery] = useState<string | null>(null);
+
   async function resolveAddress(s: string) {
     if (!s) {
       return;
@@ -69,6 +71,7 @@ const Cerca: React.FC = () => {
         lon: addr.lon,
       });
       setCurrentLocation(addr);
+      setPlaceQuery(s);
     }
   }
 
@@ -131,8 +134,12 @@ const Cerca: React.FC = () => {
   }, []);
 
   function Filtri() {
-    const [tmpRaggio, setTmpRaggio] = useState(apiArgs.raggio!);
-    const [tmpMaxAge, setTmpMaxAge] = useState(apiArgs.maxAge!);
+    const [tmpRaggio, setTmpRaggio] = useState(
+      Math.round(apiArgs.raggio! / 1000),
+    );
+    const [tmpMaxDays, setTmpMaxDays] = useState(
+      Math.round(apiArgs.maxAge! / (24 * 3600)),
+    );
 
     return (
       <>
@@ -210,18 +217,19 @@ const Cerca: React.FC = () => {
 
           <IonItem>
             <IonGrid>
-              <IonText>
-                Distanza massima: {(tmpRaggio / 1000).toFixed(1)} km
-              </IonText>
+              <IonText>Distanza massima: {tmpRaggio} km</IonText>
               <IonRange
                 min={0}
-                max={50000}
+                max={50}
                 value={tmpRaggio}
                 onIonInput={(e) => {
                   setTmpRaggio(Number(e.detail.value));
                 }}
                 onIonChange={(e) => {
-                  setApiArgs({ ...apiArgs, raggio: Number(e.detail.value) });
+                  setApiArgs({
+                    ...apiArgs,
+                    raggio: Number(e.detail.value) * 1000,
+                  });
                 }}
               ></IonRange>
             </IonGrid>
@@ -230,18 +238,21 @@ const Cerca: React.FC = () => {
           <IonItem>
             <IonGrid>
               <IonText>
-                Escludi prezzi più vecchi di:{" "}
-                {(tmpMaxAge / (24 * 3600)).toFixed(1)} giorni
+                Escludi prezzi più vecchi di: {tmpMaxDays} giorn
+                {tmpMaxDays === 1 ? "o" : "i"}
               </IonText>
               <IonRange
                 min={0}
-                max={60 * 24 * 3600}
-                value={tmpMaxAge}
+                max={60}
+                value={tmpMaxDays}
                 onIonInput={(e) => {
-                  setTmpMaxAge(Number(e.detail.value));
+                  setTmpMaxDays(Number(e.detail.value));
                 }}
                 onIonChange={(e) => {
-                  setApiArgs({ ...apiArgs, maxAge: Number(e.detail.value) });
+                  setApiArgs({
+                    ...apiArgs,
+                    maxAge: Number(e.detail.value) * 24 * 3600,
+                  });
                 }}
               ></IonRange>
             </IonGrid>
@@ -288,7 +299,11 @@ const Cerca: React.FC = () => {
               Nuova ricerca
             </IonButton>
 
-            <DisplayPrezzi results={results} />
+            <DisplayPrezzi
+              results={results}
+              query={apiArgs}
+              placeQuery={placeQuery}
+            />
           </>
         )}
       </IonContent>

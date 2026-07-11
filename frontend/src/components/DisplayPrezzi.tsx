@@ -3,77 +3,123 @@ import {
   IonItem,
   IonLabel,
   IonText,
-  IonNote,
-  IonCard,
-  IonCardContent,
+  IonButton,
+  IonIcon,
 } from "@ionic/react";
+
+// import { Share } from "@capacitor/share";
 
 import * as luxon from "luxon";
 
-import { PricesResult } from "../types/types";
+import {
+  PricesQueryArgs,
+  PricesResult,
+  PricesResultData,
+} from "../types/types";
+import { navigateOutline } from "ionicons/icons";
+
+// https://ionicframework.com/docs/angular/platform
+//import { getPlatforms } from "@ionic/react";
+//console.log(getPlatforms())
+
+function openMap(
+  p: PricesResultData,
+  src: { lat: number | null; lon: number | null; query: string | null },
+): void {
+  const dest = encodeURIComponent(`${p.lat},${p.lon}`);
+
+  // https://developers.google.com/maps/documentation/urls/get-started#directions-action
+  let url = `https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${dest}`;
+
+  if (src.query !== null) {
+    console.log("hello");
+    url += `&origin=${encodeURIComponent(src.query)}`;
+  } else if (src.lat !== null && src.lon !== null) {
+    url += `&origin=${encodeURIComponent(`${src.lat},${src.lon}`)}`;
+  }
+
+  window.open(url);
+}
 
 export default function DisplayPrezzi({
   results,
+  query,
+  placeQuery,
 }: {
   results: PricesResult | null;
+  query: PricesQueryArgs;
+  placeQuery: string | null;
 }) {
-  let content = <></>;
   if (results === null) {
-    return content;
+    return <></>;
   }
 
   const metadata = results.metadata;
-  const time: string = luxon.DateTime.fromSeconds(metadata.extractionTime)
-    .toLocal()
-    .toFormat("y-LL-dd HH:mm");
-
   const data = results.prices;
-  data.sort((a, b) => a.prezzo - b.prezzo);
 
-  if (data.length > 0) {
-    content = (
-      <>
-        <h2 className="ion-margin ion-text-center">
-          Prezzi aggiornati al {time}
-        </h2>
-        <IonList>
-          {data.map((pr, i) => {
-            const unit = pr.tipoCarburante === "metano" ? "kg" : "l";
-            return (
-              <IonItem key={i}>
-                <IonLabel>
-                  <div className="ion-display-flex">
-                    <IonText>
-                      <strong>
-                        {pr.prezzo / 1000} €/{unit}
-                      </strong>
-                    </IonText>
-                    <hr />
-                    <IonText>
-                      {pr.bandiera},{" "}
-                      {Number((pr.distanza / 1000).toPrecision(2))} km
-                    </IonText>
-                  </div>
-                  <IonNote>{`${pr.descCarburante} (${pr.selfService ? "Self" : "Servito"})`}</IonNote>
-                  <br />
-                  <IonNote>
-                    {pr.indirizzo}, {pr.comune}
-                  </IonNote>
-                  <br />
-                </IonLabel>
-              </IonItem>
-            );
-          })}
-        </IonList>
-      </>
+  if (data.length === 0) {
+    return (
+      <IonText className="ion-text-center">
+        <h3>Nessun risultato</h3>
+      </IonText>
     );
-  } else {
-    content = <h2 className="ion-text-center">Nessun risultato</h2>;
   }
 
+  const time = luxon.DateTime.fromSeconds(metadata.extractionTime)
+    .toLocal()
+    .toFormat("EEE dd MMM y HH:mm", { locale: "it" });
+
+  data.sort((a, b) => a.prezzo - b.prezzo);
+
   return (
-    <IonCard>
-      <IonCardContent>{content}</IonCardContent>
-    </IonCard>
+    <>
+      <IonText className="ion-text-center" color="medium">
+        <p>Prezzi aggiornati a {time}</p>
+      </IonText>
+      <IonList>
+        {data.map((pr, i) => {
+          const unit = pr.tipoCarburante === "metano" ? "kg" : "l";
+          return (
+            <IonItem key={i}>
+              <IonLabel>
+                <div className="ion-display-flex ion-text-center">
+                  <IonText color="dark">
+                    <strong>
+                      {pr.prezzo / 1000} €/{unit}
+                    </strong>
+                  </IonText>
+                  <hr />
+                  <IonText color="dark">
+                    {pr.bandiera}, {Math.round(pr.distanza / 1000)} km
+                  </IonText>
+                </div>
+                <IonText color="medium">{`${pr.descCarburante} (${pr.selfService ? "Self" : "Servito"})`}</IonText>
+                <br />
+                <IonText
+                  className="ion-display-flex ion-align-items-center"
+                  color="medium"
+                >
+                  {pr.indirizzo}, {pr.comune}
+                  <hr />
+                  <IonButton
+                    fill="outline"
+                    size="small"
+                    onClick={() => {
+                      openMap(pr, {
+                        lat: query.lat,
+                        lon: query.lon,
+                        query: placeQuery,
+                      });
+                    }}
+                  >
+                    <IonIcon icon={navigateOutline} />
+                  </IonButton>
+                </IonText>
+              </IonLabel>
+            </IonItem>
+          );
+        })}
+      </IonList>
+    </>
   );
 }
