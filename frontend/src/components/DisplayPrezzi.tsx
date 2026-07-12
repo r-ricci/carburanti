@@ -84,7 +84,7 @@ export default function DisplayPrezzi({
                 <div className="ion-display-flex">
                   <IonText color="dark">
                     <strong>
-                      {pr.prezzo / 1000} €/{unit}
+                      {(pr.prezzo / 1000).toFixed(3)} €/{unit}
                     </strong>
                   </IonText>
                   <span className="ion-flex-grow-1" />
