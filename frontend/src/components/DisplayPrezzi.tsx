@@ -80,26 +80,33 @@ export default function DisplayPrezzi({
           const unit = pr.tipoCarburante === "metano" ? "kg" : "l";
           return (
             <IonItem key={i}>
-              <IonLabel>
-                <div className="ion-display-flex ion-text-center">
+              <div className="ion-display-flex ion-flex-column ion-flex-grow-1 ion-margin-vertical">
+                <div className="ion-display-flex">
                   <IonText color="dark">
                     <strong>
                       {pr.prezzo / 1000} €/{unit}
                     </strong>
                   </IonText>
-                  <hr />
+                  <span className="ion-flex-grow-1" />
                   <IonText color="dark">
                     {pr.bandiera}, {Math.round(pr.distanza / 1000)} km
                   </IonText>
                 </div>
-                <IonText color="medium">{`${pr.descCarburante} (${pr.selfService ? "Self" : "Servito"})`}</IonText>
-                <br />
-                <IonText
-                  className="ion-display-flex ion-align-items-center"
-                  color="medium"
-                >
-                  {pr.indirizzo}, {pr.comune}
-                  <hr />
+                <div className="ion-display-flex ion-align-items-center">
+                  <div>
+                    <span>
+                      <IonText color="dark">{pr.descCarburante}</IonText>
+                      <IonText color="medium">{` (${pr.selfService ? "Self" : "Servito"})`}</IonText>
+                    </span>
+                    <div className="ion-margin-top">
+                      <IonText color="medium">{`${pr.gestore}`}</IonText>
+                      <br />
+                      <IonText color="medium">
+                        {pr.indirizzo}, {pr.comune}
+                      </IonText>
+                    </div>
+                  </div>
+                  <span className="ion-flex-grow-1" />
                   <IonButton
                     fill="outline"
                     size="small"
@@ -113,8 +120,8 @@ export default function DisplayPrezzi({
                   >
                     <IonIcon icon={navigateOutline} />
                   </IonButton>
-                </IonText>
-              </IonLabel>
+                </div>
+              </div>
             </IonItem>
           );
         })}
