@@ -137,9 +137,6 @@ const Cerca: React.FC = () => {
     const [tmpRaggio, setTmpRaggio] = useState(
       Math.round(apiArgs.raggio! / 1000),
     );
-    const [tmpMaxDays, setTmpMaxDays] = useState(
-      Math.round(apiArgs.maxAge! / (24 * 3600)),
-    );
 
     return (
       <>
@@ -234,30 +231,8 @@ const Cerca: React.FC = () => {
               ></IonRange>
             </IonGrid>
           </IonItem>
-
-          <IonItem>
-            <IonGrid>
-              <IonText>
-                Escludi prezzi più vecchi di: {tmpMaxDays} giorn
-                {tmpMaxDays === 1 ? "o" : "i"}
-              </IonText>
-              <IonRange
-                min={0}
-                max={60}
-                value={tmpMaxDays}
-                onIonInput={(e) => {
-                  setTmpMaxDays(Number(e.detail.value));
-                }}
-                onIonChange={(e) => {
-                  setApiArgs({
-                    ...apiArgs,
-                    maxAge: Number(e.detail.value) * 24 * 3600,
-                  });
-                }}
-              ></IonRange>
-            </IonGrid>
-          </IonItem>
         </IonList>
+
         <IonButton
           expand="block"
           className="ion-margin"
