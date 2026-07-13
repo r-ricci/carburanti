@@ -1,4 +1,4 @@
-import { IonList, IonItem, IonText, IonButton, IonIcon } from "@ionic/react";
+import { IonList, IonItem, IonText, IonIcon } from "@ionic/react";
 
 // import { Share } from "@capacitor/share";
 
