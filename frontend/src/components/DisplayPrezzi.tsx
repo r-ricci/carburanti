@@ -1,11 +1,4 @@
-import {
-  IonList,
-  IonItem,
-  IonLabel,
-  IonText,
-  IonButton,
-  IonIcon,
-} from "@ionic/react";
+import { IonList, IonItem, IonText, IonButton, IonIcon } from "@ionic/react";
 
 // import { Share } from "@capacitor/share";
 
@@ -22,10 +15,10 @@ import { navigateOutline } from "ionicons/icons";
 //import { getPlatforms } from "@ionic/react";
 //console.log(getPlatforms())
 
-function openMap(
+function getMapUrl(
   p: PricesResultData,
   src: { lat: number | null; lon: number | null; query: string | null },
-): void {
+): string {
   const dest = encodeURIComponent(`${p.lat},${p.lon}`);
 
   // https://developers.google.com/maps/documentation/urls/get-started#directions-action
@@ -37,7 +30,7 @@ function openMap(
     url += `&origin=${encodeURIComponent(`${src.lat},${src.lon}`)}`;
   }
 
-  window.open(url);
+  return url;
 }
 
 export default function DisplayPrezzi({
@@ -82,10 +75,11 @@ export default function DisplayPrezzi({
             <IonItem key={i}>
               <div className="ion-display-flex ion-flex-column ion-flex-grow-1 ion-margin-vertical">
                 <div className="ion-display-flex">
-                  <IonText color="dark">
-                    <strong>
-                      {(pr.prezzo / 1000).toFixed(3)} €/{unit}
-                    </strong>
+                  <IonText
+                    color="dark"
+                    style={{ "font-weight": "bolder" } as React.CSSProperties}
+                  >
+                    {(pr.prezzo / 1000).toFixed(3)} €/{unit}
                   </IonText>
                   <span className="ion-flex-grow-1" />
                   <IonText color="dark">
@@ -107,19 +101,27 @@ export default function DisplayPrezzi({
                     </div>
                   </div>
                   <span className="ion-flex-grow-1" />
-                  <IonButton
-                    fill="outline"
-                    size="small"
-                    onClick={() => {
-                      openMap(pr, {
-                        lat: query.lat,
-                        lon: query.lon,
-                        query: placeQuery,
-                      });
-                    }}
+                  <a
+                    style={
+                      {
+                        "text-wrap": "nowrap",
+                        border: "thin solid",
+                        "border-radius": "0.5em",
+                        padding: "0.5em",
+                      } as React.CSSProperties
+                    }
+                    href={getMapUrl(pr, {
+                      lat: query.lat,
+                      lon: query.lon,
+                      query: placeQuery,
+                    })}
+                    referrerPolicy="no-referrer"
+                    rel="noopener"
+                    target="_blank"
                   >
+                    Mappa
                     <IonIcon icon={navigateOutline} />
-                  </IonButton>
+                  </a>
                 </div>
               </div>
             </IonItem>
