@@ -54,7 +54,7 @@ async function readJson(resp: Response): Promise<unknown> {
   return data;
 }
 
-// TODO: maybe use zod to validate
+// TODO: maybe use zod or ajv to validate
 
 function validatePrice(data: unknown): PricesResultData {
   if (typeof data !== "object" || data === null) {
