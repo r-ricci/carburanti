@@ -245,7 +245,10 @@ const Cerca: React.FC = () => {
           <IonIcon icon={searchOutline} /> Cerca distributori
         </IonButton>
 
-        <div className="ion-text-center ion-margin">
+        <div
+          className="ion-text-center ion-margin"
+          style={{ "font-size": "smaller" } as React.CSSProperties}
+        >
           <br />
           <IonText>
             <p>
