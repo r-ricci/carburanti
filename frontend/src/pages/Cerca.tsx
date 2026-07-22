@@ -244,6 +244,43 @@ const Cerca: React.FC = () => {
         >
           <IonIcon icon={searchOutline} /> Cerca distributori
         </IonButton>
+      </>
+    );
+  }
+
+  return (
+    <IonPage>
+      <IonHeader>
+        <IonToolbar>
+          <IonTitle>Ricerca prezzi carburanti</IonTitle>
+        </IonToolbar>
+      </IonHeader>
+
+      <IonContent>
+        {results === null ? (
+          <Filtri />
+        ) : (
+          <>
+            <IonButton
+              fill="outline"
+              expand="block"
+              className="ion-margin"
+              size="small"
+              onClick={() => {
+                setResults(null);
+              }}
+            >
+              <IonIcon icon={searchOutline} />
+              Nuova ricerca
+            </IonButton>
+
+            <DisplayPrezzi
+              results={results}
+              query={apiArgs}
+              placeQuery={placeQuery}
+            />
+          </>
+        )}
 
         <div
           className="ion-text-center ion-margin"
@@ -282,43 +319,6 @@ const Cerca: React.FC = () => {
             </p>
           </IonText>
         </div>
-      </>
-    );
-  }
-
-  return (
-    <IonPage>
-      <IonHeader>
-        <IonToolbar>
-          <IonTitle>Ricerca prezzi carburanti</IonTitle>
-        </IonToolbar>
-      </IonHeader>
-
-      <IonContent>
-        {results === null ? (
-          <Filtri />
-        ) : (
-          <>
-            <IonButton
-              fill="outline"
-              expand="block"
-              className="ion-margin"
-              size="small"
-              onClick={() => {
-                setResults(null);
-              }}
-            >
-              <IonIcon icon={searchOutline} />
-              Nuova ricerca
-            </IonButton>
-
-            <DisplayPrezzi
-              results={results}
-              query={apiArgs}
-              placeQuery={placeQuery}
-            />
-          </>
-        )}
       </IonContent>
     </IonPage>
   );
