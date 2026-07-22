@@ -115,8 +115,7 @@ export default function DisplayPrezzi({
                       lon: query.lon,
                       query: placeQuery,
                     })}
-                    referrerPolicy="no-referrer"
-                    rel="noopener"
+                    rel="noreferrer"
                     target="_blank"
                   >
                     Mappa
