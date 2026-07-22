@@ -260,6 +260,7 @@ const Cerca: React.FC = () => {
               <a
                 rel="noreferrer"
                 href="https://www.dati.gov.it/content/italian-open-data-license-v20"
+                className="ion-text-nowrap"
               >
                 IODL 2.0
               </a>
