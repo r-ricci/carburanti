@@ -244,6 +244,40 @@ const Cerca: React.FC = () => {
         >
           <IonIcon icon={searchOutline} /> Cerca distributori
         </IonButton>
+
+        <div className="ion-text-center ion-margin">
+          <br />
+          <IonText>
+            <p>
+              Dati sui carburanti forniti dal{" "}
+              <a
+                rel="noreferrer"
+                href="https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti"
+              >
+                Ministero delle Imprese e del Made in Italy
+              </a>{" "}
+              con licenza{" "}
+              <a
+                rel="noreferrer"
+                href="https://www.dati.gov.it/content/italian-open-data-license-v20"
+              >
+                IODL 2.0
+              </a>
+              .
+            </p>
+            <p>
+              La funzionalità di georeferenziazione della barra di ricerca
+              utilizza dati forniti da{" "}
+              <a
+                rel="noreferrer"
+                href="https://www.openstreetmap.org/copyright"
+              >
+                OpenStreetMap
+              </a>
+              .
+            </p>
+          </IonText>
+        </div>
       </>
     );
   }
