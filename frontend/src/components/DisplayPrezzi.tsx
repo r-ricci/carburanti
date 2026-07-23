@@ -127,6 +127,13 @@ export default function DisplayPrezzi({
           );
         })}
       </IonList>
+      {data.length === metadata.limit ? (
+        <IonText className="ion-text-center">
+          <p>Sono visualizzati solo i primi {metadata.limit} risultati.</p>
+        </IonText>
+      ) : (
+        <></>
+      )}
     </>
   );
 }
