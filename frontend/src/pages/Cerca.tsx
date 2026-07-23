@@ -23,7 +23,6 @@ import {
   pricesEndpoint,
   type NominatimPlace,
   addressToCoords,
-  coordsToAddress,
   railwayWakeUp,
 } from "../services/content.service";
 
@@ -113,25 +112,14 @@ const Cerca: React.FC = () => {
         lat: coords.lat,
         lon: coords.lon,
       });
-    } catch (err: any) {
-      console.error(err.toString());
-      return;
-    }
-
-    try {
-      console.log("getting name of place");
-      const address = await coordsToAddress(coords.lat, coords.lon);
-      console.log("got name of place");
-      if (address !== null) {
-        setCurrentLocation(address);
-      }
-    } catch (err: any) {
-      console.error(err.toString());
       setCurrentLocation({
         display_name: `${coords.lat}, ${coords.lon}`,
         lat: coords.lat,
         lon: coords.lon,
       });
+    } catch (err: any) {
+      console.error(err.toString());
+      return;
     }
   }
 

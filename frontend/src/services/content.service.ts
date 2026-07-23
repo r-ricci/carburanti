@@ -279,22 +279,6 @@ export async function addressToCoords(q: string): Promise<NominatimPlace[]> {
   return validateNominatimSearch(data);
 }
 
-// https://nominatim.org/release-docs/develop/api/Reverse/
-export async function coordsToAddress(
-  lat: number,
-  lon: number,
-): Promise<NominatimPlace> {
-  const resp = await getRequest(nominatimBaseUrl, "/reverse", {
-    lat: String(lat),
-    lon: String(lon),
-    format: "jsonv2",
-    layer: "address",
-  });
-  const data = await readJson(resp);
-
-  return validateNominatimPlace(data);
-}
-
 export async function railwayWakeUp(): Promise<void> {
   try {
     await (await getRequest(backendBaseUrl)).bytes();
