@@ -92,6 +92,8 @@ const Cerca: React.FC = () => {
   }
 
   async function getPosition() {
+    let coords: { lat: number; lon: number };
+
     try {
       console.log("getting position");
       const pos = await Geolocation.getCurrentPosition({
@@ -101,10 +103,15 @@ const Cerca: React.FC = () => {
       });
       console.log("got position");
 
-      setApiArgs({
-        ...apiArgs,
+      coords = {
         lat: pos.coords.latitude,
         lon: pos.coords.longitude,
+      };
+
+      setApiArgs({
+        ...apiArgs,
+        lat: coords.lat,
+        lon: coords.lon,
       });
     } catch (err: any) {
       console.error(err.toString());
@@ -113,7 +120,7 @@ const Cerca: React.FC = () => {
 
     try {
       console.log("getting name of place");
-      const address = await coordsToAddress(apiArgs.lat!, apiArgs.lon!);
+      const address = await coordsToAddress(coords.lat, coords.lon);
       console.log("got name of place");
       if (address !== null) {
         setCurrentLocation(address);
@@ -121,9 +128,9 @@ const Cerca: React.FC = () => {
     } catch (err: any) {
       console.error(err.toString());
       setCurrentLocation({
-        display_name: `${apiArgs.lat}, ${apiArgs.lon}`,
-        lat: apiArgs.lat!,
-        lon: apiArgs.lon!,
+        display_name: `${coords.lat}, ${coords.lon}`,
+        lat: coords.lat,
+        lon: coords.lon,
       });
     }
   }

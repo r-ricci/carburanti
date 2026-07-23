@@ -290,7 +290,7 @@ export async function coordsToAddress(
     format: "jsonv2",
     layer: "address",
   });
-  const data = readJson(resp);
+  const data = await readJson(resp);
 
   return validateNominatimPlace(data);
 }
