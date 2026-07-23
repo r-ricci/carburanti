@@ -303,12 +303,26 @@ const Cerca: React.FC = () => {
             </p>
             <p>
               La funzionalità di georeferenziazione della barra di ricerca
-              utilizza dati forniti da{" "}
+              utilizza un servizio fornito da{" "}
               <a
                 rel="noreferrer"
                 href="https://www.openstreetmap.org/copyright"
               >
                 OpenStreetMap
+              </a>{" "}
+              (
+              <a
+                rel="noreferrer"
+                href="https://osmfoundation.org/wiki/Privacy_Policy"
+              >
+                Privacy Policy
+              </a>
+              ) .
+            </p>
+            <p>
+              Privacy Policy di questo servizio:{" "}
+              <a rel="noreferrer" href="/privacy.html">
+                qui
               </a>
               .
             </p>
