@@ -4,8 +4,8 @@ index c6f05d7..0b66917 100644
 +++ b/frontend/capacitor.config.ts
 @@ -3,7 +3,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
  const config: CapacitorConfig = {
-   appId: "io.ionic.starter",
-   appName: "carburanti",
+   appId: "com.riccirobertoits.app",
+   appName: "Prezzi Carburanti",
 -  webDir: "dist",
 +  webDir: "dist/carburanti",
  };
