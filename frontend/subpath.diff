@@ -1,5 +1,5 @@
 diff --git a/frontend/capacitor.config.ts b/frontend/capacitor.config.ts
-index c6f05d7..0b66917 100644
+index 04adfac..002f45d 100644
 --- a/frontend/capacitor.config.ts
 +++ b/frontend/capacitor.config.ts
 @@ -3,7 +3,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
@@ -24,6 +24,19 @@ index c6beb91..2e49369 100644
            <Cerca />
          </Route>
        </IonRouterOutlet>
+diff --git a/frontend/src/pages/Cerca.tsx b/frontend/src/pages/Cerca.tsx
+index 7acfc23..b1c012e 100644
+--- a/frontend/src/pages/Cerca.tsx
++++ b/frontend/src/pages/Cerca.tsx
+@@ -321,7 +321,7 @@ const Cerca: React.FC = () => {
+             </p>
+             <p>
+               Privacy Policy di questo servizio:{" "}
+-              <a rel="noreferrer" href="/privacy.html">
++              <a rel="noreferrer" href="/carburanti/privacy.html">
+                 qui
+               </a>
+               .
 diff --git a/frontend/vite.config.ts b/frontend/vite.config.ts
 index c289829..1a442b0 100644
 --- a/frontend/vite.config.ts
