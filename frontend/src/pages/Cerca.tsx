@@ -278,10 +278,11 @@ const Cerca: React.FC = () => {
         )}
 
         <div
-          className="ion-text-center ion-margin"
-          style={{ "font-size": "smaller" } as React.CSSProperties}
+          className="ion-text-center"
+          style={
+            { "font-size": "smaller", margin: "20% 5%" } as React.CSSProperties
+          }
         >
-          <br />
           <IonText>
             <p>
               Dati sui carburanti forniti dal{" "}
