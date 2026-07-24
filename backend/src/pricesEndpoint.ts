@@ -12,7 +12,7 @@ const resultsLimit = 100;
 class ErrBadReq extends Error {}
 class ErrServErr extends Error {}
 
-function validateRequest(params: Record<string, unknown>): PricesQueryArgs {
+function validateRequest(requestParams: unknown): PricesQueryArgs {
   const args: PricesQueryArgs = {
     tipoCarburante: null,
     tipoImpianto: null,
@@ -23,14 +23,24 @@ function validateRequest(params: Record<string, unknown>): PricesQueryArgs {
     maxAge: null,
   };
 
-  for (const [k, v] of Object.entries(params ?? {})) {
+  if (typeof requestParams !== "object" || requestParams === null) {
+    throw new ErrBadReq("parametri richiesta non validi");
+  }
+
+  const allowedKeys = Object.keys(args);
+
+  for (const [k, v] of Object.entries(requestParams ?? {})) {
+    if (!allowedKeys.includes(k)) {
+      throw new ErrBadReq(`parametro sconosciuto: ${k}`);
+    }
+
     if (typeof v !== "string") {
       throw new ErrServErr(
         `type of value of parameter ${k} not recognized: ${typeof v}`,
       );
     }
 
-    if (v === "" && Object.keys(args).includes(k)) {
+    if (v === "") {
       args[k as keyof typeof args] = null;
       continue;
     }
@@ -95,7 +105,7 @@ function validateRequest(params: Record<string, unknown>): PricesQueryArgs {
       }
 
       default:
-        throw new ErrBadReq(`parametro sconosciuto: ${k}`);
+        throw new ErrServErr(`bug: parametro non gestito: ${k}`);
     }
   }
 
