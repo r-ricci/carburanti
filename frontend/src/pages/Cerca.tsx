@@ -243,6 +243,31 @@ const Cerca: React.FC = () => {
     );
   }
 
+  function Risultati() {
+    return (
+      <>
+        <IonButton
+          fill="outline"
+          expand="block"
+          className="ion-margin"
+          size="small"
+          onClick={() => {
+            setResults(null);
+          }}
+        >
+          <IonIcon icon={searchOutline} />
+          Nuova ricerca
+        </IonButton>
+
+        <DisplayPrezzi
+          results={results}
+          query={apiArgs}
+          placeQuery={placeQuery}
+        />
+      </>
+    );
+  }
+
   return (
     <IonPage>
       <IonHeader>
@@ -252,30 +277,7 @@ const Cerca: React.FC = () => {
       </IonHeader>
 
       <IonContent>
-        {results === null ? (
-          <Filtri />
-        ) : (
-          <>
-            <IonButton
-              fill="outline"
-              expand="block"
-              className="ion-margin"
-              size="small"
-              onClick={() => {
-                setResults(null);
-              }}
-            >
-              <IonIcon icon={searchOutline} />
-              Nuova ricerca
-            </IonButton>
-
-            <DisplayPrezzi
-              results={results}
-              query={apiArgs}
-              placeQuery={placeQuery}
-            />
-          </>
-        )}
+        {results === null ? <Filtri /> : <Risultati />}
 
         <div
           className="ion-text-center"
