@@ -113,7 +113,7 @@ const Cerca: React.FC = () => {
         lon: coords.lon,
       });
       setCurrentLocation({
-        display_name: `${coords.lat}, ${coords.lon}`,
+        display_name: `${coords.lat.toFixed(2)}, ${coords.lon.toFixed(2)}`,
         lat: coords.lat,
         lon: coords.lon,
       });
