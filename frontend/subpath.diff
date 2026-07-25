@@ -25,10 +25,10 @@ index c6beb91..2e49369 100644
          </Route>
        </IonRouterOutlet>
 diff --git a/frontend/src/pages/Cerca.tsx b/frontend/src/pages/Cerca.tsx
-index 7acfc23..b1c012e 100644
+index 32367b9..61fce28 100644
 --- a/frontend/src/pages/Cerca.tsx
 +++ b/frontend/src/pages/Cerca.tsx
-@@ -321,7 +321,7 @@ const Cerca: React.FC = () => {
+@@ -329,7 +329,7 @@ const Cerca: React.FC = () => {
              </p>
              <p>
                Privacy Policy di questo servizio:{" "}
