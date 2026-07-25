@@ -1,7 +1,7 @@
-import { Route } from "react-router-dom";
+import { JSX, useState } from "react";
+import { Redirect, Route } from "react-router-dom";
 import { IonApp, IonRouterOutlet, setupIonicReact } from "@ionic/react";
 import { IonReactRouter } from "@ionic/react-router";
-import Cerca from "./pages/Cerca";
 
 /* Core CSS required for Ionic components to work properly */
 import "@ionic/react/css/core.css";
@@ -33,18 +33,52 @@ import "@ionic/react/css/palettes/dark.system.css";
 /* Theme variables */
 import "./theme/variables.css";
 
+/* custom components */
+import { PricesQueryArgs, PricesResult } from "./types/types";
+import PageTemplate from "./components/PageTemplate";
+import Cerca from "./components/Cerca";
+import Risultati from "./components/Risultati";
+
+const env = import.meta.env;
+
+if (env.PROD) {
+  console.log = () => {};
+}
+
 setupIonicReact({ mode: "ios" });
 
-const App: React.FC = () => (
-  <IonApp>
-    <IonReactRouter>
-      <IonRouterOutlet>
-        <Route exact path="/">
-          <Cerca />
-        </Route>
-      </IonRouterOutlet>
-    </IonReactRouter>
-  </IonApp>
-);
+export default function App(): JSX.Element {
+  const apiArgsState = useState<PricesQueryArgs>({
+    tipoImpianto: "stradale",
+    tipoCarburante: "benzina",
+    raggio: 10000,
+    selfService: null,
+    lat: null,
+    lon: null,
+    maxAge: 7 * 24 * 3600,
+  });
 
-export default App;
+  const resultsState = useState<PricesResult | null>(null);
+
+  return (
+    <IonApp>
+      <IonReactRouter>
+        <IonRouterOutlet>
+          <Route exact path="/cerca">
+            <PageTemplate>
+              <Cerca apiArgsState={apiArgsState} resultsState={resultsState} />
+            </PageTemplate>
+          </Route>
+          <Route exact path="/risultati">
+            <PageTemplate>
+              <Risultati results={resultsState[0]} />
+            </PageTemplate>
+          </Route>
+          <Route exact path="/">
+            <Redirect to="/cerca" />
+          </Route>
+        </IonRouterOutlet>
+      </IonReactRouter>
+    </IonApp>
+  );
+}

@@ -1,4 +1,6 @@
-import { IonList, IonItem, IonText, IonIcon } from "@ionic/react";
+import { JSX } from "react";
+import { IonList, IonItem, IonText, IonIcon, IonButton } from "@ionic/react";
+import { navigateOutline, searchOutline } from "ionicons/icons";
 
 // import { Share } from "@capacitor/share";
 
@@ -9,7 +11,6 @@ import {
   PricesResult,
   PricesResultData,
 } from "../types/types";
-import { navigateOutline } from "ionicons/icons";
 
 // https://ionicframework.com/docs/angular/platform
 //import { getPlatforms } from "@ionic/react";
@@ -33,29 +34,25 @@ function getMapUrl(
   return url;
 }
 
-export default function DisplayPrezzi({
+function NessunRisultato(): JSX.Element {
+  return (
+    <IonText className="ion-text-center ion-margin">
+      <h3>Nessun risultato</h3>
+    </IonText>
+  );
+}
+
+function ListaRisultati({
   results,
   query,
   placeQuery,
 }: {
-  results: PricesResult | null;
+  results: PricesResult;
   query: PricesQueryArgs;
   placeQuery: string | null;
-}) {
-  if (results === null) {
-    return <></>;
-  }
-
+}): JSX.Element {
   const metadata = results.metadata;
   const data = results.prices;
-
-  if (data.length === 0) {
-    return (
-      <IonText className="ion-text-center">
-        <h3>Nessun risultato</h3>
-      </IonText>
-    );
-  }
 
   const time = luxon.DateTime.fromSeconds(metadata.extractionTime)
     .toLocal()
@@ -101,26 +98,18 @@ export default function DisplayPrezzi({
                     </div>
                   </div>
                   <span className="ion-flex-grow-1" />
-                  <a
-                    style={
-                      {
-                        "text-wrap": "nowrap",
-                        border: "thin solid",
-                        "border-radius": "0.5em",
-                        padding: "0.5em",
-                      } as React.CSSProperties
-                    }
+                  <IonButton
+                    fill="outline"
                     href={getMapUrl(pr, {
                       lat: query.lat,
                       lon: query.lon,
                       query: placeQuery,
                     })}
-                    rel="noreferrer"
+                    rel="noreferrer external"
                     target="_blank"
                   >
-                    Mappa
-                    <IonIcon icon={navigateOutline} />
-                  </a>
+                    Mappa <IonIcon icon={navigateOutline} />
+                  </IonButton>
                 </div>
               </div>
             </IonItem>
@@ -134,6 +123,44 @@ export default function DisplayPrezzi({
       ) : (
         <></>
       )}
+    </>
+  );
+}
+
+export default function Risultati({
+  results,
+  query,
+  placeQuery,
+}: {
+  results: PricesResult | null;
+  query: PricesQueryArgs;
+  placeQuery: string | null;
+}): JSX.Element {
+  let content: JSX.Element;
+
+  if (results && results.prices.length > 0) {
+    content = (
+      <ListaRisultati results={results} query={query} placeQuery={placeQuery} />
+    );
+  } else {
+    content = <NessunRisultato />;
+  }
+
+  return (
+    <>
+      <IonButton
+        fill="outline"
+        expand="block"
+        className="ion-margin"
+        size="small"
+        target="_self"
+        href="/cerca"
+        routerDirection="root"
+      >
+        <IonIcon icon={searchOutline} /> Nuova ricerca
+      </IonButton>
+
+      {content}
     </>
   );
 }
