@@ -279,6 +279,11 @@ const Cerca: React.FC = () => {
       <IonContent>
         {results === null ? <Filtri /> : <Risultati />}
 
+        {/* on recent android versions, if the navigation buttons are used,
+          the button bar is semi-transparent and is displayed over the content, covering it.
+          using a footer toolbar solves this, but i don't want to reduce the actual content size.
+          i wasn't able to find a way to solve this, so i manually set a large bottom margin.
+          this way the navigation bar only covers empty space.*/}
         <div
           className="ion-text-center"
           style={
