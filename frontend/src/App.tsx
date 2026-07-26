@@ -1,4 +1,4 @@
-import { JSX, useState } from "react";
+import { JSX } from "react";
 import { Redirect, Route } from "react-router-dom";
 import { IonApp, IonRouterOutlet, setupIonicReact } from "@ionic/react";
 import { IonReactRouter } from "@ionic/react-router";
@@ -33,45 +33,20 @@ import "@ionic/react/css/palettes/dark.system.css";
 /* Theme variables */
 import "./theme/variables.css";
 
-/* custom components */
-import { PricesQueryArgs, PricesResult } from "./types/types";
+/* cusom components */
 import PageTemplate from "./components/PageTemplate";
 import Cerca from "./components/Cerca";
-import Risultati from "./components/Risultati";
-
-const env = import.meta.env;
-
-if (env.PROD) {
-  console.log = () => {};
-}
 
 setupIonicReact({ mode: "ios" });
 
 export default function App(): JSX.Element {
-  const apiArgsState = useState<PricesQueryArgs>({
-    tipoImpianto: "stradale",
-    tipoCarburante: "benzina",
-    raggio: 10000,
-    selfService: null,
-    lat: null,
-    lon: null,
-    maxAge: 7 * 24 * 3600,
-  });
-
-  const resultsState = useState<PricesResult | null>(null);
-
   return (
     <IonApp>
       <IonReactRouter>
         <IonRouterOutlet>
           <Route exact path="/cerca">
             <PageTemplate>
-              <Cerca apiArgsState={apiArgsState} resultsState={resultsState} />
-            </PageTemplate>
-          </Route>
-          <Route exact path="/risultati">
-            <PageTemplate>
-              <Risultati results={resultsState[0]} />
+              <Cerca />
             </PageTemplate>
           </Route>
           <Route exact path="/">

@@ -6,50 +6,37 @@ import { navigateOutline, searchOutline } from "ionicons/icons";
 
 import * as luxon from "luxon";
 
-import {
-  PricesQueryArgs,
-  PricesResult,
-  PricesResultData,
-} from "../types/types";
+import { PricesQueryArgs, PricesResult } from "../types/types";
 
 // https://ionicframework.com/docs/angular/platform
 //import { getPlatforms } from "@ionic/react";
 //console.log(getPlatforms())
 
 function getMapUrl(
-  p: PricesResultData,
-  src: { lat: number | null; lon: number | null; query: string | null },
+  src: { lat: number | null; lon: number | null },
+  dst: { lat: number; lon: number },
 ): string {
-  const dest = encodeURIComponent(`${p.lat},${p.lon}`);
+  const dstStr = encodeURIComponent(`${dst.lat},${dst.lon}`);
 
   // https://developers.google.com/maps/documentation/urls/get-started#directions-action
-  let url = `https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${dest}`;
+  let url = `https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${dstStr}`;
 
-  if (src.query !== null) {
-    url += `&origin=${encodeURIComponent(src.query)}`;
-  } else if (src.lat !== null && src.lon !== null) {
-    url += `&origin=${encodeURIComponent(`${src.lat},${src.lon}`)}`;
+  /*
+  if (src.lat !== null && src.lon !== null) {
+    const srcStr = encodeURIComponent(`${src.lat},${src.lon}`);
+    url += `&origin=${srcStr}`;
   }
+  */
 
   return url;
-}
-
-function NessunRisultato(): JSX.Element {
-  return (
-    <IonText className="ion-text-center ion-margin">
-      <h3>Nessun risultato</h3>
-    </IonText>
-  );
 }
 
 function ListaRisultati({
   results,
   query,
-  placeQuery,
 }: {
   results: PricesResult;
   query: PricesQueryArgs;
-  placeQuery: string | null;
 }): JSX.Element {
   const metadata = results.metadata;
   const data = results.prices;
@@ -100,11 +87,16 @@ function ListaRisultati({
                   <span className="ion-flex-grow-1" />
                   <IonButton
                     fill="outline"
-                    href={getMapUrl(pr, {
-                      lat: query.lat,
-                      lon: query.lon,
-                      query: placeQuery,
-                    })}
+                    href={getMapUrl(
+                      {
+                        lat: query.lat,
+                        lon: query.lon,
+                      },
+                      {
+                        lat: pr.lat,
+                        lon: pr.lon,
+                      },
+                    )}
                     rel="noreferrer external"
                     target="_blank"
                   >
@@ -127,40 +119,24 @@ function ListaRisultati({
   );
 }
 
+function NessunRisultato(): JSX.Element {
+  return (
+    <IonText className="ion-text-center ion-margin">
+      <h3>Nessun risultato</h3>
+    </IonText>
+  );
+}
+
 export default function Risultati({
   results,
   query,
-  placeQuery,
 }: {
   results: PricesResult | null;
   query: PricesQueryArgs;
-  placeQuery: string | null;
 }): JSX.Element {
-  let content: JSX.Element;
-
   if (results && results.prices.length > 0) {
-    content = (
-      <ListaRisultati results={results} query={query} placeQuery={placeQuery} />
-    );
-  } else {
-    content = <NessunRisultato />;
+    return <ListaRisultati results={results} query={query} />;
   }
 
-  return (
-    <>
-      <IonButton
-        fill="outline"
-        expand="block"
-        className="ion-margin"
-        size="small"
-        target="_self"
-        href="/cerca"
-        routerDirection="root"
-      >
-        <IonIcon icon={searchOutline} /> Nuova ricerca
-      </IonButton>
-
-      {content}
-    </>
-  );
+  return <NessunRisultato />;
 }

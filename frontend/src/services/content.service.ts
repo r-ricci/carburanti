@@ -278,9 +278,3 @@ export async function addressToCoords(q: string): Promise<NominatimPlace[]> {
 
   return validateNominatimSearch(data);
 }
-
-export async function railwayWakeUp(): Promise<void> {
-  try {
-    await (await getRequest(backendBaseUrl)).bytes();
-  } catch {}
-}
