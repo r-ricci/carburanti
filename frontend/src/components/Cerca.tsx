@@ -1,4 +1,4 @@
-import { JSX, useEffect, useState } from "react";
+import { JSX, useEffect, useRef, useState } from "react";
 import {
   IonButton,
   IonSearchbar,
@@ -25,7 +25,7 @@ import Risultati from "./Risultati";
 // TODO: maybe use redux ?
 
 export default function Cerca(): JSX.Element {
-  const [apiArgs, setApiArgs] = useState<PricesQueryArgs>({
+  const apiArgs: PricesQueryArgs = {
     tipoImpianto: "stradale",
     tipoCarburante: "benzina",
     raggio: 10000,
@@ -33,65 +33,82 @@ export default function Cerca(): JSX.Element {
     lat: null,
     lon: null,
     maxAge: 7 * 24 * 3600,
-  });
+  };
 
   const [currentLocation, setCurrentLocation] = useState<NominatimPlace | null>(
     null,
   );
 
+  const [currentRaggio, setCurrentRaggio] = useState(apiArgs.raggio!);
+  const [currentTipoCarburante, setCurrentTipoCarburante] = useState(
+    apiArgs.tipoCarburante!,
+  );
+  const [currentSelfService, setCurrentSelfService] = useState(
+    apiArgs.selfService,
+  );
+  const [currentTipoImpianto, setCurrentTipoImpianto] = useState(
+    apiArgs.tipoImpianto!,
+  );
+
   const [results, setResults] = useState<PricesResult | null>(null);
 
-  async function getPosition() {
-    try {
-      const pos = await Geolocation.getCurrentPosition({
-        enableHighAccuracy: false,
-        enableLocationFallback: true,
-        maximumAge: 60000,
-      });
+  async function getPosition(): Promise<void> {
+    const pos = await Geolocation.getCurrentPosition({
+      enableHighAccuracy: false,
+      enableLocationFallback: true,
+      maximumAge: 60000,
+    });
 
-      setCurrentLocation({
-        display_name: `${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`,
-        lat: pos.coords.latitude,
-        lon: pos.coords.longitude,
-      });
-    } catch (err: any) {
-      console.error(err.toString());
-    }
-  }
-
-  async function resolveAddress(s: string): Promise<void> {
-    const addresses = await addressToCoords(s);
-    if (addresses.length === 0) {
-      throw new Error("cannot geocode");
-    }
-    setCurrentLocation(addresses[0]!);
-  }
-
-  async function getResults(): Promise<void> {
-    if (currentLocation === null) {
-      return;
-    }
-    const stringArgs: { [key: string]: string } = {};
-    for (const [k, v] of Object.entries(apiArgs)) {
-      stringArgs[k] = String(v);
-    }
-    if (apiArgs.selfService === null) {
-      stringArgs.selfService = "";
-    }
-    stringArgs.lat = String(currentLocation.lat);
-    stringArgs.lon = String(currentLocation.lon);
-    setResults(await pricesEndpoint(stringArgs));
+    setCurrentLocation({
+      display_name: `${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`,
+      lat: pos.coords.latitude,
+      lon: pos.coords.longitude,
+    });
   }
 
   useEffect(() => {
     getPosition();
   }, []);
 
-  const [tmpRaggio, setTmpRaggio] = useState(
-    Math.round(apiArgs.raggio! / 1000),
-  );
-
   function Filtri(): JSX.Element {
+    async function resolveAddress(s: string): Promise<NominatimPlace> {
+      const addresses = await addressToCoords(s);
+      if (addresses.length === 0) {
+        throw new Error("cannot geocode");
+      }
+      return addresses[0]!;
+    }
+
+    async function getResults(args: PricesQueryArgs): Promise<PricesResult> {
+      const stringArgs: { [key: string]: string } = {};
+      for (const [k, v] of Object.entries(args)) {
+        stringArgs[k] = String(v);
+      }
+      switch (args.selfService) {
+        case null:
+          stringArgs.selfService = "";
+          break;
+        case 0:
+          stringArgs.selfService = "false";
+          break;
+        case 1:
+          stringArgs.selfService = "true";
+          break;
+      }
+      return await pricesEndpoint(stringArgs);
+    }
+
+    const [tmpRaggio, setTmpRaggio] = useState(
+      Math.round(currentRaggio / 1000),
+    );
+
+    // used by the search button to exit early without sending the query if the location is being resolved.
+    // when the location string is modified but not submitted and the search button is pressed,
+    // both events fire at the same time and, without this variable, the results refer to the old location
+    // TODO (if possible): when pressing the button, if location is not yet resolved, wait for it to be resolved
+    //                     and then send the query, without requiring two presses. (maybe use events?)
+    const resolvingLocation = useRef<boolean>(false);
+
     return (
       <>
         <IonList className="ion-padding">
@@ -103,8 +120,14 @@ export default function Cerca(): JSX.Element {
                 placeholder="Area di ricerca (città, indirizzo, ...)"
                 searchIcon={locationOutline}
                 onIonChange={async (e) => {
-                  if (e.detail.value) {
-                    await resolveAddress(e.detail.value);
+                  try {
+                    resolvingLocation.current = true;
+                    if (typeof e.detail.value !== "string" || !e.detail.value) {
+                      return;
+                    }
+                    setCurrentLocation(await resolveAddress(e.detail.value));
+                  } finally {
+                    resolvingLocation.current = false;
                   }
                 }}
               />
@@ -125,13 +148,17 @@ export default function Cerca(): JSX.Element {
                 max={50}
                 value={tmpRaggio}
                 onIonInput={(e) => {
+                  if (typeof e.detail.value !== "number") {
+                    return;
+                  }
                   setTmpRaggio(Number(e.detail.value));
                 }}
                 onIonChange={(e) => {
-                  setApiArgs({
-                    ...apiArgs,
-                    raggio: Number(e.detail.value) * 1000,
-                  });
+                  if (typeof e.detail.value !== "number") {
+                    return;
+                  }
+                  setTmpRaggio(Number(e.detail.value));
+                  setCurrentRaggio(Number(e.detail.value) * 1000);
                 }}
               ></IonRange>
             </IonGrid>
@@ -140,9 +167,12 @@ export default function Cerca(): JSX.Element {
           <IonItem>
             <IonGrid>
               <IonRadioGroup
-                value={apiArgs.tipoCarburante}
+                value={currentTipoCarburante}
                 onIonChange={(e) => {
-                  setApiArgs({ ...apiArgs, tipoCarburante: e.detail.value });
+                  if (!e.detail.value) {
+                    return;
+                  }
+                  setCurrentTipoCarburante(e.detail.value as any);
                 }}
               >
                 <IonRadio value="benzina">Benzina</IonRadio>
@@ -157,16 +187,26 @@ export default function Cerca(): JSX.Element {
           <IonItem>
             <IonGrid>
               <IonRadioGroup
-                value={String(apiArgs.selfService ?? "")}
+                value={String(currentSelfService ?? "")}
                 onIonChange={(e) => {
-                  setApiArgs({
-                    ...apiArgs,
-                    selfService: e.detail.value === "" ? null : e.detail.value,
-                  });
+                  if (typeof e.detail.value !== "string") {
+                    return;
+                  }
+                  switch (e.detail.value) {
+                    case "":
+                      setCurrentSelfService(null);
+                      break;
+                    case "0":
+                      setCurrentSelfService(0);
+                      break;
+                    case "1":
+                      setCurrentSelfService(1);
+                      break;
+                  }
                 }}
               >
-                <IonRadio value="false">Solo servito</IonRadio>
-                <IonRadio value="true">Solo self</IonRadio>
+                <IonRadio value="0">Solo servito</IonRadio>
+                <IonRadio value="1">Solo self</IonRadio>
                 <IonRadio value="">Self e servito</IonRadio>
               </IonRadioGroup>
             </IonGrid>
@@ -175,9 +215,19 @@ export default function Cerca(): JSX.Element {
           <IonItem>
             <IonGrid>
               <IonRadioGroup
-                value={apiArgs.tipoImpianto}
+                value={currentTipoImpianto}
                 onIonChange={(e) => {
-                  setApiArgs({ ...apiArgs, tipoImpianto: e.detail.value });
+                  if (typeof e.detail.value !== "string") {
+                    return;
+                  }
+                  switch (e.detail.value) {
+                    case "stradale":
+                      setCurrentTipoImpianto("stradale");
+                      break;
+                    case "autostradale":
+                      setCurrentTipoImpianto("autostradale");
+                      break;
+                  }
                 }}
               >
                 <IonRadio value="stradale">Stradale</IonRadio>
@@ -191,7 +241,16 @@ export default function Cerca(): JSX.Element {
           expand="block"
           className="ion-margin"
           onClick={async () => {
-            await getResults();
+            if (resolvingLocation.current || !currentLocation) {
+              return;
+            }
+            apiArgs.tipoImpianto = currentTipoImpianto;
+            apiArgs.tipoCarburante = currentTipoCarburante;
+            apiArgs.raggio = currentRaggio;
+            apiArgs.selfService = currentSelfService;
+            apiArgs.lat = currentLocation.lat;
+            apiArgs.lon = currentLocation.lon;
+            setResults(await getResults(apiArgs));
           }}
         >
           <IonIcon icon={searchOutline} /> Cerca distributori

@@ -1,6 +1,6 @@
 import { JSX } from "react";
 import { IonList, IonItem, IonText, IonIcon, IonButton } from "@ionic/react";
-import { navigateOutline, searchOutline } from "ionicons/icons";
+import { navigateOutline } from "ionicons/icons";
 
 // import { Share } from "@capacitor/share";
 
