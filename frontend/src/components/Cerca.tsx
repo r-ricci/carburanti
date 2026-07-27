@@ -39,8 +39,6 @@ export default function Cerca(): JSX.Element {
     null,
   );
 
-  let tmpLocString = "";
-
   const [results, setResults] = useState<PricesResult | null>(null);
 
   async function getPosition() {
@@ -61,16 +59,12 @@ export default function Cerca(): JSX.Element {
     }
   }
 
-  async function resolveAddress(): Promise<void> {
-    if (!tmpLocString) {
-      return;
-    }
-    const addresses = await addressToCoords(tmpLocString);
+  async function resolveAddress(s: string): Promise<void> {
+    const addresses = await addressToCoords(s);
     if (addresses.length === 0) {
       throw new Error("cannot geocode");
     }
     setCurrentLocation(addresses[0]!);
-    tmpLocString = "";
   }
 
   async function getResults(): Promise<void> {
@@ -108,17 +102,9 @@ export default function Cerca(): JSX.Element {
                 inputMode="search"
                 placeholder="Area di ricerca (città, indirizzo, ...)"
                 searchIcon={locationOutline}
-                onIonInput={(e) => {
-                  if (e.detail.value) {
-                    tmpLocString = e.detail.value;
-                  } else {
-                    tmpLocString = "";
-                  }
-                }}
                 onIonChange={async (e) => {
                   if (e.detail.value) {
-                    tmpLocString = e.detail.value;
-                    await resolveAddress();
+                    await resolveAddress(e.detail.value);
                   }
                 }}
               />
