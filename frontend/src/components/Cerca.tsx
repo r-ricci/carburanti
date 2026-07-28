@@ -119,6 +119,9 @@ export default function Cerca(): JSX.Element {
                 inputMode="search"
                 placeholder="Area di ricerca (città, indirizzo, ...)"
                 searchIcon={locationOutline}
+                onIonInput={(e) => {
+                  resolvingLocation.current = Boolean(e.detail.value);
+                }}
                 onIonChange={async (e) => {
                   try {
                     resolvingLocation.current = true;
