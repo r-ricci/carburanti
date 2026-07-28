@@ -78,7 +78,10 @@ export default function PageTemplate({
           the button bar is semi-transparent and is displayed over the content, covering it.
           using a footer toolbar solves this, but i don't want to reduce the actual content size.
           i wasn't able to find a way to solve this, so i manually set a large bottom margin.
-          this way the navigation bar only covers empty space.*/}
+          this way the navigation bar only covers empty space.
+          it looks like that apps targeting modern sdks can actually set the correct parameters
+          in order to make edge-to-edge work correctly, but currently ionic still uses the deprecated
+          parameters which no longer work. */}
         <div style={{ "margin-bottom": "20%" } as React.CSSProperties} />
       </IonContent>
     </IonPage>
