@@ -22,7 +22,7 @@ import {
 } from "../services/content.service";
 import Risultati from "./Risultati";
 
-// TODO: maybe use redux ?
+// TODO: maybe use redux ? and split across multiple pages
 
 export default function Cerca(): JSX.Element {
   const apiArgs: PricesQueryArgs = {
