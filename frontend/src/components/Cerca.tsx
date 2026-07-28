@@ -105,8 +105,7 @@ export default function Cerca(): JSX.Element {
     // used by the search button to exit early without sending the query if the location is being resolved.
     // when the location string is modified but not submitted and the search button is pressed,
     // both events fire at the same time and, without this variable, the results refer to the old location
-    // TODO (if possible): when pressing the button, if location is not yet resolved, wait for it to be resolved
-    //                     and then send the query, without requiring two presses. (maybe use events?)
+    // TODO (if possible): do not trigger ion-change when focus is lost
     const resolvingLocation = useRef<boolean>(false);
 
     return (
