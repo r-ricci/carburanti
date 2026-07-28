@@ -12,29 +12,37 @@ index 04adfac..002f45d 100644
  
  export default config;
 diff --git a/frontend/src/App.tsx b/frontend/src/App.tsx
-index c6beb91..2e49369 100644
+index c0c94c4..469205c 100644
 --- a/frontend/src/App.tsx
 +++ b/frontend/src/App.tsx
-@@ -39,7 +39,7 @@ const App: React.FC = () => (
-   <IonApp>
-     <IonReactRouter>
-       <IonRouterOutlet>
--        <Route exact path="/">
-+        <Route exact path="/carburanti">
-           <Cerca />
-         </Route>
-       </IonRouterOutlet>
-diff --git a/frontend/src/pages/Cerca.tsx b/frontend/src/pages/Cerca.tsx
-index b979b7f..d1259b8 100644
---- a/frontend/src/pages/Cerca.tsx
-+++ b/frontend/src/pages/Cerca.tsx
-@@ -323,7 +323,7 @@ const Cerca: React.FC = () => {
+@@ -44,13 +44,13 @@ export default function App(): JSX.Element {
+     <IonApp>
+       <IonReactRouter>
+         <IonRouterOutlet>
+-          <Route exact path="/cerca">
++          <Route exact path="/carburanti/cerca">
+             <PageTemplate>
+               <Cerca />
+             </PageTemplate>
+           </Route>
+-          <Route exact path="/">
+-            <Redirect to="/cerca" />
++          <Route exact path="/carburanti">
++            <Redirect to="/carburanti/cerca" />
+           </Route>
+         </IonRouterOutlet>
+       </IonReactRouter>
+diff --git a/frontend/src/components/PageTemplate.tsx b/frontend/src/components/PageTemplate.tsx
+index 9310f08..3398e27 100644
+--- a/frontend/src/components/PageTemplate.tsx
++++ b/frontend/src/components/PageTemplate.tsx
+@@ -67,7 +67,7 @@ export default function PageTemplate({
+               ) .
              </p>
              <p>
-               Privacy Policy di questo servizio:{" "}
 -              <a rel="noreferrer" href="/privacy.html">
 +              <a rel="noreferrer" href="/carburanti/privacy.html">
-                 qui
+                 Privacy Policy di questo servizio
                </a>
                .
 diff --git a/frontend/vite.config.ts b/frontend/vite.config.ts
