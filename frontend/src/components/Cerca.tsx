@@ -79,25 +79,6 @@ export default function Cerca(): JSX.Element {
       return addresses[0]!;
     }
 
-    async function getResults(args: PricesQueryArgs): Promise<PricesResult> {
-      const stringArgs: { [key: string]: string } = {};
-      for (const [k, v] of Object.entries(args)) {
-        stringArgs[k] = String(v);
-      }
-      switch (args.selfService) {
-        case null:
-          stringArgs.selfService = "";
-          break;
-        case 0:
-          stringArgs.selfService = "false";
-          break;
-        case 1:
-          stringArgs.selfService = "true";
-          break;
-      }
-      return await pricesEndpoint(stringArgs);
-    }
-
     const [tmpRaggio, setTmpRaggio] = useState(
       Math.round(currentRaggio / 1000),
     );
@@ -252,7 +233,7 @@ export default function Cerca(): JSX.Element {
             apiArgs.selfService = currentSelfService;
             apiArgs.lat = currentLocation.lat;
             apiArgs.lon = currentLocation.lon;
-            setResults(await getResults(apiArgs));
+            setResults(await pricesEndpoint(apiArgs));
           }}
         >
           <IonIcon icon={searchOutline} /> Cerca distributori
@@ -276,7 +257,7 @@ export default function Cerca(): JSX.Element {
           <IonIcon icon={searchOutline} /> Nuova ricerca
         </IonButton>
 
-        <Risultati results={results} query={apiArgs} />
+        <Risultati results={results} />
       </>
     );
   }

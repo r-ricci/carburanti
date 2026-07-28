@@ -1,4 +1,8 @@
-import { PricesResult, PricesResultData } from "../types/types";
+import {
+  PricesQueryArgs,
+  PricesResult,
+  PricesResultData,
+} from "../types/types";
 
 const backendBaseUrl = "https://carburanti-production.up.railway.app";
 //const backendBaseUrl = "http://localhost:8080";
@@ -207,9 +211,27 @@ function validatePricesResult(data: unknown): PricesResult {
 }
 
 export async function pricesEndpoint(
-  params: Record<string, string>,
+  args: PricesQueryArgs,
 ): Promise<PricesResult> {
-  const resp = await getRequest(backendBaseUrl, "/api/v1/prices", params);
+  if (args.lat !== null && args.lon !== null) {
+    // round coordinates to preserve user's privacy
+    // https://xkcd.com/2170/
+    // https://wiki.openstreetmap.org/wiki/Precision_of_coordinates
+    args.lat = Math.round(args.lat * 100) / 100;
+    args.lon = Math.round(args.lon * 100) / 100;
+  }
+
+  const stringArgs: { [key: string]: string } = {};
+  for (const [k, v] of Object.entries(args)) {
+    stringArgs[k] = v === null ? "" : String(v);
+  }
+  if (args.selfService === 0) {
+    stringArgs.selfService = "false";
+  } else {
+    stringArgs.selfService = "true";
+  }
+
+  const resp = await getRequest(backendBaseUrl, "/api/v1/prices", stringArgs);
   const data = await readJson(resp);
 
   return validatePricesResult(data);
@@ -276,5 +298,7 @@ export async function addressToCoords(q: string): Promise<NominatimPlace[]> {
   });
   const data = await readJson(resp);
 
-  return validateNominatimSearch(data);
+  const ret = validateNominatimSearch(data);
+
+  return ret;
 }

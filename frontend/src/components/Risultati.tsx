@@ -6,38 +6,20 @@ import { navigateOutline } from "ionicons/icons";
 
 import * as luxon from "luxon";
 
-import { PricesQueryArgs, PricesResult } from "../types/types";
+import { PricesResult } from "../types/types";
 
 // https://ionicframework.com/docs/angular/platform
 //import { getPlatforms } from "@ionic/react";
 //console.log(getPlatforms())
 
-function getMapUrl(
-  src: { lat: number | null; lon: number | null },
-  dst: { lat: number; lon: number },
-): string {
+function getMapUrl(dst: { lat: number; lon: number }): string {
   const dstStr = encodeURIComponent(`${dst.lat},${dst.lon}`);
 
   // https://developers.google.com/maps/documentation/urls/get-started#directions-action
-  let url = `https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${dstStr}`;
-
-  /*
-  if (src.lat !== null && src.lon !== null) {
-    const srcStr = encodeURIComponent(`${src.lat},${src.lon}`);
-    url += `&origin=${srcStr}`;
-  }
-  */
-
-  return url;
+  return `https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${dstStr}`;
 }
 
-function ListaRisultati({
-  results,
-  query,
-}: {
-  results: PricesResult;
-  query: PricesQueryArgs;
-}): JSX.Element {
+function ListaRisultati({ results }: { results: PricesResult }): JSX.Element {
   const metadata = results.metadata;
   const data = results.prices;
 
@@ -87,16 +69,10 @@ function ListaRisultati({
                   <span className="ion-flex-grow-1" />
                   <IonButton
                     fill="outline"
-                    href={getMapUrl(
-                      {
-                        lat: query.lat,
-                        lon: query.lon,
-                      },
-                      {
-                        lat: pr.lat,
-                        lon: pr.lon,
-                      },
-                    )}
+                    href={getMapUrl({
+                      lat: pr.lat,
+                      lon: pr.lon,
+                    })}
                     rel="noreferrer external"
                     target="_blank"
                   >
@@ -129,13 +105,11 @@ function NessunRisultato(): JSX.Element {
 
 export default function Risultati({
   results,
-  query,
 }: {
   results: PricesResult | null;
-  query: PricesQueryArgs;
 }): JSX.Element {
   if (results && results.prices.length > 0) {
-    return <ListaRisultati results={results} query={query} />;
+    return <ListaRisultati results={results} />;
   }
 
   return <NessunRisultato />;
