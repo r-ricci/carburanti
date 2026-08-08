@@ -227,7 +227,7 @@ export async function pricesEndpoint(
   }
   if (args.selfService === 0) {
     stringArgs.selfService = "false";
-  } else {
+  } else if (args.selfService === 1) {
     stringArgs.selfService = "true";
   }
 
