@@ -172,19 +172,15 @@ export default function Cerca(): JSX.Element {
               <IonRadioGroup
                 value={String(currentSelfService ?? "")}
                 onIonChange={(e) => {
-                  if (typeof e.detail.value !== "string") {
-                    return;
-                  }
                   switch (e.detail.value) {
-                    case "":
-                      setCurrentSelfService(null);
-                      break;
                     case "0":
                       setCurrentSelfService(0);
                       break;
                     case "1":
                       setCurrentSelfService(1);
                       break;
+                    default:
+                      setCurrentSelfService(null);
                   }
                 }}
               >
