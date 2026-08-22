@@ -294,7 +294,6 @@ export async function addressToCoords(q: string): Promise<NominatimPlace[]> {
     q: q,
     format: "jsonv2",
     countrycodes: "it",
-    layer: "address",
   });
   const data = await readJson(resp);
 
