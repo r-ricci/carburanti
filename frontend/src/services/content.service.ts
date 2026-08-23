@@ -271,11 +271,23 @@ function validateNominatimPlace(data: unknown): NominatimPlace {
     throw new Error("invalid property lon");
   }
 
-  return {
+  const ret: NominatimPlace = {
     display_name: data.display_name,
     lat: lat,
     lon: lon,
   };
+
+  if ("type" in data && typeof data.type === "string") {
+    ret.type = data.type;
+  }
+  if ("category" in data && typeof data.category === "string") {
+    ret.category = data.category;
+  }
+  if ("addresstype" in data && typeof data.addresstype === "string") {
+    ret.addresstype = data.addresstype;
+  }
+
+  return ret;
 }
 
 function validateNominatimSearch(data: unknown): NominatimPlace[] {
@@ -305,7 +317,31 @@ export async function addressToCoords(q: string): Promise<NominatimPlace[]> {
   });
   const data = await readJson(resp);
 
-  const ret = validateNominatimSearch(data);
+  let ret = validateNominatimSearch(data);
+
+  ret = ret.filter((v) => {
+    if (v.type === "bus_stop") {
+      return false;
+    }
+    return true;
+  });
+
+  // problem: the first result for "fermo" or "ascoli piceno" is the province, not the town
+  // solution: move elements with addresstype === "county" at bottom
+  // keep current order for other elements
+  // .sort() is stable https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort#sort_stability
+  ret.sort((a, b) => {
+    if (a.addresstype && b.addresstype) {
+      if (a.addresstype !== "county" && b.addresstype === "county") {
+        return -1;
+      }
+      if (b.addresstype !== "county" && a.addresstype === "county") {
+        return 1;
+      }
+    }
+
+    return 0;
+  });
 
   return ret;
 }
