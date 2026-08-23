@@ -237,7 +237,14 @@ export async function pricesEndpoint(
   return validatePricesResult(data);
 }
 
-export type NominatimPlace = { display_name: string; lat: number; lon: number };
+export type NominatimPlace = {
+  display_name: string;
+  lat: number;
+  lon: number;
+  type?: string;
+  category?: string;
+  addresstype?: string;
+};
 
 function validateNominatimPlace(data: unknown): NominatimPlace {
   if (typeof data !== "object" || data === null) {
