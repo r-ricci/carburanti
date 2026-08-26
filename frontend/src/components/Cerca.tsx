@@ -10,6 +10,7 @@ import {
   IonRange,
   IonText,
   IonGrid,
+  useIonToast,
 } from "@ionic/react";
 import { locationOutline, searchOutline } from "ionicons/icons";
 import { Geolocation } from "@capacitor/geolocation";
@@ -23,6 +24,8 @@ import {
 import Risultati from "./Risultati";
 
 // TODO: maybe use redux ? and split across multiple pages
+
+// TODO: error toasts for all unexpected unhandled errors
 
 export default function Cerca(): JSX.Element {
   const apiArgs: PricesQueryArgs = {
@@ -51,6 +54,34 @@ export default function Cerca(): JSX.Element {
   );
 
   const [results, setResults] = useState<PricesResult | null>(null);
+
+  const [toastFunc] = useIonToast();
+
+  async function showToast(
+    options: Parameters<typeof toastFunc>[0],
+  ): Promise<void> {
+    const defaultOptions: typeof options = {
+      buttons: ["OK"],
+      swipeGesture: "vertical",
+    };
+    return await toastFunc({ ...defaultOptions, ...options });
+  }
+
+  async function warnToast(message: string): Promise<void> {
+    return await showToast({
+      message: message,
+      color: "warning",
+      duration: 3500,
+    });
+  }
+
+  async function errToast(message: string): Promise<void> {
+    return await showToast({
+      message: message,
+      color: "danger",
+      duration: 5000,
+    });
+  }
 
   async function getPosition(): Promise<void> {
     const pos = await Geolocation.getCurrentPosition({
@@ -109,6 +140,9 @@ export default function Cerca(): JSX.Element {
                       return;
                     }
                     setCurrentLocation(await resolveAddress(e.detail.value));
+                  } catch (err: any) {
+                    // TODO: distinguish between place not found and error
+                    await errToast(err.message);
                   } finally {
                     resolvingLocation.current = false;
                   }
