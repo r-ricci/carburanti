@@ -44,13 +44,10 @@ export default function App(): JSX.Element {
     <IonApp>
       <IonReactRouter>
         <IonRouterOutlet>
-          <Route exact path="/cerca">
+          <Route exact path="/">
             <PageTemplate>
               <Cerca />
             </PageTemplate>
-          </Route>
-          <Route exact path="/">
-            <Redirect to="/cerca" />
           </Route>
         </IonRouterOutlet>
       </IonReactRouter>
