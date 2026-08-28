@@ -167,9 +167,7 @@ function getTipoCarburante(desc: string): TipoCarburante {
     return "hvo";
   } else if (/gasolio|diesel/.exec(d)) {
     return "gasolio";
-  } else if (
-    /benzina|super|verde|ottani|^v-power$|^f-?101$|^hiq perform\+$/.exec(d)
-  ) {
+  } else if (/benzina|super|verde|ottani|^v-power$|^f-?101$|^hiq perform\+$/.exec(d)) {
     return "benzina";
   } else if (/metano/.exec(d)) {
     return "metano";
