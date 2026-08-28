@@ -2,7 +2,7 @@ import sqlite from "node:sqlite";
 
 export function openSpatialiteDb(
   path: string,
-  options?: sqlite.DatabaseSyncOptions,
+  options: sqlite.DatabaseSyncOptions = {},
 ): sqlite.DatabaseSync {
   const fallbackOpts: sqlite.DatabaseSyncOptions = {
     readOnly: true,
@@ -16,7 +16,7 @@ export function openSpatialiteDb(
 
   const db = new sqlite.DatabaseSync(path, {
     ...fallbackOpts,
-    ...(options ?? {}),
+    ...options,
     ...forceOpts,
   });
   db.exec(
