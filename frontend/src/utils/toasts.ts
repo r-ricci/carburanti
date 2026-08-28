@@ -11,6 +11,7 @@ export async function showToast(
     buttons: ["OK"],
     swipeGesture: "vertical",
     layout: "stacked",
+    keyboardClose: true,
     ...options,
   });
 }
