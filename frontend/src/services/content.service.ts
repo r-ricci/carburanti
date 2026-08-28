@@ -300,10 +300,6 @@ function validateNominatimSearch(data: unknown): NominatimPlace[] {
     ret.push(validateNominatimPlace(v));
   }
 
-  if (ret.length === 0) {
-    throw new Error("no place found");
-  }
-
   return ret;
 }
 

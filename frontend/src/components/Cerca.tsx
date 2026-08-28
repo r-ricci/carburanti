@@ -10,17 +10,19 @@ import {
   IonRange,
   IonText,
   IonGrid,
+  useIonToast,
 } from "@ionic/react";
 import { locationOutline, searchOutline } from "ionicons/icons";
 import { Geolocation } from "@capacitor/geolocation";
 
 import { PricesQueryArgs, PricesResult } from "../types/types";
 import {
+  type NominatimPlace,
   addressToCoords,
-  NominatimPlace,
   pricesEndpoint,
 } from "../services/content.service";
 import Risultati from "./Risultati";
+import { showErrToast, showWarnToast } from "../utils/toasts";
 
 // TODO: maybe use redux ? and split across multiple pages
 
@@ -71,10 +73,17 @@ export default function Cerca(): JSX.Element {
   }, []);
 
   function Filtri(): JSX.Element {
+    class errLocNotFound extends Error {}
     async function resolveAddress(s: string): Promise<NominatimPlace> {
-      const addresses = await addressToCoords(s);
+      let addresses;
+      try {
+        addresses = await addressToCoords(s);
+      } catch (err: any) {
+        showErrToast(unexpectedErrToast, err.message);
+        throw err;
+      }
       if (addresses.length === 0) {
-        throw new Error("cannot geocode");
+        throw new errLocNotFound();
       }
       return addresses[0]!;
     }
@@ -88,6 +97,10 @@ export default function Cerca(): JSX.Element {
     // both events fire at the same time and, without this variable, the results refer to the old location
     // TODO (if possible): do not trigger ion-change when focus is lost
     const resolvingLocation = useRef<boolean>(false);
+
+    const [locNotFoundToast] = useIonToast();
+    const [locMissingToast] = useIonToast();
+    const [unexpectedErrToast] = useIonToast();
 
     return (
       <>
@@ -110,7 +123,14 @@ export default function Cerca(): JSX.Element {
                     }
                     setCurrentLocation(await resolveAddress(e.detail.value));
                   } catch (err: any) {
-                    // TODO: distinguish between place not found and error
+                    if (err instanceof errLocNotFound) {
+                      showWarnToast(
+                        locNotFoundToast,
+                        `Luogo sconosciuto: ${e.detail.value}`,
+                      );
+                    } else {
+                      throw err;
+                    }
                   } finally {
                     resolvingLocation.current = false;
                   }
@@ -223,6 +243,7 @@ export default function Cerca(): JSX.Element {
           className="ion-margin"
           onClick={async () => {
             if (resolvingLocation.current || !currentLocation) {
+              showWarnToast(locMissingToast, "Area di ricerca non impostata");
               return;
             }
             apiArgs.tipoImpianto = currentTipoImpianto;
@@ -231,7 +252,15 @@ export default function Cerca(): JSX.Element {
             apiArgs.selfService = currentSelfService;
             apiArgs.lat = currentLocation.lat;
             apiArgs.lon = currentLocation.lon;
-            setResults(await pricesEndpoint(apiArgs));
+
+            let res;
+            try {
+              res = await pricesEndpoint(apiArgs);
+            } catch (err: any) {
+              showErrToast(unexpectedErrToast, err.message);
+              throw err;
+            }
+            setResults(res);
           }}
         >
           <IonIcon icon={searchOutline} /> Cerca distributori
