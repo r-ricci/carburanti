@@ -48,14 +48,17 @@ app.get("/api/v1/prices", async (req, res) => {
     );
   }
 
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.status(code);
   res.send(body);
 });
-app.listen(listenPort, hostname, (err?: Error) => {
+
+const server = app.listen(listenPort, hostname, (err?: Error) => {
   if (err !== undefined) {
     console.error(err.message);
     throw err;
   }
   console.info("server started");
 });
+server.keepAliveTimeout = 30 * 1000;
