@@ -9,7 +9,6 @@ RUN chown -R carburanti:nogroup .
 USER carburanti
 RUN npm install
 RUN npm exec tsc
-RUN mkdir ./db
 
 ENTRYPOINT [ \
     "node", \
