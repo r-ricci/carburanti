@@ -49,12 +49,6 @@ export function readMetadata(
   return result === undefined ? undefined : result.value;
 }
 
-export function sleep(ms: number) {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
-
 export class lineIterator {
   reader: ReadableStreamDefaultReader<Uint8Array>;
   delimiter: string;
