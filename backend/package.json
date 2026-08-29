@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "description": "",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "dist": "rm -rf ./dist ./node_modules && npm clean-install && npm exec tsc"
+  },
   "type": "module",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
