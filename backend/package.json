@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dist": "rm -rf ./dist ./node_modules && npm clean-install && npm exec -- tsc"
+    "dist": "rm -rf ./dist && npm clean-install && npm exec -- tsc"
   },
   "type": "module",
   "devDependencies": {
