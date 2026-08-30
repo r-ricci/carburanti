@@ -64,7 +64,7 @@ export default function PageTemplate({
               >
                 Privacy Policy
               </a>
-              ) .
+              ).
             </p>
             <p>
               <a rel="noreferrer" href="/privacy.html">
