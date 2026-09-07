@@ -1,4 +1,4 @@
-import { JSX, useEffect, useRef, useState } from "react";
+import { type JSX, useEffect, useRef, useState } from "react";
 import {
   IonButton,
   IonSearchbar,
@@ -20,13 +20,13 @@ import {
 import { locationOutline, searchOutline } from "ionicons/icons";
 import { Geolocation } from "@capacitor/geolocation";
 
-import { PricesQueryArgs, PricesResult } from "../types/types";
+import type { PricesQueryArgs, PricesResult } from "../types/types";
 import {
   type NominatimPlace,
   addressToCoords,
   pricesEndpoint,
 } from "../services/content.service";
-import Risultati from "./Risultati";
+import type Risultati from "./Risultati";
 import { showErrToast, showWarnToast } from "../utils/toasts";
 
 // TODO: maybe use redux ? and split across multiple pages

@@ -1,4 +1,4 @@
-import { JSX } from "react";
+import type { JSX } from "react";
 import { IonList, IonItem, IonText, IonIcon, IonButton } from "@ionic/react";
 import { navigateOutline } from "ionicons/icons";
 
@@ -6,7 +6,7 @@ import { navigateOutline } from "ionicons/icons";
 
 import * as luxon from "luxon";
 
-import { PricesResult } from "../types/types";
+import type { PricesResult } from "../types/types";
 
 // https://ionicframework.com/docs/angular/platform
 //import { getPlatforms } from "@ionic/react";
