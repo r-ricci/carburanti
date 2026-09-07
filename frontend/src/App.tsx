@@ -34,7 +34,6 @@ import "@ionic/react/css/palettes/dark.system.css";
 import "./theme/variables.css";
 
 /* cusom components */
-import PageTemplate from "./components/PageTemplate";
 import Cerca from "./components/Cerca";
 
 setupIonicReact({ mode: "ios" });
@@ -45,9 +44,7 @@ export default function App(): JSX.Element {
       <IonReactRouter>
         <IonRouterOutlet>
           <Route exact path="/">
-            <PageTemplate>
-              <Cerca />
-            </PageTemplate>
+            <Cerca />
           </Route>
         </IonRouterOutlet>
       </IonReactRouter>
