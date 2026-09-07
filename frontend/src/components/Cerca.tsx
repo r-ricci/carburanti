@@ -26,7 +26,7 @@ import {
   addressToCoords,
   pricesEndpoint,
 } from "../services/content.service";
-import type Risultati from "./Risultati";
+import Risultati from "./Risultati";
 import { showErrToast, showWarnToast } from "../utils/toasts";
 
 // TODO: maybe use redux ? and split across multiple pages
