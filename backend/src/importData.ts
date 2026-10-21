@@ -3,16 +3,16 @@ import * as luxon from "luxon";
 import sqlite from "node:sqlite";
 
 import {
-  openSpatialiteDb,
-  lineIterator,
-  writeMetadata,
-  readMetadata,
+    openSpatialiteDb,
+    lineIterator,
+    writeMetadata,
+    readMetadata,
 } from "./utils.js";
 import type { Impianto, Prezzo, TipoCarburante } from "./types.js";
 
 // https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti
 const impiantiUrl =
-  "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv";
+    "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv";
 const prezziUrl = "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv";
 
 const rowSeparator: string = "\n";
@@ -23,289 +23,291 @@ type CsvRow = { [key: string]: string };
 class CsvNormalizationError extends Error {}
 
 type ParseCsvResult = {
-  time: luxon.DateTime;
-  rows: number;
+    time: luxon.DateTime;
+    rows: number;
 };
 
 function parseExtractionTime(s: string): luxon.DateTime {
-  // the csv files are extracted from the database at 08:00 am
-  return luxon.DateTime.fromFormat(s, "'Estrazione del 'yyyy-MM-dd", {
-    zone: csvTimeZone,
-  }).plus({ hours: 8 });
+    // the csv files are extracted from the database at 08:00 am
+    return luxon.DateTime.fromFormat(s, "'Estrazione del 'yyyy-MM-dd", {
+        zone: csvTimeZone,
+    }).plus({ hours: 8 });
 }
 
 async function parseCsv<T>(
-  dataStream: ReadableStreamDefaultReader,
-  columnNames: Set<string>,
-  normalize: (r: CsvRow) => T,
-  insertFunc: (record: T) => void,
+    dataStream: ReadableStreamDefaultReader,
+    columnNames: Set<string>,
+    normalize: (r: CsvRow) => T,
+    insertFunc: (record: T) => void,
 ): Promise<ParseCsvResult> {
-  const lines = new lineIterator(dataStream, rowSeparator);
+    const lines = new lineIterator(dataStream, rowSeparator);
 
-  const extractionTime = parseExtractionTime((await lines.next()).value);
+    const extractionTime = parseExtractionTime((await lines.next()).value);
 
-  const headerLine = await lines.next();
-  if (headerLine.done) {
-    throw new Error("missing header");
-  }
-
-  const header: string[] = headerLine.value.split(columnSeparator);
-  for (const f of columnNames) {
-    if (!header.includes(f)) {
-      throw new Error(
-        `missing required field (${f}) from csv header: ${headerLine}`,
-      );
-    }
-  }
-  if (header.length !== columnNames.size) {
-    console.warn(
-      `importData(): header has more fields than expected: ${headerLine}`,
-    );
-  }
-
-  let nrows = 0;
-  for await (let l of lines) {
-    // in molte righe in mezzo ai valori ci sono stringhe
-    // probabilmente inserite per errore che contengono
-    // caratteri uguali al separatore di colonna
-    l = l
-      .replaceAll(" | gestori.prezzibenzina.it", "")
-      .replaceAll(" | BENZINA.IT", "");
-
-    const fields = l.split(columnSeparator);
-
-    if (header.length !== fields.length) {
-      console.warn(
-        `importData(): skipping line with incorrect number of fields: ${l}`,
-      );
-      continue;
+    const headerLine = await lines.next();
+    if (headerLine.done) {
+        throw new Error("missing header");
     }
 
-    const row: CsvRow = {};
-    for (let i = 0; i < header.length; i++) {
-      // using header[i] as key is safe against protype pollution because
-      // we already checked above the validity of the header
-      row[header[i]!] = fields[i]!;
+    const header: string[] = headerLine.value.split(columnSeparator);
+    for (const f of columnNames) {
+        if (!header.includes(f)) {
+            throw new Error(
+                `missing required field (${f}) from csv header: ${headerLine}`,
+            );
+        }
+    }
+    if (header.length !== columnNames.size) {
+        console.warn(
+            `importData(): header has more fields than expected: ${headerLine}`,
+        );
     }
 
-    try {
-      insertFunc(normalize(row));
-    } catch (e: any) {
-      console.warn(`importData(): ${e.message}; skipping line: ${l}`);
-      continue;
+    let nrows = 0;
+    for await (let l of lines) {
+        // in molte righe in mezzo ai valori ci sono stringhe
+        // probabilmente inserite per errore che contengono
+        // caratteri uguali al separatore di colonna
+        l = l
+            .replaceAll(" | gestori.prezzibenzina.it", "")
+            .replaceAll(" | BENZINA.IT", "");
+
+        const fields = l.split(columnSeparator);
+
+        if (header.length !== fields.length) {
+            console.warn(
+                `importData(): skipping line with incorrect number of fields: ${l}`,
+            );
+            continue;
+        }
+
+        const row: CsvRow = {};
+        for (let i = 0; i < header.length; i++) {
+            // using header[i] as key is safe against protype pollution because
+            // we already checked above the validity of the header
+            row[header[i]!] = fields[i]!;
+        }
+
+        try {
+            insertFunc(normalize(row));
+        } catch (e: any) {
+            console.warn(`importData(): ${e.message}; skipping line: ${l}`);
+            continue;
+        }
+
+        nrows++;
     }
 
-    nrows++;
-  }
-
-  return { time: extractionTime, rows: nrows };
+    return { time: extractionTime, rows: nrows };
 }
 
 function normalizeSpaces(s: string): string {
-  return s.replaceAll(/\s+/g, " ").trim();
+    return s.replaceAll(/\s+/g, " ").trim();
 }
 
 function unquoteString(s: string): string {
-  const regTrimQuotesSpace = /^\s*(?<quotes>['"`]+)\s*(.*?)\s*\k<quotes>\s*$/;
+    const regTrimQuotesSpace = /^\s*(?<quotes>['"`]+)\s*(.*?)\s*\k<quotes>\s*$/;
 
-  const match = s.match(regTrimQuotesSpace);
-  if (match !== null) {
-    s = match[2]!;
-  }
+    const match = s.match(regTrimQuotesSpace);
+    if (match !== null) {
+        s = match[2]!;
+    }
 
-  return normalizeSpaces(s);
+    return normalizeSpaces(s);
 }
 
 function startCase(s: string): string {
-  let ret = "";
+    let ret = "";
 
-  let prevWasLetter = false;
-  for (const c of s.toLowerCase()) {
-    const isLetter = c.match(/[a-z]/) !== null;
-    ret += isLetter && !prevWasLetter ? c.toUpperCase() : c;
-    prevWasLetter = isLetter;
-  }
+    let prevWasLetter = false;
+    for (const c of s.toLowerCase()) {
+        const isLetter = c.match(/[a-z]/) !== null;
+        ret += isLetter && !prevWasLetter ? c.toUpperCase() : c;
+        prevWasLetter = isLetter;
+    }
 
-  return ret;
+    return ret;
 }
 
 function csvNormIntNotNull(s: string): number {
-  const n = Number(s);
-  if (s === "" || Number.isNaN(n) || !Number.isInteger(n)) {
-    throw new CsvNormalizationError(`invalid integer: ${s}`);
-  }
-  return n;
+    const n = Number(s);
+    if (s === "" || Number.isNaN(n) || !Number.isInteger(n)) {
+        throw new CsvNormalizationError(`invalid integer: ${s}`);
+    }
+    return n;
 }
 
 function csvNormFloat(s: string): number {
-  const n = Number(s);
-  if (s === "" || Number.isNaN(n)) {
-    throw new CsvNormalizationError(`invalid float: ${s}`);
-  }
-  return n;
+    const n = Number(s);
+    if (s === "" || Number.isNaN(n)) {
+        throw new CsvNormalizationError(`invalid float: ${s}`);
+    }
+    return n;
 }
 
 function csvNormBool(s: string): boolean {
-  if (s === "0") {
-    return false;
-  } else if (s === "1") {
-    return true;
-  }
-  throw new CsvNormalizationError(`invalid boolean: ${s}`);
+    if (s === "0") {
+        return false;
+    } else if (s === "1") {
+        return true;
+    }
+    throw new CsvNormalizationError(`invalid boolean: ${s}`);
 }
 
 function csvParseDate(s: string): number {
-  return luxon.DateTime.fromFormat(s, "dd/MM/yyyy HH:mm:ss", {
-    zone: csvTimeZone,
-  }).toUnixInteger();
+    return luxon.DateTime.fromFormat(s, "dd/MM/yyyy HH:mm:ss", {
+        zone: csvTimeZone,
+    }).toUnixInteger();
 }
 
 function getTipoCarburante(desc: string): TipoCarburante {
-  const d = desc.toLowerCase();
+    const d = desc.toLowerCase();
 
-  if (/hvo/.exec(d)) {
-    return "hvo";
-  } else if (/gasolio|diesel/.exec(d)) {
-    return "gasolio";
-  } else if (
-    /benzina|super|verde|ottani|^v-power$|^f-?101$|^hiq perform\+$/.exec(d)
-  ) {
-    return "benzina";
-  } else if (/metano/.exec(d)) {
-    return "metano";
-  } else if (/gpl|gnl|l-gnc/.exec(d)) {
-    return "gpl";
-  }
+    if (/hvo/.exec(d)) {
+        return "hvo";
+    } else if (/gasolio|diesel/.exec(d)) {
+        return "gasolio";
+    } else if (
+        /benzina|super|verde|ottani|^v-power$|^f-?101$|^hiq perform\+$/.exec(d)
+    ) {
+        return "benzina";
+    } else if (/metano/.exec(d)) {
+        return "metano";
+    } else if (/gpl|gnl|l-gnc/.exec(d)) {
+        return "gpl";
+    }
 
-  throw new CsvNormalizationError(`unknown type of fuel: ${desc}`);
+    throw new CsvNormalizationError(`unknown type of fuel: ${desc}`);
 }
 
 function normalizeAddress(s: string): string {
-  s = unquoteString(s);
+    s = unquoteString(s);
 
-  // strip italian zip code
-  s = s.replaceAll(
-    // match five digits preceded by begin of string or space or [-,]
-    // and succeeded by end of string or space or [-,]
-    /(?<=(^|\s+|[-,]+\s*))\d{5}(?=($|\s+|\s*[-,]+))/g,
-    "",
-  );
+    // strip italian zip code
+    s = s.replaceAll(
+        // match five digits preceded by begin of string or space or [-,]
+        // and succeeded by end of string or space or [-,]
+        /(?<=(^|\s+|[-,]+\s*))\d{5}(?=($|\s+|\s*[-,]+))/g,
+        "",
+    );
 
-  // trim punctuation at beginning or end
-  s = s.replaceAll(/[-,.;:_\s]+/g, (match, offset, s) => {
-    // if beginning or end
-    if (offset === 0 || s.length - offset === match.length) {
-      return "";
-    }
-    return match;
-  });
+    // trim punctuation at beginning or end
+    s = s.replaceAll(/[-,.;:_\s]+/g, (match, offset, s) => {
+        // if beginning or end
+        if (offset === 0 || s.length - offset === match.length) {
+            return "";
+        }
+        return match;
+    });
 
-  // ensure punctuation is not preceded by space and is succeeded by one
-  s = s.replaceAll(/\s*([,.;:])(\S)?/g, (_, p1, p2) => {
-    if (p2) {
-      // the punctuation character is not followed by a space
-      return `${p1} ${p2}`;
-    }
-    return p1;
-  });
+    // ensure punctuation is not preceded by space and is succeeded by one
+    s = s.replaceAll(/\s*([,.;:])(\S)?/g, (_, p1, p2) => {
+        if (p2) {
+            // the punctuation character is not followed by a space
+            return `${p1} ${p2}`;
+        }
+        return p1;
+    });
 
-  s = normalizeSpaces(s);
+    s = normalizeSpaces(s);
 
-  s = startCase(s);
+    s = startCase(s);
 
-  // senza numero civico
-  s = s.replaceAll(
-    /(?<=^|\s)(s([.\s]+)?n([.\s]+)?c([.\s]+)?)(?=$|\s)/gi,
-    "snc",
-  );
+    // senza numero civico
+    s = s.replaceAll(
+        /(?<=^|\s)(s([.\s]+)?n([.\s]+)?c([.\s]+)?)(?=$|\s)/gi,
+        "snc",
+    );
 
-  // road milestone
-  s = s.replaceAll(
-    /(?<=^|\s)k(?:[.\s]+)?m(?:[.\s]+)?(\d+)(?:[.,+\s]+(\d+))?(?=$|[\s,.])/gi,
-    (_m, p1, p2) => {
-      if (p2) {
-        return `km ${p1}.${p2}`;
-      }
-      return `km ${p1}`;
-    },
-  );
+    // road milestone
+    s = s.replaceAll(
+        /(?<=^|\s)k(?:[.\s]+)?m(?:[.\s]+)?(\d+)(?:[.,+\s]+(\d+))?(?=$|[\s,.])/gi,
+        (_m, p1, p2) => {
+            if (p2) {
+                return `km ${p1}.${p2}`;
+            }
+            return `km ${p1}`;
+        },
+    );
 
-  // strada {statale, regionale, provinciale}
-  s = s.replaceAll(
-    /(?<=^|\s)s(?:[.\s]+)?([srp])(?:[.\s]+)?(?=$|\d)/gi,
-    (_, p1) => {
-      return `s${p1} `.toUpperCase();
-    },
-  );
+    // strada {statale, regionale, provinciale}
+    s = s.replaceAll(
+        /(?<=^|\s)s(?:[.\s]+)?([srp])(?:[.\s]+)?(?=$|\d)/gi,
+        (_, p1) => {
+            return `s${p1} `.toUpperCase();
+        },
+    );
 
-  return s;
+    return s;
 }
 
 function normalizeImpianto(row: CsvRow): Impianto {
-  const tipo: string = row["Tipo Impianto"]!.toLowerCase();
-  if (tipo !== "stradale" && tipo !== "autostradale") {
-    throw new CsvNormalizationError(`invalid type: ${row["Tipo Impianto"]}`);
-  }
+    const tipo: string = row["Tipo Impianto"]!.toLowerCase();
+    if (tipo !== "stradale" && tipo !== "autostradale") {
+        throw new CsvNormalizationError(
+            `invalid type: ${row["Tipo Impianto"]}`,
+        );
+    }
 
-  const prov = row.Provincia!.toUpperCase();
-  if (prov.length !== 2) {
-    throw new CsvNormalizationError(`invalid province: ${row.Provincia}`);
-  }
+    const prov = row.Provincia!.toUpperCase();
+    if (prov.length !== 2) {
+        throw new CsvNormalizationError(`invalid province: ${row.Provincia}`);
+    }
 
-  const ret: Impianto = {
-    id: csvNormIntNotNull(row.idImpianto!),
-    gestore: unquoteString(row.Gestore!),
-    bandiera: unquoteString(row.Bandiera!),
-    tipoImpianto: tipo,
-    nomeImpianto: unquoteString(row["Nome Impianto"]!),
-    indirizzo: normalizeAddress(row.Indirizzo!),
-    comune: startCase(unquoteString(row.Comune!)),
-    provincia: prov,
-    lat: csvNormFloat(row.Latitudine!),
-    lon: csvNormFloat(row.Longitudine!),
-  };
+    const ret: Impianto = {
+        id: csvNormIntNotNull(row.idImpianto!),
+        gestore: unquoteString(row.Gestore!),
+        bandiera: unquoteString(row.Bandiera!),
+        tipoImpianto: tipo,
+        nomeImpianto: unquoteString(row["Nome Impianto"]!),
+        indirizzo: normalizeAddress(row.Indirizzo!),
+        comune: startCase(unquoteString(row.Comune!)),
+        provincia: prov,
+        lat: csvNormFloat(row.Latitudine!),
+        lon: csvNormFloat(row.Longitudine!),
+    };
 
-  return ret;
+    return ret;
 }
 
 function normalizePrezzo(row: CsvRow): Prezzo {
-  let prezzo = csvNormFloat(row.prezzo!);
-  if (prezzo <= 0) {
-    throw new CsvNormalizationError(`invalid price: ${row.prezzo}`);
-  }
-  prezzo = Math.round(prezzo * 1000);
+    let prezzo = csvNormFloat(row.prezzo!);
+    if (prezzo <= 0) {
+        throw new CsvNormalizationError(`invalid price: ${row.prezzo}`);
+    }
+    prezzo = Math.round(prezzo * 1000);
 
-  const desc = unquoteString(row.descCarburante!);
+    const desc = unquoteString(row.descCarburante!);
 
-  return {
-    idImpianto: csvNormIntNotNull(row.idImpianto!),
-    descCarburante: desc,
-    tipoCarburante: getTipoCarburante(desc),
-    prezzo: prezzo,
-    selfService: csvNormBool(row.isSelf!),
-    data: csvParseDate(row.dtComu!),
-  };
+    return {
+        idImpianto: csvNormIntNotNull(row.idImpianto!),
+        descCarburante: desc,
+        tipoCarburante: getTipoCarburante(desc),
+        prezzo: prezzo,
+        selfService: csvNormBool(row.isSelf!),
+        data: csvParseDate(row.dtComu!),
+    };
 }
 
 async function urlReader(
-  url: string,
+    url: string,
 ): Promise<ReadableStreamDefaultReader<Uint8Array>> {
-  const resp = await fetch(url);
-  if (!resp.ok) {
-    throw new Error(`failed to get '${url}': ${resp.statusText}`);
-  }
-  if (resp.body === null) {
-    throw new Error(`no response body got for '${url}'`);
-  }
-  return resp.body.getReader();
+    const resp = await fetch(url);
+    if (!resp.ok) {
+        throw new Error(`failed to get '${url}': ${resp.statusText}`);
+    }
+    if (resp.body === null) {
+        throw new Error(`no response body got for '${url}'`);
+    }
+    return resp.body.getReader();
 }
 
 async function doImport(db: sqlite.DatabaseSync): Promise<void> {
-  console.log("importData(): started");
+    console.log("importData(): started");
 
-  db.exec("BEGIN TRANSACTION;");
+    db.exec("BEGIN TRANSACTION;");
 
-  db.exec(`\
+    db.exec(`\
 DROP TABLE IF EXISTS prezzi;
 DROP TABLE IF EXISTS impianti;
 
@@ -335,141 +337,141 @@ CREATE TABLE prezzi (
 ) WITHOUT ROWID, STRICT;
 CREATE INDEX impiantoindex ON prezzi(idImpianto);`);
 
-  const insertImpiantoStmt = db.prepare(`\
+    const insertImpiantoStmt = db.prepare(`\
 INSERT INTO impianti (
   id, gestore, bandiera, tipoImpianto, nomeImpianto, indirizzo, comune, provincia, lat, lon
 ) VALUES (
   :id, :gestore, :bandiera, :tipoImpianto, :nomeImpianto, :indirizzo, :comune, :provincia, :lat, :lon
 );`);
 
-  const insertPrezzoStmt = db.prepare(`\
+    const insertPrezzoStmt = db.prepare(`\
 INSERT INTO prezzi (
   idImpianto, descCarburante, tipoCarburante, prezzo, selfService, data
 ) VALUES (
   :idImpianto, :descCarburante, :tipoCarburante, :prezzo, :selfService, :data
 );`);
 
-  console.info("importData(): importing stations");
-  const impiantiInfo = await parseCsv(
-    await urlReader(impiantiUrl),
-    new Set([
-      "idImpianto",
-      "Gestore",
-      "Bandiera",
-      "Tipo Impianto",
-      "Nome Impianto",
-      "Indirizzo",
-      "Comune",
-      "Provincia",
-      "Latitudine",
-      "Longitudine",
-    ]),
-    normalizeImpianto,
-    (imp) => {
-      insertImpiantoStmt.run(imp);
-    },
-  );
-  console.info(
-    `importData(): imported ${impiantiInfo.rows} stations updated to ${impiantiInfo.time}`,
-  );
-
-  console.info("importData(): importing prices");
-  const prezziInfo = await parseCsv(
-    await urlReader(prezziUrl),
-    new Set(["idImpianto", "descCarburante", "prezzo", "isSelf", "dtComu"]),
-    normalizePrezzo,
-    (pr) => {
-      insertPrezzoStmt.run({
-        ...pr,
-        selfService: Number(pr.selfService),
-      });
-    },
-  );
-  console.info(
-    `importData(): imported ${prezziInfo.rows} prices updated to ${prezziInfo.time}`,
-  );
-
-  if (!impiantiInfo.time.equals(prezziInfo.time)) {
-    throw new Error(
-      `importData(): csv files extraction time mismatch: ${impiantiInfo.time} != ${prezziInfo.time}`,
+    console.info("importData(): importing stations");
+    const impiantiInfo = await parseCsv(
+        await urlReader(impiantiUrl),
+        new Set([
+            "idImpianto",
+            "Gestore",
+            "Bandiera",
+            "Tipo Impianto",
+            "Nome Impianto",
+            "Indirizzo",
+            "Comune",
+            "Provincia",
+            "Latitudine",
+            "Longitudine",
+        ]),
+        normalizeImpianto,
+        (imp) => {
+            insertImpiantoStmt.run(imp);
+        },
     );
-  }
-  writeMetadata(db, "extractionTime", prezziInfo.time.toUnixInteger());
-
-  const childlessStations = db
-    .prepare(
-      "DELETE FROM impianti WHERE id NOT IN (SELECT idImpianto FROM prezzi);",
-    )
-    .run().changes;
-  if (childlessStations > 0) {
-    console.warn(
-      `importData(): deleted ${childlessStations} stations without prices`,
+    console.info(
+        `importData(): imported ${impiantiInfo.rows} stations updated to ${impiantiInfo.time}`,
     );
-  }
 
-  const duplicatedCoords = db
-    .prepare(
-      `\
+    console.info("importData(): importing prices");
+    const prezziInfo = await parseCsv(
+        await urlReader(prezziUrl),
+        new Set(["idImpianto", "descCarburante", "prezzo", "isSelf", "dtComu"]),
+        normalizePrezzo,
+        (pr) => {
+            insertPrezzoStmt.run({
+                ...pr,
+                selfService: Number(pr.selfService),
+            });
+        },
+    );
+    console.info(
+        `importData(): imported ${prezziInfo.rows} prices updated to ${prezziInfo.time}`,
+    );
+
+    if (!impiantiInfo.time.equals(prezziInfo.time)) {
+        throw new Error(
+            `importData(): csv files extraction time mismatch: ${impiantiInfo.time} != ${prezziInfo.time}`,
+        );
+    }
+    writeMetadata(db, "extractionTime", prezziInfo.time.toUnixInteger());
+
+    const childlessStations = db
+        .prepare(
+            "DELETE FROM impianti WHERE id NOT IN (SELECT idImpianto FROM prezzi);",
+        )
+        .run().changes;
+    if (childlessStations > 0) {
+        console.warn(
+            `importData(): deleted ${childlessStations} stations without prices`,
+        );
+    }
+
+    const duplicatedCoords = db
+        .prepare(
+            `\
 SELECT COUNT(DISTINCT imp1.id) AS dups
   FROM impianti AS imp1, impianti AS imp2
   WHERE imp1.id < imp2.id
   AND (imp1.lat, imp1.lon) = (imp2.lat, imp2.lon);`,
-    )
-    .get()!.dups as number;
-  if (duplicatedCoords > 0) {
-    console.warn(
-      `importData(): found ${duplicatedCoords} stations with non-unique coordinates (duplicates or heavy vehicle variants or using the generic city's coordinates);`,
-    );
-  }
+        )
+        .get()!.dups as number;
+    if (duplicatedCoords > 0) {
+        console.warn(
+            `importData(): found ${duplicatedCoords} stations with non-unique coordinates (duplicates or heavy vehicle variants or using the generic city's coordinates);`,
+        );
+    }
 
-  console.info("importData(): succeeded");
+    console.info("importData(): succeeded");
 
-  db.exec("COMMIT TRANSACTION; VACUUM;");
+    db.exec("COMMIT TRANSACTION; VACUUM;");
 }
 
 export async function importData(path: string): Promise<void> {
-  const db = openSpatialiteDb(path, { readOnly: false });
-  try {
-    await doImport(db);
-  } finally {
-    db.close();
-  }
+    const db = openSpatialiteDb(path, { readOnly: false });
+    try {
+        await doImport(db);
+    } finally {
+        db.close();
+    }
 }
 
 // every hour, check whether data is older than 24 hours.
 // if it is, probe for new extraction time.
 // if it's newer than current, re-import
-async function importIfOutdated(
-  db: sqlite.DatabaseSync,
-  dbPath: string,
-) {
-  const currentExtraction = readMetadata(db, "extractionTime") as
-    number | undefined;
+async function importIfOutdated(db: sqlite.DatabaseSync, dbPath: string) {
+    const currentExtraction = readMetadata(db, "extractionTime") as
+        number | undefined;
 
-  if (currentExtraction !== undefined) {
-    const now = Math.floor(new Date().getTime() / 1000);
+    if (currentExtraction !== undefined) {
+        const now = Math.floor(new Date().getTime() / 1000);
 
-    if (now - currentExtraction < 24 * 3600) {
-      return;
+        if (now - currentExtraction < 24 * 3600) {
+            return;
+        }
+
+        const lineIter = new lineIterator(
+            await urlReader(prezziUrl),
+            rowSeparator,
+        );
+        const newExtraction = parseExtractionTime(
+            (await lineIter.next()).value,
+        ).toUnixInteger();
+        lineIter.return();
+
+        if (newExtraction <= currentExtraction) {
+            return;
+        }
     }
 
-    const lineIter = new lineIterator(await urlReader(prezziUrl), rowSeparator);
-    const newExtraction = parseExtractionTime(
-      (await lineIter.next()).value,
-    ).toUnixInteger();
-    lineIter.return();
-
-    if (newExtraction <= currentExtraction) {
-      return;
-    }
-  }
-
-  await importData(dbPath);
+    await importData(dbPath);
 }
 
 export async function importIfOutdatedOrLog(
     db: sqlite.DatabaseSync,
-    dbPath: string
+    dbPath: string,
 ) {
     try {
         await importIfOutdated(db, dbPath);

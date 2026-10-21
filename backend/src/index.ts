@@ -11,8 +11,8 @@ import * as apiWorker from "./worker.js";
 
 // process.argv[0] is the node executable, not this script
 if (process.argv.length !== 5) {
-  console.error("arguments: listen_hostname port db_path");
-  process.exit(1);
+    console.error("arguments: listen_hostname port db_path");
+    process.exit(1);
 }
 const hostname = process.argv[2]!;
 const listenPort = Number(process.argv[3]);
@@ -25,40 +25,40 @@ await importIfOutdatedOrLog(db, dbPath);
 const scheduler = new toad.ToadScheduler();
 
 const dataImportTask = new toad.AsyncTask("data import check", async () => {
-  await importIfOutdatedOrLog(db, dbPath);
+    await importIfOutdatedOrLog(db, dbPath);
 });
 const dataImportJob = new toad.SimpleIntervalJob(
-  { hours: 1, runImmediately: false },
-  dataImportTask,
+    { hours: 1, runImmediately: false },
+    dataImportTask,
 );
 scheduler.addSimpleIntervalJob(dataImportJob);
 
 const pool = new Piscina<apiWorker.WorkerInput, apiWorker.WorkerOutput>({
-  filename: apiWorker.filename,
-  workerData: dbPath,
+    filename: apiWorker.filename,
+    workerData: dbPath,
 });
 
 const app = express();
 app.get("/api/v1/prices", async (req, res) => {
-  const [code, body, err] = await pool.run({ ...req.query });
+    const [code, body, err] = await pool.run({ ...req.query });
 
-  if (code >= 500 && code <= 599 && err !== null) {
-    console.error(
-      `error while handling ${req.method} ${req.originalUrl}: ${err.message}\n${err.stack}`,
-    );
-  }
+    if (code >= 500 && code <= 599 && err !== null) {
+        console.error(
+            `error while handling ${req.method} ${req.originalUrl}: ${err.message}\n${err.stack}`,
+        );
+    }
 
-  res.setHeader("Content-Type", "application/json; charset=utf-8");
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.status(code);
-  res.send(body);
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.status(code);
+    res.send(body);
 });
 
 const server = app.listen(listenPort, hostname, (err?: Error) => {
-  if (err !== undefined) {
-    console.error(err.message);
-    throw err;
-  }
-  console.info("server started");
+    if (err !== undefined) {
+        console.error(err.message);
+        throw err;
+    }
+    console.info("server started");
 });
 server.keepAliveTimeout = 30 * 1000;

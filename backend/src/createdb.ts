@@ -3,10 +3,10 @@ import fs from "node:fs";
 import { openSpatialiteDb } from "./utils.js";
 
 function initDb(path: string): void {
-  const db = openSpatialiteDb(path, { readOnly: false });
+    const db = openSpatialiteDb(path, { readOnly: false });
 
-  try {
-    db.exec(`\
+    try {
+        db.exec(`\
 BEGIN TRANSACTION;
 
 CREATE TABLE IF NOT EXISTS metadata (
@@ -20,19 +20,19 @@ CREATE TABLE IF NOT EXISTS metadata (
 SELECT InitSpatialMetadata();
 
 COMMIT TRANSACTION;`);
-  } finally {
-    db.close();
-  }
+    } finally {
+        db.close();
+    }
 }
 
 export function createDbIfNotExists(path: string): void {
-  if (fs.statSync(path, { throwIfNoEntry: false }) !== undefined) {
-    return;
-  }
+    if (fs.statSync(path, { throwIfNoEntry: false }) !== undefined) {
+        return;
+    }
 
-  try {
-    initDb(path);
-  } catch {
-    fs.rmSync(path);
-  }
+    try {
+        initDb(path);
+    } catch {
+        fs.rmSync(path);
+    }
 }
