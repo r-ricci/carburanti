@@ -475,7 +475,7 @@ export async function importIfOutdatedOrLog(
 ) {
     try {
         await importIfOutdated(db, dbPath);
-    } catch (error: any) {
-        console.error(error.message);
+    } catch (err: any) {
+        console.error(err);
     }
 }
