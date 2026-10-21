@@ -439,7 +439,7 @@ export async function importData(path: string): Promise<void> {
 // every hour, check whether data is older than 24 hours.
 // if it is, probe for new extraction time.
 // if it's newer than current, re-import
-export async function importIfOutdated(
+async function importIfOutdated(
   db: sqlite.DatabaseSync,
   dbPath: string,
 ) {
@@ -465,4 +465,15 @@ export async function importIfOutdated(
   }
 
   await importData(dbPath);
+}
+
+export async function importIfOutdatedOrLog(
+    db: sqlite.DatabaseSync,
+    dbPath: string
+) {
+    try {
+        await importIfOutdated(db, dbPath);
+    } catch (error: any) {
+        console.error(error.message);
+    }
 }

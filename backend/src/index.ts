@@ -6,7 +6,7 @@ import process from "node:process";
 
 import { openSpatialiteDb } from "./utils.js";
 import { createDbIfNotExists } from "./createdb.js";
-import { importIfOutdated } from "./importData.js";
+import { importIfOutdatedOrLog } from "./importData.js";
 import * as apiWorker from "./worker.js";
 
 // process.argv[0] is the node executable, not this script
@@ -20,12 +20,12 @@ const dbPath = process.argv[4]!;
 
 createDbIfNotExists(dbPath);
 const db = openSpatialiteDb(dbPath, { readOnly: true });
-await importIfOutdated(db, dbPath);
+await importIfOutdatedOrLog(db, dbPath);
 
 const scheduler = new toad.ToadScheduler();
 
 const dataImportTask = new toad.AsyncTask("data import check", async () => {
-  await importIfOutdated(db, dbPath);
+  await importIfOutdatedOrLog(db, dbPath);
 });
 const dataImportJob = new toad.SimpleIntervalJob(
   { hours: 1, runImmediately: false },
