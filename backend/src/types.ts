@@ -37,7 +37,8 @@ export type PricesResultMetadata = {
     limit: number;
 };
 
-export type PricesResultData = Omit<Prezzo, "idImpianto"> &
+export type PricesResultData = Omit<Prezzo, "idImpianto" | "selfService"> &
+    Pick<PricesQueryArgs, "selfService"> &
     Omit<Impianto, "id"> & { distanza: number };
 
 export type PricesResult = {

@@ -37,6 +37,16 @@ function ListaRisultati({ results }: { results: PricesResult }): JSX.Element {
             <IonList>
                 {data.map((pr, i) => {
                     const unit = pr.tipoCarburante === "metano" ? "kg" : "l";
+                    const selfString: string = (function () {
+                        switch (pr.selfService) {
+                            case 0:
+                                return "Servito";
+                            case 1:
+                                return "Self";
+                            case null:
+                                return "Self/Servito";
+                        }
+                    })();
                     return (
                         <IonItem key={i}>
                             <div className="ion-display-flex ion-flex-column ion-flex-grow-1 ion-margin-vertical">
@@ -63,7 +73,9 @@ function ListaRisultati({ results }: { results: PricesResult }): JSX.Element {
                                             <IonText color="dark">
                                                 {pr.descCarburante}
                                             </IonText>
-                                            <IonText color="medium">{` (${pr.selfService ? "Self" : "Servito"})`}</IonText>
+                                            <IonText color="medium">
+                                                {selfString}
+                                            </IonText>
                                         </span>
                                         <div className="ion-margin-top">
                                             <IonText color="medium">{`${pr.gestore}`}</IonText>

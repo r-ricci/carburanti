@@ -129,11 +129,12 @@ function validatePrice(data: unknown): PricesResultData {
     }
     if (
         !("selfService" in data) ||
-        (data.selfService !== 0 && data.selfService !== 1)
+        (data.selfService !== 0 &&
+            data.selfService !== 1 &&
+            data.selfService !== null)
     ) {
         throw new Error("missing or invalid property selfService");
     }
-    const selfService = Boolean(data.selfService);
     if (
         !("data" in data) ||
         typeof data.data !== "number" ||
@@ -163,7 +164,7 @@ function validatePrice(data: unknown): PricesResultData {
         nomeImpianto: data.nomeImpianto,
         prezzo: data.prezzo,
         provincia: data.provincia,
-        selfService: selfService,
+        selfService: data.selfService,
         tipoCarburante: data.tipoCarburante,
         tipoImpianto: data.tipoImpianto,
     };
@@ -228,11 +229,6 @@ export async function pricesEndpoint(
     const stringArgs: { [key: string]: string } = {};
     for (const [k, v] of Object.entries(args)) {
         stringArgs[k] = v === null ? "" : String(v);
-    }
-    if (args.selfService === 0) {
-        stringArgs.selfService = "false";
-    } else if (args.selfService === 1) {
-        stringArgs.selfService = "true";
     }
 
     const resp = await getRequest(backendBaseUrl, "/api/v1/prices", stringArgs);

@@ -67,9 +67,9 @@ function validateRequest(requestParams: unknown): PricesQueryArgs {
                 break;
 
             case "selfService":
-                if (v.toLowerCase() === "false") {
+                if (v.toLowerCase() === "0") {
                     args[k] = 0;
-                } else if (v.toLowerCase() === "true") {
+                } else if (v.toLowerCase() === "1") {
                     args[k] = 1;
                 } else {
                     throw new ErrBadReq(`selfService non valido: ${v}`);
@@ -167,6 +167,10 @@ SELECT
     if (args.lat !== null && args.lon !== null) {
         query += ", distanza ASC";
     }
+    query += ", prezzi.data DESC";
+    // order by these columns too in order to make self/served merging more robust
+    query +=
+        ", tipoImpianto, bandiera, nomeImpianto, gestore, tipoCarburante, descCarburante";
 
     query += `\nLIMIT ${resultsLimit};`;
 
@@ -185,16 +189,33 @@ export function pricesEndpoint(
 
         const args = validateRequest(query);
 
-        const prices = db
+        const prices: PricesResultData[] = db
             .prepare(buildQuery(args), { allowUnknownNamedParameters: true })
-            .all(args);
+            .all(args) as unknown as PricesResultData[];
+
+        // merge prices if self and served cost the same
+        // prices have been already sorted by sql
+        mergeloop: for (let i = 1; i < prices.length;) {
+            for (const [k, v] of Object.entries(prices[i - 1]!)) {
+                if (k === "selfService") {
+                    continue;
+                }
+                if (v !== prices[i]![k as keyof (typeof prices)[0]]) {
+                    i++;
+                    continue mergeloop;
+                }
+            }
+
+            prices[i - 1]!.selfService = null;
+            prices.splice(i, 1);
+        }
 
         const result: PricesResult = {
             metadata: {
                 extractionTime: extractionTime,
                 limit: resultsLimit,
             },
-            prices: prices as unknown as PricesResultData[],
+            prices: prices,
         };
 
         return [200, JSON.stringify(result), null];
