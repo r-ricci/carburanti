@@ -74,7 +74,7 @@ function ListaRisultati({ results }: { results: PricesResult }): JSX.Element {
                                                 {pr.descCarburante}
                                             </IonText>
                                             <IonText color="medium">
-                                                {selfString}
+                                                {` (${selfString})`}
                                             </IonText>
                                         </span>
                                         <div className="ion-margin-top">
