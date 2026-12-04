@@ -49,7 +49,8 @@ app.get("/api/v1/prices", async (req, res) => {
     }
 
     res.setHeader("Content-Type", "application/json; charset=utf-8");
-    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Access-Control-Allow-Origin", "https://carburanti.r-ricci.it");
+    res.setHeader("Vary", "Origin");
     res.status(code);
     res.send(body);
 });
