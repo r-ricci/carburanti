@@ -10,13 +10,14 @@ import { importIfOutdatedOrLog } from "./importData.js";
 import * as apiWorker from "./worker.js";
 
 // process.argv[0] is the node executable, not this script
-if (process.argv.length !== 5) {
-    console.error("arguments: listen_hostname port db_path");
+if (process.argv.length !== 6) {
+    console.error("arguments: listen_hostname port db_path frontend_path");
     process.exit(1);
 }
 const hostname = process.argv[2]!;
 const listenPort = Number(process.argv[3]);
 const dbPath = process.argv[4]!;
+const frontendPath = process.argv[5]!;
 
 createDbIfNotExists(dbPath);
 const db = openSpatialiteDb(dbPath, { readOnly: true });
@@ -39,6 +40,23 @@ const pool = new Piscina<apiWorker.WorkerInput, apiWorker.WorkerOutput>({
 });
 
 const app = express();
+
+app.use((_req, res, next) => {
+    res.removeHeader("X-Powered-By");
+    next();
+});
+
+app.use(
+    express.static(frontendPath, {
+        setHeaders: (res, _path) => {
+            res.setHeader(
+                "Content-Security-Policy",
+                "default-src 'self' 'unsafe-inline' https://nominatim.openstreetmap.org/search",
+            );
+        },
+    }),
+);
+
 app.get("/api/v1/prices", async (req, res) => {
     const [code, body, err] = await pool.run({ ...req.query });
 
@@ -48,9 +66,13 @@ app.get("/api/v1/prices", async (req, res) => {
         );
     }
 
-    res.setHeader("Content-Type", "application/json; charset=utf-8");
-    res.setHeader("Access-Control-Allow-Origin", "https://carburanti.r-ricci.it");
-    res.setHeader("Vary", "Origin");
+    res.setHeaders(
+        new Headers({
+            "Content-Type": "application/json; charset=utf-8",
+            "Access-Control-Allow-Origin": "https://carburanti.r-ricci.it",
+            Vary: "Origin",
+        }),
+    );
     res.status(code);
     res.send(body);
 });
