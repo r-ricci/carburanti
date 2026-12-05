@@ -4,8 +4,8 @@ import type {
     PricesResultData,
 } from "../types/types";
 
-const backendBaseUrl = "https://carburanti.r-ricci.it";
-//const backendBaseUrl = "http://localhost:8080";
+const backendBaseUrl = document.baseURI;
+console.log(backendBaseUrl);
 
 const nominatimBaseUrl = "https://nominatim.openstreetmap.org";
 
