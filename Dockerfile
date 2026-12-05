@@ -12,6 +12,7 @@ RUN chown app:nogroup .
 
 USER app
 RUN npm clean-install --omit=dev
+RUN rm -rf .npm
 
 USER root
 RUN apk del npm
@@ -30,7 +31,6 @@ ENTRYPOINT [ \
             "./bin/index.js", \
             "0.0.0.0", \
             "8080", \
-            "./db/db.sqlite3" \
-            ]
+            "./db/db.sqlite3" ]
 
 EXPOSE 8080
