@@ -9,6 +9,9 @@ import { createDbIfNotExists } from "./createdb.js";
 import { importIfOutdatedOrLog } from "./importData.js";
 import * as apiWorker from "./worker.js";
 
+// use for CORS
+const externalUrl = "https://carburanti.r-ricci.it";
+
 // process.argv[0] is the node executable, not this script
 if (process.argv.length !== 6) {
     console.error("arguments: listen_hostname port db_path frontend_path");
@@ -69,7 +72,7 @@ app.get("/api/v1/prices", async (req, res) => {
     res.setHeaders(
         new Headers({
             "Content-Type": "application/json; charset=utf-8",
-            "Access-Control-Allow-Origin": "https://carburanti.r-ricci.it",
+            "Access-Control-Allow-Origin": externalUrl,
             Vary: "Origin",
         }),
     );
