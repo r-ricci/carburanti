@@ -4,7 +4,7 @@
   "description": "",
   "main": "dist/index.js",
   "scripts": {
-    "dist": "rm -rf ./dist && npm clean-install && npm exec -- tsc"
+      "dist": "npm exec -- tsc"
   },
   "type": "module",
   "devDependencies": {

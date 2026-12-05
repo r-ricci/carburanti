@@ -13,14 +13,14 @@ import * as apiWorker from "./worker.js";
 const externalUrl = "https://carburanti.r-ricci.it";
 
 // process.argv[0] is the node executable, not this script
-if (process.argv.length !== 6) {
-    console.error("arguments: listen_hostname port db_path frontend_path");
+if (process.argv.length !== 5) {
+    console.error("arguments: listen_hostname port db_path");
     process.exit(1);
 }
 const hostname = process.argv[2]!;
 const listenPort = Number(process.argv[3]);
 const dbPath = process.argv[4]!;
-const frontendPath = process.argv[5]!;
+const frontendPath = "./public";
 
 createDbIfNotExists(dbPath);
 const db = openSpatialiteDb(dbPath, { readOnly: true });

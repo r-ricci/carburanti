@@ -10,7 +10,7 @@
     "test.e2e": "cypress run",
     "test.unit": "vitest",
     "lint": "eslint",
-    "distweb": "rm -rf ./dist && npm clean-install && npm exec -- ionic build --engine=browser"
+    "dist": "npm exec -- ionic build --engine=browser"
   },
   "dependencies": {
     "@capacitor/android": "8.4.1",
