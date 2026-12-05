@@ -3,7 +3,7 @@
 PREFIX = ./dist
 DOCKER = podman
 
-all: dist-install
+all: dist
 
 dist: backend frontend
 	rm -rf ${PREFIX}
