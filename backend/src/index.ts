@@ -9,6 +9,8 @@ import { createDbIfNotExists } from "./createdb.js";
 import { importIfOutdatedOrLog } from "./importData.js";
 import * as apiWorker from "./worker.js";
 
+process.env.NODE_ENV = "production";
+
 // use for CORS
 const externalUrl = "https://carburanti.r-ricci.it";
 
