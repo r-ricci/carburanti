@@ -16,4 +16,5 @@ export default defineConfig([
         },
     },
     tseslint.configs.strictTypeChecked,
+    tseslint.configs.stylisticTypeChecked,
 ]);
