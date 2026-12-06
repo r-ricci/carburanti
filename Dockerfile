@@ -1,6 +1,7 @@
 FROM alpine:3.25
 
 ARG DIST=./dist
+ENV NODE_ENV=production
 
 RUN apk --cache=no --update-cache add libspatialite libspatialite-dev nodejs npm
 
@@ -26,11 +27,6 @@ RUN chmod 755 ./db
 
 USER app
 
-ENTRYPOINT [ \
-            "node", \
-            "./bin/index.js", \
-            "0.0.0.0", \
-            "8080", \
-            "./db/db.sqlite3" ]
+ENTRYPOINT [ "node", "./bin/index.js", "0.0.0.0", "8080", "./db/db.sqlite3" ]
 
 EXPOSE 8080

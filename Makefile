@@ -13,16 +13,16 @@ dist: backend frontend
 	cp -r ./frontend/dist ${PREFIX}/public
 
 dist-install: dist
-	cd ${PREFIX} && npm clean-install --omit=dev
+	cd ${PREFIX} && NODE_ENV=production npm clean-install --omit=dev
 
 image-build: dist
 	${DOCKER} build --build-arg DIST=${PREFIX} .
 
 backend: backend/node_modules
-	cd ./backend && rm -rf ./dist && npm run dist
+	cd ./backend && rm -rf ./dist && NODE_ENV=production npm run dist
 
 frontend: frontend/node_modules
-	cd ./frontend && rm -rf ./dist && npm run dist
+	cd ./frontend && rm -rf ./dist && NODE_ENV=production npm run dist
 
 backend/node_modules:
 	cd ./backend && npm clean-install
