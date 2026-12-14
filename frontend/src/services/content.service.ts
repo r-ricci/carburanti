@@ -5,7 +5,6 @@ import type {
 } from "../types/types";
 
 const backendBaseUrl = document.baseURI;
-console.log(backendBaseUrl);
 
 const nominatimBaseUrl = "https://nominatim.openstreetmap.org";
 
@@ -127,13 +126,17 @@ function validatePrice(data: unknown): PricesResultData {
     ) {
         throw new Error("missing or invalid property prezzo");
     }
+    if (!("self" in data) || (data.self !== false && data.self !== true)) {
+        throw new Error("missing or invalid property self");
+    }
     if (
-        !("selfService" in data) ||
-        (data.selfService !== 0 &&
-            data.selfService !== 1 &&
-            data.selfService !== null)
+        !("servito" in data) ||
+        (data.servito !== false && data.servito !== true)
     ) {
-        throw new Error("missing or invalid property selfService");
+        throw new Error("missing or invalid property servito");
+    }
+    if (!data.self && !data.servito) {
+        throw new Error("invalid service type");
     }
     if (
         !("data" in data) ||
@@ -164,7 +167,8 @@ function validatePrice(data: unknown): PricesResultData {
         nomeImpianto: data.nomeImpianto,
         prezzo: data.prezzo,
         provincia: data.provincia,
-        selfService: data.selfService,
+        self: data.self,
+        servito: data.servito,
         tipoCarburante: data.tipoCarburante,
         tipoImpianto: data.tipoImpianto,
     };
