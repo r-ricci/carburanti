@@ -26,8 +26,7 @@ export type Prezzo = {
 export type PricesQueryArgs = {
     tipoCarburante: TipoCarburante | null;
     tipoImpianto: TipoImpianto | null;
-    self: 0 | 1 | null;
-    servito: 0 | 1 | null;
+    selfService: 0 | 1 | null;
     lat: number | null;
     lon: number | null;
     raggio: number | null;

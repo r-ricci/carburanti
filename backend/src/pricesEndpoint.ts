@@ -16,8 +16,7 @@ function validateRequest(requestParams: unknown): PricesQueryArgs {
     const args: PricesQueryArgs = {
         tipoCarburante: null,
         tipoImpianto: null,
-        self: null,
-        servito: null,
+        selfService: null,
         lat: null,
         lon: null,
         raggio: null,
@@ -67,8 +66,7 @@ function validateRequest(requestParams: unknown): PricesQueryArgs {
                 args[k] = v;
                 break;
 
-            case "self":
-            case "servito":
+            case "selfService":
                 if (v === "0") {
                     args[k] = 0;
                 } else if (v === "1") {
@@ -152,11 +150,11 @@ SELECT
         query += "\nAND impianti.tipoImpianto = :tipoImpianto";
     }
 
-    if (args.self !== null) {
-        query += "\nAND prezzi.self = :self";
+    if (args.selfService === 1) {
+        query += "\nAND prezzi.self = 1";
     }
-    if (args.servito !== null) {
-        query += "\nAND prezzi.servito = :servito";
+    if (args.selfService === 0) {
+        query += "\nAND prezzi.servito = 1";
     }
 
     if (args.raggio !== null) {
