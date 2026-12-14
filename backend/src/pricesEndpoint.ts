@@ -16,7 +16,8 @@ function validateRequest(requestParams: unknown): PricesQueryArgs {
     const args: PricesQueryArgs = {
         tipoCarburante: null,
         tipoImpianto: null,
-        selfService: null,
+        self: null,
+        servito: null,
         lat: null,
         lon: null,
         raggio: null,
@@ -66,13 +67,14 @@ function validateRequest(requestParams: unknown): PricesQueryArgs {
                 args[k] = v;
                 break;
 
-            case "selfService":
-                if (v.toLowerCase() === "0") {
+            case "self":
+            case "servito":
+                if (v === "0") {
                     args[k] = 0;
-                } else if (v.toLowerCase() === "1") {
+                } else if (v === "1") {
                     args[k] = 1;
                 } else {
-                    throw new ErrBadReq(`selfService non valido: ${v}`);
+                    throw new ErrBadReq(`${k} non valido: ${v}`);
                 }
                 break;
 
@@ -132,7 +134,7 @@ function validateRequest(requestParams: unknown): PricesQueryArgs {
 function buildQuery(args: PricesQueryArgs): string {
     let query = `\
 SELECT
-  descCarburante, tipoCarburante, prezzo, selfService, data,
+  descCarburante, tipoCarburante, prezzo, self, servito, data,
   gestore, bandiera, tipoImpianto, nomeImpianto, indirizzo, comune, provincia, lat, lon`;
 
     if (args.lat !== null && args.lon !== null) {
@@ -150,8 +152,11 @@ SELECT
         query += "\nAND impianti.tipoImpianto = :tipoImpianto";
     }
 
-    if (args.selfService !== null) {
-        query += "\nAND prezzi.selfService = :selfService";
+    if (args.self !== null) {
+        query += "\nAND prezzi.self = :self";
+    }
+    if (args.servito !== null) {
+        query += "\nAND prezzi.servito = :servito";
     }
 
     if (args.raggio !== null) {
@@ -168,9 +173,6 @@ SELECT
         query += ", distanza ASC";
     }
     query += ", prezzi.data DESC";
-    // order by these columns too in order to make self/served merging more robust
-    query +=
-        ", tipoImpianto, bandiera, nomeImpianto, gestore, tipoCarburante, descCarburante";
 
     query += `\nLIMIT ${resultsLimit};`;
 
@@ -189,25 +191,13 @@ export function pricesEndpoint(
 
         const args = validateRequest(query);
 
-        const prices: PricesResultData[] = db
+        const prices = db
             .prepare(buildQuery(args), { allowUnknownNamedParameters: true })
-            .all(args) as unknown as PricesResultData[];
+            .all(args);
 
-        // merge prices if self and served cost the same
-        // prices have been already sorted by sql
-        mergeloop: for (let i = 1; i < prices.length;) {
-            for (const [k, v] of Object.entries(prices[i - 1]!)) {
-                if (k === "selfService") {
-                    continue;
-                }
-                if (v !== prices[i]![k as keyof (typeof prices)[0]]) {
-                    i++;
-                    continue mergeloop;
-                }
-            }
-
-            prices[i - 1]!.selfService = null;
-            prices.splice(i, 1);
+        for (let i = 0; i < prices.length; i++) {
+            prices[i]!.self = Boolean(prices[i]!.self) as any;
+            prices[i]!.servito = Boolean(prices[i]!.servito) as any;
         }
 
         const result: PricesResult = {
@@ -215,7 +205,7 @@ export function pricesEndpoint(
                 extractionTime: extractionTime,
                 limit: resultsLimit,
             },
-            prices: prices,
+            prices: prices as unknown as PricesResultData[],
         };
 
         return [200, JSON.stringify(result), null];

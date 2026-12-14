@@ -18,14 +18,16 @@ export type Prezzo = {
     descCarburante: string;
     tipoCarburante: TipoCarburante;
     prezzo: number; // millieuro, integer
-    selfService: boolean;
+    self: boolean;
+    servito: boolean;
     data: number; // unix time in seconds, integer
 };
 
 export type PricesQueryArgs = {
     tipoCarburante: TipoCarburante | null;
     tipoImpianto: TipoImpianto | null;
-    selfService: 0 | 1 | null;
+    self: 0 | 1 | null;
+    servito: 0 | 1 | null;
     lat: number | null;
     lon: number | null;
     raggio: number | null;
@@ -37,8 +39,7 @@ export type PricesResultMetadata = {
     limit: number;
 };
 
-export type PricesResultData = Omit<Prezzo, "idImpianto" | "selfService"> &
-    Pick<PricesQueryArgs, "selfService"> &
+export type PricesResultData = Omit<Prezzo, "idImpianto"> &
     Omit<Impianto, "id"> & { distanza: number };
 
 export type PricesResult = {

@@ -278,13 +278,15 @@ function normalizePrezzo(row: CsvRow): Prezzo {
     prezzo = Math.round(prezzo * 1000);
 
     const desc = unquoteString(row.descCarburante!);
+    const self = csvNormBool(row.isSelf!);
 
     return {
         idImpianto: csvNormIntNotNull(row.idImpianto!),
         descCarburante: desc,
         tipoCarburante: getTipoCarburante(desc),
         prezzo: prezzo,
-        selfService: csvNormBool(row.isSelf!),
+        self: self,
+        servito: !self,
         data: csvParseDate(row.dtComu!),
     };
 }
@@ -327,14 +329,17 @@ CREATE TABLE impianti (
 ) STRICT;
 
 CREATE TABLE prezzi (
+  id             INTEGER PRIMARY KEY,
   idImpianto     INTEGER REFERENCES impianti,
   descCarburante TEXT NOT NULL,
   tipoCarburante TEXT NOT NULL CHECK (tipoCarburante IN ('benzina', 'gasolio', 'hvo', 'metano', 'gpl')),
   prezzo         INTEGER NOT NULL,
-  selfService    INTEGER NOT NULL CHECK (selfService IN (0, 1)),
+  self           INTEGER NOT NULL CHECK (self IN (0, 1)),
+  servito        INTEGER NOT NULL CHECK (servito IN (0, 1)),
   data           INTEGER NOT NULL,
-  PRIMARY KEY (idImpianto, descCarburante, selfService)
-) WITHOUT ROWID, STRICT;
+  UNIQUE (idImpianto, descCarburante, prezzo),
+  CHECK (self OR servito)
+) STRICT;
 CREATE INDEX impiantoindex ON prezzi(idImpianto);`);
 
     const insertImpiantoStmt = db.prepare(`\
@@ -346,10 +351,19 @@ INSERT INTO impianti (
 
     const insertPrezzoStmt = db.prepare(`\
 INSERT INTO prezzi (
-  idImpianto, descCarburante, tipoCarburante, prezzo, selfService, data
+  idImpianto, descCarburante, tipoCarburante, prezzo, self, servito, data
 ) VALUES (
-  :idImpianto, :descCarburante, :tipoCarburante, :prezzo, :selfService, :data
+  :idImpianto, :descCarburante, :tipoCarburante, :prezzo, :self, :servito, :data
 );`);
+    const checkPrezzoStmt = db.prepare(`\
+SELECT id FROM prezzi WHERE
+  idImpianto = :idImpianto AND descCarburante = :descCarburante AND prezzo = :prezzo;`);
+    const setPrezzoSelfStmt = db.prepare(
+        `UPDATE prezzi SET self = 1 WHERE id = :id;`,
+    );
+    const setPrezzoServitoStmt = db.prepare(
+        `UPDATE prezzi SET servito = 1 WHERE id = :id;`,
+    );
 
     console.info("importData(): importing stations");
     const impiantiInfo = await parseCsv(
@@ -380,11 +394,40 @@ INSERT INTO prezzi (
         await urlReader(prezziUrl),
         new Set(["idImpianto", "descCarburante", "prezzo", "isSelf", "dtComu"]),
         normalizePrezzo,
-        (pr) => {
-            insertPrezzoStmt.run({
-                ...pr,
-                selfService: Number(pr.selfService),
-            });
+        (prezzo) => {
+            const pr = {
+                ...prezzo,
+                self: Number(prezzo.self),
+                servito: Number(prezzo.servito),
+            };
+            try {
+                insertPrezzoStmt.run(pr);
+            } catch (e: any) {
+                if ("errstr" in e && e.errstr === "constraint failed") {
+                    const res = checkPrezzoStmt.get({
+                        idImpianto: pr.idImpianto,
+                        descCarburante: pr.descCarburante,
+                        prezzo: pr.prezzo,
+                    });
+                    if (
+                        !res ||
+                        res.id === "" ||
+                        !Number.isInteger(Number(res.id))
+                    ) {
+                        throw e;
+                    }
+                    const id = Number(res.id);
+                    if (pr.self) {
+                        setPrezzoSelfStmt.run({ id });
+                    } else if (pr.servito) {
+                        setPrezzoServitoStmt.run({ id });
+                    } else {
+                        throw e;
+                    }
+                } else {
+                    throw e;
+                }
+            }
         },
     );
     console.info(
