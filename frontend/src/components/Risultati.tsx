@@ -59,24 +59,29 @@ function ListaRisultati({ results }: { results: PricesResult }): JSX.Element {
                                             } as React.CSSProperties
                                         }
                                     >
-                                        {(pr.prezzo / 1000).toFixed(3)} €/{unit}
+                                        {pr.bandiera}
                                     </IonText>
                                     <span className="ion-flex-grow-1" />
                                     <IonText color="dark">
-                                        {pr.bandiera},{" "}
-                                        {Math.round(pr.distanza / 1000)} km
+                                        <IonText
+                                            style={
+                                                {
+                                                    "font-weight": "bolder",
+                                                } as React.CSSProperties
+                                            }
+                                        >
+                                            {`${(pr.prezzo / 1000).toFixed(3)} €/${unit}`}
+                                        </IonText>
+                                        <IonText>
+                                            {`, ${Math.round(pr.distanza / 1000)} km`}
+                                        </IonText>
                                     </IonText>
                                 </div>
                                 <div className="ion-display-flex ion-align-items-center">
                                     <div>
-                                        <span>
-                                            <IonText color="dark">
-                                                {pr.descCarburante}
-                                            </IonText>
-                                            <IonText color="medium">
-                                                {` (${selfString})`}
-                                            </IonText>
-                                        </span>
+                                        <IonText color="dark">
+                                            {`${pr.descCarburante} – ${selfString}`}
+                                        </IonText>
                                         <div className="ion-margin-top">
                                             <IonText color="medium">{`${pr.gestore}`}</IonText>
                                             <br />
