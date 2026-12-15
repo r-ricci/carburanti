@@ -51,7 +51,8 @@ app.use((_req, res, next) => {
     next();
 });
 
-app.use(
+const staticRouter = express.Router();
+staticRouter.use(
     express.static(frontendPath, {
         setHeaders: (res, _path) => {
             res.setHeader(
@@ -61,8 +62,10 @@ app.use(
         },
     }),
 );
+app.use("/", staticRouter);
 
-app.get("/api/v1/prices", async (req, res) => {
+const apiRouter = express.Router();
+apiRouter.get("/v1/prices", async (req, res) => {
     const [code, body, err] = await pool.run({ ...req.query });
 
     if (code >= 500 && code <= 599 && err !== null) {
@@ -80,6 +83,13 @@ app.get("/api/v1/prices", async (req, res) => {
     );
     res.status(code);
     res.send(body);
+});
+app.use("/api", apiRouter);
+
+// redirect all not found routes to root
+// useful if single page app frontend is reloaded without cache
+app.use((_req, res) => {
+    res.redirect(301, "/");
 });
 
 const server = app.listen(listenPort, hostname, (err?: Error) => {
