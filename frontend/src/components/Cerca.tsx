@@ -13,9 +13,6 @@ import {
     useIonToast,
     IonContent,
     IonPage,
-    IonHeader,
-    IonTitle,
-    IonToolbar,
 } from "@ionic/react";
 import { locationOutline, searchOutline } from "ionicons/icons";
 import { Geolocation } from "@capacitor/geolocation";
@@ -320,12 +317,6 @@ export default function Cerca(): JSX.Element {
 
     return (
         <IonPage>
-            <IonHeader>
-                <IonToolbar>
-                    <IonTitle>Prezzi carburanti</IonTitle>
-                </IonToolbar>
-            </IonHeader>
-
             <IonContent ref={contentRef}>
                 <div>{results ? <PaginaRisultati /> : <Filtri />}</div>
                 <hr />
