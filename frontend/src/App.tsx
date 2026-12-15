@@ -1,13 +1,6 @@
 import { JSX } from "react";
-import { Route } from "react-router-dom";
-import {
-    IonApp,
-    IonContent,
-    IonPage,
-    IonRouterOutlet,
-    setupIonicReact,
-} from "@ionic/react";
-import { IonReactRouter } from "@ionic/react-router";
+import { Route, BrowserRouter, Switch } from "react-router-dom";
+import { IonApp, IonContent, IonPage, setupIonicReact } from "@ionic/react";
 
 /* Core CSS required for Ionic components to work properly */
 import "@ionic/react/css/core.css";
@@ -42,18 +35,28 @@ import "./theme/variables.css";
 /* custom components */
 import Cerca from "./components/Cerca";
 import Risultati from "./components/Risultati";
+import Footer from "./components/Footer";
 
 setupIonicReact({ mode: "ios" });
 
 export default function App(): JSX.Element {
     return (
         <IonApp>
-            <IonReactRouter>
-                <IonRouterOutlet>
-                    <Route exact path="/" component={Cerca} />
-                    <Route exact path="/risultati" component={Risultati} />
-                </IonRouterOutlet>
-            </IonReactRouter>
+            <BrowserRouter>
+                <IonPage>
+                    <IonContent>
+                        <Switch>
+                            <Route exact path="/" component={Cerca} />
+                            <Route
+                                exact
+                                path="/risultati"
+                                component={Risultati}
+                            />
+                        </Switch>
+                        <Footer />
+                    </IonContent>
+                </IonPage>
+            </BrowserRouter>
         </IonApp>
     );
 }
