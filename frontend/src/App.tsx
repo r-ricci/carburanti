@@ -1,6 +1,9 @@
-import { JSX } from "react";
+import { JSX, useEffect } from "react";
 import { Route, BrowserRouter, Switch } from "react-router-dom";
 import { IonApp, IonContent, IonPage, setupIonicReact } from "@ionic/react";
+import { Geolocation } from "@capacitor/geolocation";
+
+import { filterActions } from "./features/filter/filterSlice";
 
 /* Core CSS required for Ionic components to work properly */
 import "@ionic/react/css/core.css";
@@ -40,6 +43,24 @@ import Footer from "./components/Footer";
 setupIonicReact({ mode: "ios" });
 
 export default function App(): JSX.Element {
+    async function getPosition(): Promise<void> {
+        const pos = await Geolocation.getCurrentPosition({
+            enableHighAccuracy: false,
+            enableLocationFallback: true,
+            maximumAge: 60000,
+        });
+
+        filterActions.setNominatimPlace({
+            display_name: `${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`,
+            lat: pos.coords.latitude,
+            lon: pos.coords.longitude,
+        });
+    }
+
+    useEffect(() => {
+        getPosition();
+    }, []);
+
     return (
         <IonApp>
             <BrowserRouter>

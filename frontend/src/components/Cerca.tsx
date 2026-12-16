@@ -1,4 +1,4 @@
-import { type JSX, useEffect, useRef, useState } from "react";
+import { type JSX, useRef, useState } from "react";
 import { useHistory } from "react-router";
 import {
     IonButton,
@@ -14,9 +14,9 @@ import {
     useIonToast,
 } from "@ionic/react";
 import { locationOutline, searchOutline } from "ionicons/icons";
-import { Geolocation } from "@capacitor/geolocation";
 
-import type { PricesQueryArgs } from "../types/types";
+import { useAppSelector } from "../app/hooks";
+import { filterActions } from "../features/filter/filterSlice";
 import {
     type NominatimPlace,
     addressToCoords,
@@ -24,50 +24,8 @@ import {
 } from "../services/content.service";
 import { showErrToast, showWarnToast } from "../utils/toasts";
 
-// TODO: use a state library (redux?, pinia?)
-
 export default function Cerca(): JSX.Element {
-    const apiArgs: PricesQueryArgs = {
-        tipoImpianto: "stradale",
-        tipoCarburante: "benzina",
-        raggio: 10000,
-        selfService: null,
-        lat: null,
-        lon: null,
-        maxAge: 7 * 24 * 3600,
-    };
-
-    const [currentLocation, setCurrentLocation] =
-        useState<NominatimPlace | null>(null);
-
-    const [currentRaggio, setCurrentRaggio] = useState(apiArgs.raggio!);
-    const [currentTipoCarburante, setCurrentTipoCarburante] = useState(
-        apiArgs.tipoCarburante!,
-    );
-    const [currentSelfService, setCurrentSelfService] = useState(
-        apiArgs.selfService,
-    );
-    const [currentTipoImpianto, setCurrentTipoImpianto] = useState(
-        apiArgs.tipoImpianto!,
-    );
-
-    async function getPosition(): Promise<void> {
-        const pos = await Geolocation.getCurrentPosition({
-            enableHighAccuracy: false,
-            enableLocationFallback: true,
-            maximumAge: 60000,
-        });
-
-        setCurrentLocation({
-            display_name: `${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`,
-            lat: pos.coords.latitude,
-            lon: pos.coords.longitude,
-        });
-    }
-
-    useEffect(() => {
-        getPosition();
-    }, []);
+    const filter = useAppSelector((state) => state.filter);
 
     class errLocNotFound extends Error {}
     async function resolveAddress(s: string): Promise<NominatimPlace> {
@@ -85,7 +43,7 @@ export default function Cerca(): JSX.Element {
     }
 
     const [tmpRaggio, setTmpRaggio] = useState(
-        Math.round(currentRaggio / 1000),
+        Math.round(filter.queryArgs.raggio! / 1000),
     );
 
     // used by the search button to exit early without sending the query if the location is being resolved.
@@ -124,7 +82,7 @@ export default function Cerca(): JSX.Element {
                                     ) {
                                         return;
                                     }
-                                    setCurrentLocation(
+                                    filterActions.setNominatimPlace(
                                         await resolveAddress(e.detail.value),
                                     );
                                 } catch (err: any) {
@@ -143,8 +101,8 @@ export default function Cerca(): JSX.Element {
                         />
                         <IonText>
                             Area corrente:{" "}
-                            {currentLocation
-                                ? currentLocation.display_name
+                            {filter.nominatimPlace
+                                ? filter.nominatimPlace.display_name
                                 : "non impostata"}
                         </IonText>
                     </IonGrid>
@@ -168,7 +126,7 @@ export default function Cerca(): JSX.Element {
                                     return;
                                 }
                                 setTmpRaggio(Number(e.detail.value));
-                                setCurrentRaggio(Number(e.detail.value) * 1000);
+                                filterActions.setRaggio(tmpRaggio * 1000);
                             }}
                         ></IonRange>
                     </IonGrid>
@@ -177,12 +135,12 @@ export default function Cerca(): JSX.Element {
                 <IonItem>
                     <IonGrid>
                         <IonRadioGroup
-                            value={currentTipoCarburante}
+                            value={filter.queryArgs.tipoCarburante}
                             onIonChange={(e) => {
                                 if (!e.detail.value) {
                                     return;
                                 }
-                                setCurrentTipoCarburante(e.detail.value as any);
+                                filterActions.setTipoCarburante(e.detail.value);
                             }}
                         >
                             <IonRadio value="benzina">Benzina</IonRadio>
@@ -197,17 +155,17 @@ export default function Cerca(): JSX.Element {
                 <IonItem>
                     <IonGrid>
                         <IonRadioGroup
-                            value={String(currentSelfService ?? "")}
+                            value={String(filter.queryArgs.selfService ?? "")}
                             onIonChange={(e) => {
                                 switch (e.detail.value) {
                                     case "0":
-                                        setCurrentSelfService(0);
+                                        filterActions.setSelfService(0);
                                         break;
                                     case "1":
-                                        setCurrentSelfService(1);
+                                        filterActions.setSelfService(1);
                                         break;
                                     default:
-                                        setCurrentSelfService(null);
+                                        filterActions.setSelfService(null);
                                 }
                             }}
                         >
@@ -221,17 +179,21 @@ export default function Cerca(): JSX.Element {
                 <IonItem>
                     <IonGrid>
                         <IonRadioGroup
-                            value={currentTipoImpianto}
+                            value={filter.queryArgs.tipoImpianto}
                             onIonChange={(e) => {
                                 if (typeof e.detail.value !== "string") {
                                     return;
                                 }
                                 switch (e.detail.value) {
                                     case "stradale":
-                                        setCurrentTipoImpianto("stradale");
+                                        filterActions.setTipoImpianto(
+                                            "stradale",
+                                        );
                                         break;
                                     case "autostradale":
-                                        setCurrentTipoImpianto("autostradale");
+                                        filterActions.setTipoImpianto(
+                                            "autostradale",
+                                        );
                                         break;
                                 }
                             }}
@@ -249,23 +211,17 @@ export default function Cerca(): JSX.Element {
                 expand="block"
                 className="ion-margin"
                 onClick={async () => {
-                    if (resolvingLocation.current || !currentLocation) {
+                    if (resolvingLocation.current || !filter.nominatimPlace) {
                         showWarnToast(
                             locMissingToast,
                             "Area di ricerca non impostata",
                         );
                         return;
                     }
-                    apiArgs.tipoImpianto = currentTipoImpianto;
-                    apiArgs.tipoCarburante = currentTipoCarburante;
-                    apiArgs.raggio = currentRaggio;
-                    apiArgs.selfService = currentSelfService;
-                    apiArgs.lat = currentLocation.lat;
-                    apiArgs.lon = currentLocation.lon;
 
                     let res;
                     try {
-                        res = await pricesEndpoint(apiArgs);
+                        res = await pricesEndpoint(filter.queryArgs);
                     } catch (err: any) {
                         showErrToast(unexpectedErrToast, err.message);
                         throw err;
