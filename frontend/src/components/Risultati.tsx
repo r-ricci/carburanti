@@ -1,6 +1,14 @@
 import { type JSX } from "react";
 import { useHistory } from "react-router";
-import { IonList, IonItem, IonText, IonIcon, IonButton } from "@ionic/react";
+import {
+    IonList,
+    IonItem,
+    IonText,
+    IonIcon,
+    IonButton,
+    IonPage,
+    IonContent,
+} from "@ionic/react";
 import { navigateOutline, searchOutline } from "ionicons/icons";
 
 // import { Share } from "@capacitor/share";
@@ -8,6 +16,7 @@ import { navigateOutline, searchOutline } from "ionicons/icons";
 import * as luxon from "luxon";
 
 import type { PricesResult } from "../types/types";
+import Footer from "./Footer";
 
 // https://ionicframework.com/docs/angular/platform
 //import { getPlatforms } from "@ionic/react";
@@ -143,20 +152,23 @@ export default function Risultati({
     const history = useHistory();
 
     return (
-        <div>
-            <IonButton
-                fill="outline"
-                expand="block"
-                className="ion-margin"
-                size="small"
-                onClick={() => {
-                    history.push({ pathname: "/" });
-                }}
-            >
-                <IonIcon icon={searchOutline} /> Nuova ricerca
-            </IonButton>
+        <IonPage>
+            <IonContent>
+                <IonButton
+                    fill="outline"
+                    expand="block"
+                    className="ion-margin"
+                    size="small"
+                    onClick={() => {
+                        history.push({ pathname: "/" });
+                    }}
+                >
+                    <IonIcon icon={searchOutline} /> Nuova ricerca
+                </IonButton>
 
-            {content}
-        </div>
+                {content}
+                <Footer />
+            </IonContent>
+        </IonPage>
     );
 }

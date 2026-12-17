@@ -1,6 +1,6 @@
 import { JSX, useEffect } from "react";
-import { Route, BrowserRouter, Switch } from "react-router-dom";
-import { IonApp, IonContent, IonPage, setupIonicReact } from "@ionic/react";
+import { BrowserRouter, Route, Switch } from "react-router-dom";
+import { IonApp, setupIonicReact } from "@ionic/react";
 import { Geolocation } from "@capacitor/geolocation";
 
 import { useAppDispatch } from "./app/hooks";
@@ -39,7 +39,6 @@ import "./theme/variables.css";
 /* custom components */
 import Cerca from "./components/Cerca";
 import Risultati from "./components/Risultati";
-import Footer from "./components/Footer";
 
 setupIonicReact({ mode: "ios" });
 
@@ -69,19 +68,10 @@ export default function App(): JSX.Element {
     return (
         <IonApp>
             <BrowserRouter>
-                <IonPage>
-                    <IonContent>
-                        <Switch>
-                            <Route exact path="/" component={Cerca} />
-                            <Route
-                                exact
-                                path="/risultati"
-                                component={Risultati}
-                            />
-                        </Switch>
-                        <Footer />
-                    </IonContent>
-                </IonPage>
+                <Switch>
+                    <Route exact path="/" component={Cerca} />
+                    <Route exact path="/risultati" component={Risultati} />
+                </Switch>
             </BrowserRouter>
         </IonApp>
     );
