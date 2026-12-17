@@ -46,11 +46,16 @@ export default function App(): JSX.Element {
     const dispatch = useAppDispatch();
 
     async function getPosition(): Promise<void> {
-        const pos = await Geolocation.getCurrentPosition({
-            enableHighAccuracy: false,
-            enableLocationFallback: true,
-            maximumAge: 60000,
-        });
+        let pos;
+        try {
+            pos = await Geolocation.getCurrentPosition({
+                enableHighAccuracy: false,
+                enableLocationFallback: true,
+                maximumAge: 60000,
+            });
+        } catch {
+            return;
+        }
 
         dispatch(
             filterActions.setNominatimPlace({
