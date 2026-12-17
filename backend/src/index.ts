@@ -84,6 +84,9 @@ apiRouter.get("/v1/prices", async (req, res) => {
     res.status(code);
     res.send(body);
 });
+apiRouter.use((_req, res) => {
+    res.status(404).end();
+});
 app.use("/api", apiRouter);
 
 // redirect all not found routes to root
