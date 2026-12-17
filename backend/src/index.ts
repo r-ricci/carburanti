@@ -92,7 +92,7 @@ app.use("/api", apiRouter);
 // redirect all not found routes to root
 // useful if single page app frontend is reloaded without cache
 app.use((_req, res) => {
-    res.redirect(404, "/");
+    res.redirect(301, "/");
 });
 
 const server = app.listen(listenPort, hostname, (err?: Error) => {
