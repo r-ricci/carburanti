@@ -1,4 +1,5 @@
-import { type JSX, useEffect, useRef, useState } from "react";
+import { type JSX, useRef, useState } from "react";
+import { useHistory } from "react-router";
 import {
     IonButton,
     IonSearchbar,
@@ -11,103 +12,59 @@ import {
     IonText,
     IonGrid,
     useIonToast,
-    IonContent,
     IonPage,
+    IonContent,
 } from "@ionic/react";
 import { locationOutline, searchOutline } from "ionicons/icons";
-import { Geolocation } from "@capacitor/geolocation";
 
-import type { PricesQueryArgs, PricesResult } from "../types/types";
+import { useAppSelector, useAppDispatch } from "../app/hooks";
+import { filterActions } from "../features/filter/filterSlice";
 import {
     type NominatimPlace,
     addressToCoords,
     pricesEndpoint,
 } from "../services/content.service";
-import Risultati from "./Risultati";
 import { showErrToast, showWarnToast } from "../utils/toasts";
-
-// TODO: maybe use redux ? and split across multiple pages
+import Footer from "./Footer";
 
 export default function Cerca(): JSX.Element {
-    const apiArgs: PricesQueryArgs = {
-        tipoImpianto: "stradale",
-        tipoCarburante: "benzina",
-        raggio: 10000,
-        selfService: null,
-        lat: null,
-        lon: null,
-        maxAge: 7 * 24 * 3600,
-    };
+    const filter = useAppSelector((state) => state.filter);
+    const dispatch = useAppDispatch();
 
-    const [currentLocation, setCurrentLocation] =
-        useState<NominatimPlace | null>(null);
-
-    const [currentRaggio, setCurrentRaggio] = useState(apiArgs.raggio!);
-    const [currentTipoCarburante, setCurrentTipoCarburante] = useState(
-        apiArgs.tipoCarburante!,
-    );
-    const [currentSelfService, setCurrentSelfService] = useState(
-        apiArgs.selfService,
-    );
-    const [currentTipoImpianto, setCurrentTipoImpianto] = useState(
-        apiArgs.tipoImpianto!,
-    );
-
-    const [results, setResults] = useState<PricesResult | null>(null);
-
-    const contentRef = useRef<HTMLIonContentElement>(null);
-
-    async function getPosition(): Promise<void> {
-        const pos = await Geolocation.getCurrentPosition({
-            enableHighAccuracy: false,
-            enableLocationFallback: true,
-            maximumAge: 60000,
-        });
-
-        setCurrentLocation({
-            display_name: `${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`,
-            lat: pos.coords.latitude,
-            lon: pos.coords.longitude,
-        });
+    class errLocNotFound extends Error {}
+    async function resolveAddress(s: string): Promise<NominatimPlace> {
+        let addresses;
+        try {
+            addresses = await addressToCoords(s);
+        } catch (err: any) {
+            showErrToast(unexpectedErrToast, err.message);
+            throw err;
+        }
+        if (addresses.length === 0) {
+            throw new errLocNotFound();
+        }
+        return addresses[0]!;
     }
 
-    useEffect(() => {
-        getPosition();
-    }, []);
+    const [tmpRaggio, setTmpRaggio] = useState(
+        Math.round(filter.queryArgs.raggio! / 1000),
+    );
 
-    function Filtri(): JSX.Element {
-        class errLocNotFound extends Error {}
-        async function resolveAddress(s: string): Promise<NominatimPlace> {
-            let addresses;
-            try {
-                addresses = await addressToCoords(s);
-            } catch (err: any) {
-                showErrToast(unexpectedErrToast, err.message);
-                throw err;
-            }
-            if (addresses.length === 0) {
-                throw new errLocNotFound();
-            }
-            return addresses[0]!;
-        }
+    // used by the search button to exit early without sending the query if the location is being resolved.
+    // when the location string is modified but not submitted and the search button is pressed,
+    // both events fire at the same time and, without this variable, the results refer to the old location
+    // TODO (if possible): do not trigger ion-change when focus is lost
+    const resolvingLocation = useRef<boolean>(false);
 
-        const [tmpRaggio, setTmpRaggio] = useState(
-            Math.round(currentRaggio / 1000),
-        );
+    const [locNotFoundToast] = useIonToast();
+    const [locMissingToast] = useIonToast();
+    const [unexpectedErrToast] = useIonToast();
 
-        // used by the search button to exit early without sending the query if the location is being resolved.
-        // when the location string is modified but not submitted and the search button is pressed,
-        // both events fire at the same time and, without this variable, the results refer to the old location
-        // TODO (if possible): do not trigger ion-change when focus is lost
-        const resolvingLocation = useRef<boolean>(false);
+    const history = useHistory();
 
-        const [locNotFoundToast] = useIonToast();
-        const [locMissingToast] = useIonToast();
-        const [unexpectedErrToast] = useIonToast();
-
-        contentRef.current?.scrollToTop();
-        return (
-            <>
+    return (
+        <IonPage>
+            <IonContent>
                 <IonList className="ion-padding">
                     <IonItem>
                         <IonGrid>
@@ -131,9 +88,11 @@ export default function Cerca(): JSX.Element {
                                         ) {
                                             return;
                                         }
-                                        setCurrentLocation(
-                                            await resolveAddress(
-                                                e.detail.value,
+                                        dispatch(
+                                            filterActions.setNominatimPlace(
+                                                await resolveAddress(
+                                                    e.detail.value,
+                                                ),
                                             ),
                                         );
                                     } catch (err: any) {
@@ -152,8 +111,8 @@ export default function Cerca(): JSX.Element {
                             />
                             <IonText>
                                 Area corrente:{" "}
-                                {currentLocation
-                                    ? currentLocation.display_name
+                                {filter.nominatimPlace
+                                    ? filter.nominatimPlace.display_name
                                     : "non impostata"}
                             </IonText>
                         </IonGrid>
@@ -177,8 +136,10 @@ export default function Cerca(): JSX.Element {
                                         return;
                                     }
                                     setTmpRaggio(Number(e.detail.value));
-                                    setCurrentRaggio(
-                                        Number(e.detail.value) * 1000,
+                                    dispatch(
+                                        filterActions.setRaggio(
+                                            tmpRaggio * 1000,
+                                        ),
                                     );
                                 }}
                             ></IonRange>
@@ -188,13 +149,15 @@ export default function Cerca(): JSX.Element {
                     <IonItem>
                         <IonGrid>
                             <IonRadioGroup
-                                value={currentTipoCarburante}
+                                value={filter.queryArgs.tipoCarburante}
                                 onIonChange={(e) => {
                                     if (!e.detail.value) {
                                         return;
                                     }
-                                    setCurrentTipoCarburante(
-                                        e.detail.value as any,
+                                    dispatch(
+                                        filterActions.setTipoCarburante(
+                                            e.detail.value,
+                                        ),
                                     );
                                 }}
                             >
@@ -210,17 +173,27 @@ export default function Cerca(): JSX.Element {
                     <IonItem>
                         <IonGrid>
                             <IonRadioGroup
-                                value={String(currentSelfService ?? "")}
+                                value={String(
+                                    filter.queryArgs.selfService ?? "",
+                                )}
                                 onIonChange={(e) => {
                                     switch (e.detail.value) {
                                         case "0":
-                                            setCurrentSelfService(0);
+                                            dispatch(
+                                                filterActions.setSelfService(0),
+                                            );
                                             break;
                                         case "1":
-                                            setCurrentSelfService(1);
+                                            dispatch(
+                                                filterActions.setSelfService(1),
+                                            );
                                             break;
                                         default:
-                                            setCurrentSelfService(null);
+                                            dispatch(
+                                                filterActions.setSelfService(
+                                                    null,
+                                                ),
+                                            );
                                     }
                                 }}
                             >
@@ -234,18 +207,24 @@ export default function Cerca(): JSX.Element {
                     <IonItem>
                         <IonGrid>
                             <IonRadioGroup
-                                value={currentTipoImpianto}
+                                value={filter.queryArgs.tipoImpianto}
                                 onIonChange={(e) => {
                                     if (typeof e.detail.value !== "string") {
                                         return;
                                     }
                                     switch (e.detail.value) {
                                         case "stradale":
-                                            setCurrentTipoImpianto("stradale");
+                                            dispatch(
+                                                filterActions.setTipoImpianto(
+                                                    "stradale",
+                                                ),
+                                            );
                                             break;
                                         case "autostradale":
-                                            setCurrentTipoImpianto(
-                                                "autostradale",
+                                            dispatch(
+                                                filterActions.setTipoImpianto(
+                                                    "autostradale",
+                                                ),
                                             );
                                             break;
                                     }
@@ -264,122 +243,38 @@ export default function Cerca(): JSX.Element {
                     expand="block"
                     className="ion-margin"
                     onClick={async () => {
-                        if (resolvingLocation.current || !currentLocation) {
+                        if (
+                            resolvingLocation.current ||
+                            !filter.nominatimPlace
+                        ) {
                             showWarnToast(
                                 locMissingToast,
                                 "Area di ricerca non impostata",
                             );
                             return;
                         }
-                        apiArgs.tipoImpianto = currentTipoImpianto;
-                        apiArgs.tipoCarburante = currentTipoCarburante;
-                        apiArgs.raggio = currentRaggio;
-                        apiArgs.selfService = currentSelfService;
-                        apiArgs.lat = currentLocation.lat;
-                        apiArgs.lon = currentLocation.lon;
 
                         let res;
                         try {
-                            res = await pricesEndpoint(apiArgs);
+                            res = await pricesEndpoint({
+                                ...filter.queryArgs,
+                                lat: filter.nominatimPlace.lat,
+                                lon: filter.nominatimPlace.lon,
+                            });
                         } catch (err: any) {
                             showErrToast(unexpectedErrToast, err.message);
                             throw err;
                         }
-                        setResults(res);
+
+                        history.push({
+                            pathname: "/risultati",
+                            state: { data: res },
+                        });
                     }}
                 >
                     <IonIcon icon={searchOutline} /> Cerca distributori
                 </IonButton>
-            </>
-        );
-    }
-
-    function PaginaRisultati(): JSX.Element {
-        contentRef.current?.scrollToTop();
-        return (
-            <>
-                <IonButton
-                    fill="outline"
-                    expand="block"
-                    className="ion-margin"
-                    size="small"
-                    onClick={() => {
-                        setResults(null);
-                    }}
-                >
-                    <IonIcon icon={searchOutline} /> Nuova ricerca
-                </IonButton>
-
-                <Risultati results={results} />
-            </>
-        );
-    }
-
-    return (
-        <IonPage>
-            <IonContent ref={contentRef}>
-                <div>{results ? <PaginaRisultati /> : <Filtri />}</div>
-                <hr />
-                <div
-                    className="ion-text-center ion-margin"
-                    style={{ "font-size": "smaller" } as React.CSSProperties}
-                >
-                    <IonText>
-                        <p>
-                            Dati sui carburanti forniti dal{" "}
-                            <a
-                                rel="noreferrer"
-                                href="https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti"
-                            >
-                                Ministero delle Imprese e del Made in Italy
-                            </a>{" "}
-                            con licenza{" "}
-                            <a
-                                rel="noreferrer"
-                                href="https://www.dati.gov.it/content/italian-open-data-license-v20"
-                                className="ion-text-nowrap"
-                            >
-                                IODL 2.0
-                            </a>
-                            .
-                        </p>
-                        <p>
-                            La funzionalità di georeferenziazione della barra di
-                            ricerca utilizza un servizio fornito da{" "}
-                            <a
-                                rel="noreferrer"
-                                href="https://www.openstreetmap.org/copyright"
-                            >
-                                OpenStreetMap
-                            </a>{" "}
-                            (
-                            <a
-                                rel="noreferrer"
-                                href="https://osmfoundation.org/wiki/Privacy_Policy"
-                            >
-                                Privacy Policy
-                            </a>
-                            ).
-                        </p>
-                        <p>
-                            <a rel="noreferrer" href="/privacy.html">
-                                Privacy Policy di questo servizio
-                            </a>
-                            .
-                        </p>
-                    </IonText>
-                </div>
-                {/* on recent android versions, if the navigation buttons are used,
-          the button bar is semi-transparent and is displayed over the content, covering it.
-          using a footer toolbar solves this, but i don't want to reduce the actual content size.
-          i wasn't able to find a way to solve this, so i manually set a large bottom margin.
-          this way the navigation bar only covers empty space.
-          it looks like that apps targeting modern sdks can actually set the correct parameters
-          in order to make edge-to-edge work correctly, but currently ionic still uses the deprecated
-          parameters which no longer work. */}
-                <div
-                    style={{ "margin-bottom": "20%" } as React.CSSProperties}
-                />
+                <Footer />
             </IonContent>
         </IonPage>
     );

@@ -1,12 +1,22 @@
-import type { JSX } from "react";
-import { IonList, IonItem, IonText, IonIcon, IonButton } from "@ionic/react";
-import { navigateOutline } from "ionicons/icons";
+import { type JSX } from "react";
+import { useHistory } from "react-router";
+import {
+    IonList,
+    IonItem,
+    IonText,
+    IonIcon,
+    IonButton,
+    IonPage,
+    IonContent,
+} from "@ionic/react";
+import { navigateOutline, searchOutline } from "ionicons/icons";
 
 // import { Share } from "@capacitor/share";
 
 import * as luxon from "luxon";
 
 import type { PricesResult } from "../types/types";
+import Footer from "./Footer";
 
 // https://ionicframework.com/docs/angular/platform
 //import { getPlatforms } from "@ionic/react";
@@ -121,22 +131,44 @@ function ListaRisultati({ results }: { results: PricesResult }): JSX.Element {
     );
 }
 
-function NessunRisultato(): JSX.Element {
-    return (
-        <IonText className="ion-text-center ion-margin">
-            <h3>Nessun risultato</h3>
-        </IonText>
-    );
-}
-
 export default function Risultati({
-    results,
+    location,
 }: {
-    results: PricesResult | null;
+    location: any;
 }): JSX.Element {
+    const results: PricesResult | null = location.state.data;
+
+    let content;
     if (results && results.prices.length > 0) {
-        return <ListaRisultati results={results} />;
+        content = <ListaRisultati results={results} />;
+    } else {
+        content = (
+            <IonText className="ion-text-center ion-margin">
+                <h3>Nessun risultato</h3>
+            </IonText>
+        );
     }
 
-    return <NessunRisultato />;
+    const history = useHistory();
+
+    return (
+        <IonPage>
+            <IonContent>
+                <IonButton
+                    fill="outline"
+                    expand="block"
+                    className="ion-margin"
+                    size="small"
+                    onClick={() => {
+                        history.push({ pathname: "/" });
+                    }}
+                >
+                    <IonIcon icon={searchOutline} /> Nuova ricerca
+                </IonButton>
+
+                {content}
+                <Footer />
+            </IonContent>
+        </IonPage>
+    );
 }

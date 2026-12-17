@@ -1,7 +1,10 @@
-import { JSX } from "react";
-import { Route } from "react-router-dom";
-import { IonApp, IonRouterOutlet, setupIonicReact } from "@ionic/react";
-import { IonReactRouter } from "@ionic/react-router";
+import { JSX, useEffect } from "react";
+import { BrowserRouter, Route, Switch } from "react-router-dom";
+import { IonApp, setupIonicReact } from "@ionic/react";
+import { Geolocation } from "@capacitor/geolocation";
+
+import { useAppDispatch } from "./app/hooks";
+import { filterActions } from "./features/filter/filterSlice";
 
 /* Core CSS required for Ionic components to work properly */
 import "@ionic/react/css/core.css";
@@ -33,21 +36,43 @@ import "@ionic/react/css/palettes/dark.system.css";
 /* Theme variables */
 import "./theme/variables.css";
 
-/* cusom components */
+/* custom components */
 import Cerca from "./components/Cerca";
+import Risultati from "./components/Risultati";
 
 setupIonicReact({ mode: "ios" });
 
 export default function App(): JSX.Element {
+    const dispatch = useAppDispatch();
+
+    async function getPosition(): Promise<void> {
+        const pos = await Geolocation.getCurrentPosition({
+            enableHighAccuracy: false,
+            enableLocationFallback: true,
+            maximumAge: 60000,
+        });
+
+        dispatch(
+            filterActions.setNominatimPlace({
+                display_name: `${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`,
+                lat: pos.coords.latitude,
+                lon: pos.coords.longitude,
+            }),
+        );
+    }
+
+    useEffect(() => {
+        getPosition();
+    }, []);
+
     return (
         <IonApp>
-            <IonReactRouter>
-                <IonRouterOutlet>
-                    <Route exact path="/">
-                        <Cerca />
-                    </Route>
-                </IonRouterOutlet>
-            </IonReactRouter>
+            <BrowserRouter>
+                <Switch>
+                    <Route exact path="/" component={Cerca} />
+                    <Route exact path="/risultati" component={Risultati} />
+                </Switch>
+            </BrowserRouter>
         </IonApp>
     );
 }
