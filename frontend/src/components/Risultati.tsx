@@ -143,7 +143,7 @@ export default function Risultati({
     const history = useHistory();
 
     return (
-        <>
+        <div>
             <IonButton
                 fill="outline"
                 expand="block"
@@ -157,6 +157,6 @@ export default function Risultati({
             </IonButton>
 
             {content}
-        </>
+        </div>
     );
 }

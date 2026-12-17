@@ -3,6 +3,7 @@ import { Route, BrowserRouter, Switch } from "react-router-dom";
 import { IonApp, IonContent, IonPage, setupIonicReact } from "@ionic/react";
 import { Geolocation } from "@capacitor/geolocation";
 
+import { useAppDispatch } from "./app/hooks";
 import { filterActions } from "./features/filter/filterSlice";
 
 /* Core CSS required for Ionic components to work properly */
@@ -43,6 +44,8 @@ import Footer from "./components/Footer";
 setupIonicReact({ mode: "ios" });
 
 export default function App(): JSX.Element {
+    const dispatch = useAppDispatch();
+
     async function getPosition(): Promise<void> {
         const pos = await Geolocation.getCurrentPosition({
             enableHighAccuracy: false,
@@ -50,11 +53,13 @@ export default function App(): JSX.Element {
             maximumAge: 60000,
         });
 
-        filterActions.setNominatimPlace({
-            display_name: `${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`,
-            lat: pos.coords.latitude,
-            lon: pos.coords.longitude,
-        });
+        dispatch(
+            filterActions.setNominatimPlace({
+                display_name: `${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`,
+                lat: pos.coords.latitude,
+                lon: pos.coords.longitude,
+            }),
+        );
     }
 
     useEffect(() => {

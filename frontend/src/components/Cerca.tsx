@@ -15,7 +15,7 @@ import {
 } from "@ionic/react";
 import { locationOutline, searchOutline } from "ionicons/icons";
 
-import { useAppSelector } from "../app/hooks";
+import { useAppSelector, useAppDispatch } from "../app/hooks";
 import { filterActions } from "../features/filter/filterSlice";
 import {
     type NominatimPlace,
@@ -26,6 +26,7 @@ import { showErrToast, showWarnToast } from "../utils/toasts";
 
 export default function Cerca(): JSX.Element {
     const filter = useAppSelector((state) => state.filter);
+    const dispatch = useAppDispatch();
 
     class errLocNotFound extends Error {}
     async function resolveAddress(s: string): Promise<NominatimPlace> {
@@ -59,7 +60,7 @@ export default function Cerca(): JSX.Element {
     const history = useHistory();
 
     return (
-        <>
+        <div>
             <IonList className="ion-padding">
                 <IonItem>
                     <IonGrid>
@@ -82,8 +83,12 @@ export default function Cerca(): JSX.Element {
                                     ) {
                                         return;
                                     }
-                                    filterActions.setNominatimPlace(
-                                        await resolveAddress(e.detail.value),
+                                    dispatch(
+                                        filterActions.setNominatimPlace(
+                                            await resolveAddress(
+                                                e.detail.value,
+                                            ),
+                                        ),
                                     );
                                 } catch (err: any) {
                                     if (err instanceof errLocNotFound) {
@@ -126,7 +131,9 @@ export default function Cerca(): JSX.Element {
                                     return;
                                 }
                                 setTmpRaggio(Number(e.detail.value));
-                                filterActions.setRaggio(tmpRaggio * 1000);
+                                dispatch(
+                                    filterActions.setRaggio(tmpRaggio * 1000),
+                                );
                             }}
                         ></IonRange>
                     </IonGrid>
@@ -140,7 +147,11 @@ export default function Cerca(): JSX.Element {
                                 if (!e.detail.value) {
                                     return;
                                 }
-                                filterActions.setTipoCarburante(e.detail.value);
+                                dispatch(
+                                    filterActions.setTipoCarburante(
+                                        e.detail.value,
+                                    ),
+                                );
                             }}
                         >
                             <IonRadio value="benzina">Benzina</IonRadio>
@@ -159,13 +170,19 @@ export default function Cerca(): JSX.Element {
                             onIonChange={(e) => {
                                 switch (e.detail.value) {
                                     case "0":
-                                        filterActions.setSelfService(0);
+                                        dispatch(
+                                            filterActions.setSelfService(0),
+                                        );
                                         break;
                                     case "1":
-                                        filterActions.setSelfService(1);
+                                        dispatch(
+                                            filterActions.setSelfService(1),
+                                        );
                                         break;
                                     default:
-                                        filterActions.setSelfService(null);
+                                        dispatch(
+                                            filterActions.setSelfService(null),
+                                        );
                                 }
                             }}
                         >
@@ -186,13 +203,17 @@ export default function Cerca(): JSX.Element {
                                 }
                                 switch (e.detail.value) {
                                     case "stradale":
-                                        filterActions.setTipoImpianto(
-                                            "stradale",
+                                        dispatch(
+                                            filterActions.setTipoImpianto(
+                                                "stradale",
+                                            ),
                                         );
                                         break;
                                     case "autostradale":
-                                        filterActions.setTipoImpianto(
-                                            "autostradale",
+                                        dispatch(
+                                            filterActions.setTipoImpianto(
+                                                "autostradale",
+                                            ),
                                         );
                                         break;
                                 }
@@ -221,7 +242,11 @@ export default function Cerca(): JSX.Element {
 
                     let res;
                     try {
-                        res = await pricesEndpoint(filter.queryArgs);
+                        res = await pricesEndpoint({
+                            ...filter.queryArgs,
+                            lat: filter.nominatimPlace.lat,
+                            lon: filter.nominatimPlace.lon,
+                        });
                     } catch (err: any) {
                         showErrToast(unexpectedErrToast, err.message);
                         throw err;
@@ -235,6 +260,6 @@ export default function Cerca(): JSX.Element {
             >
                 <IonIcon icon={searchOutline} /> Cerca distributori
             </IonButton>
-        </>
+        </div>
     );
 }
